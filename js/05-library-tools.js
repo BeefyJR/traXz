@@ -2451,7 +2451,7 @@ function ui(){
   for(const o of [...songs,...albums]){
     if(o.cover&&!o.ccol){const c=await colorFromUrl(o.cover);if(c){o.ccol=c;await put(SS.has(o)?'songs':'albums',o)}}
   }
-  renderMini();lyBoot();medBootGC();shareIntake();shareOpen();albumOpen();fpInit();
+  renderMini();lyBoot();medBootGC();shareIntake();shareOpen();albumOpen();
 })();
 /* ===== Edge swipe = back =====
    Swipe in from the left or right screen edge: closes the top-most layer (sheet, queue, full player, search, selection)
@@ -2656,17 +2656,26 @@ function rstScan(){
 /* ===== v3.9 UI revamp ===== */
 /* --- pinned albums and playlists in the navigation bar: pin from an album's or playlist's menu (Pin to bar), right-click or hold a pin to open its menu and unpin.
    Albums are stored by their id, playlists as "pl:" + id. The bar starts empty: only what you pin is shown --- */
-const PIN={ids:[],max:24};
+const PIN={ids:[],max:24,open:[]};
 try{const j=JSON.parse(LS('tracks-pins')||'null');if(j&&Array.isArray(j.ids))PIN.ids=j.ids.filter(x=>typeof x==='string').slice(0,PIN.max)}catch(e){}
-const pinSave=()=>LS('tracks-pins',JSON.stringify({ids:PIN.ids||[]}));
-const pinItem=id=>String(id).startsWith('pl:')?playlists.find(p=>p.id===String(id).slice(3)):albums.find(a=>a.id===id);
+try{const j=JSON.parse(LS('tracks-pinsopen')||'null');if(Array.isArray(j))PIN.open=j.filter(x=>typeof x==='string')}catch(e){}
+const pinSave=()=>{LS('tracks-pins',JSON.stringify({ids:PIN.ids||[]}));LS('tracks-pinsopen',JSON.stringify(PIN.open||[]))};
+/* ids: album = its id, playlist = "pl:"+id, album folder = "af:"+id, playlist folder = "pf:"+id */
+const pinKind=id=>{id=String(id);return id.startsWith('pl:')?'pl':id.startsWith('af:')?'af':id.startsWith('pf:')?'pf':'al'};
+const pinRaw=id=>String(id).replace(/^(pl|af|pf):/,'');
+const pinIsFolder=id=>{const k=pinKind(id);return k==='af'||k==='pf'};
+const pinItem=id=>{const k=pinKind(id),r=pinRaw(id);return k==='pl'?playlists.find(p=>p.id===r):k==='af'?folders.find(f=>f.id===r):k==='pf'?pfolders.find(f=>f.id===r):albums.find(a=>a.id===id)};
+const pinKids=id=>{const r=pinRaw(id);return pinKind(id)==='pf'?playlists.filter(p=>p.folderId===r).sort(byOrd).map(p=>'pl:'+p.id):albums.filter(a=>a.folderId===r).sort(byOrd).map(a=>a.id)};
 const pinIds=()=>(PIN.ids||[]).filter(id=>!!pinItem(id));
+const pinExp=id=>(PIN.open||[]).includes(String(id));
+function pinExpand(id,on){id=String(id);const w=pinExp(id);if(on===undefined)on=!w;PIN.open=(PIN.open||[]).filter(x=>x!==id);if(on)PIN.open.push(id);pinSave();PIN.anim=on&&!w?id:null;const box=$('#pins');if(box)delete box.dataset.sig;pinsRender()}
 function pinOn(id){return pinIds().includes(id)}
 function pinToggle(id){
   try{
     id=String(id);
     const cur=pinIds(),was=cur.includes(id);
     PIN.ids=was?cur.filter(x=>x!==id):cur.concat(id).slice(-PIN.max);
+    if(was&&pinIsFolder(id))PIN.open=(PIN.open||[]).filter(x=>x!==id);
     pinSave();
     const box=$('#pins');if(box)delete box.dataset.sig;
     pinsRender();
@@ -2674,18 +2683,43 @@ function pinToggle(id){
   }catch(e){console.error('traXz pin',e);try{toast('Could not pin: '+((e&&e.message)||e))}catch(_){}}
 }
 const pinTile=(x,pl)=>{try{return pl?plCover(x):cover(x)}catch(e){console.error('traXz pin cover',e);return cover({name:x.name})}};
+/* a folder tile: its own cover if it has one, otherwise a 2x2 of what is inside (or a folder icon when empty) */
+function pinFolderTile(f,P){
+  try{
+    const k=(P?playlists:albums).filter(a=>a.folderId===f.id).sort(byOrd).slice(0,4);
+    const own=f.cover?fcov(f):'';
+    return `<span class="pft" style="--fa:${hexRgb(f.color)}">${own||(k.length?k.map(a=>`<span class="pfc">${pinTile(a,P)}</span>`).join(''):`<span class="pfe">${ic('folder',22)}</span>`)}</span>`;
+  }catch(e){console.error('traXz pin folder',e);return `<span class="pft"><span class="pfe">${ic('folder',22)}</span></span>`}
+}
+function pinIsOpen(id){
+  const k=pinKind(id),r=pinRaw(id),T=view.tab;
+  return k==='pl'?(T==='playlists'&&view.pl===r):k==='pf'?(T==='playlists'&&view.pf===r&&!view.pl):k==='af'?(T==='albums'&&view.folder===r&&!view.album):(T==='albums'&&view.album===id);
+}
+function pinSigOf(id){const x=pinItem(id);return id+'|'+x.name+'|'+(x.cover?String(x.cover).length:0)+'|'+(x.color||'')+'|'+(pinIsOpen(id)?1:0)}
+function pinBtn(id,kid){
+  const x=pinItem(id);if(!x)return '';
+  const k=pinKind(id),fo=k==='af'||k==='pf',pl=k==='pl',nm=esc(x.name);
+  const inner=fo?pinFolderTile(x,k==='pf'):pinTile(x,pl);
+  const lab=fo?'folder':pl?'playlist':'album';
+  return `<button type="button" class="pin${fo?' pf':''}${kid?' kid':''}${pinIsOpen(id)?' on':''}" data-pin="${esc(id)}"${kid?' data-kid="1"':''} title="${nm}" aria-label="Open ${lab} ${nm}"${fo?` aria-expanded="${pinExp(id)?'true':'false'}"`:''}>${inner}</button>`;
+}
 function pinsRender(){
   const dock=$('#dock');if(!dock)return;
   let box=$('#pins');
-  if(!box){box=document.createElement('div');box.id='pins';box.setAttribute('role','group');box.setAttribute('aria-label','Pinned albums and playlists')}
+  if(!box){box=document.createElement('div');box.id='pins';box.setAttribute('role','group');box.setAttribute('aria-label','Pinned albums, playlists and folders')}
   const tabs=dock.querySelector(':scope>.tabs');
   if(tabs){if(box.parentNode!==dock||box.previousElementSibling!==tabs)tabs.after(box)}else if(box.parentNode!==dock)dock.appendChild(box);
-  const ids=pinIds(),open=id=>String(id).startsWith('pl:')?(view.tab==='playlists'&&view.pl===String(id).slice(3)):(view.tab==='albums'&&view.album===id);
-  const sig=ids.map(id=>{const x=pinItem(id);return id+'|'+x.name+'|'+(x.cover?String(x.cover).length:0)+'|'+(x.color||'')+'|'+(open(id)?1:0)}).join(',');
+  const ids=pinIds();
+  const sig=ids.map(id=>{let t=pinSigOf(id);if(pinIsFolder(id)){const ex=pinExp(id);t+='|'+(ex?1:0)+'|'+pinKids(id).length;if(ex)t+='['+pinKids(id).map(pinSigOf).join(',')+']';else t+='['+pinKids(id).slice(0,4).map(k=>{const y=pinItem(k);return y?k+(y.cover?String(y.cover).length:0):k}).join(',')+']'}return t}).join(',');
   box.classList.toggle('has',ids.length>0);
   if(box.dataset.sig===sig)return;
   box.dataset.sig=sig;
-  box.innerHTML=ids.map(id=>{const x=pinItem(id),pl=String(id).startsWith('pl:');return `<button type="button" class="pin${open(id)?' on':''}" data-pin="${esc(id)}" title="${esc(x.name)}" aria-label="Open ${pl?'playlist':'album'} ${esc(x.name)}">${pinTile(x,pl)}</button>`}).join('');
+  const an=PIN.anim;PIN.anim=null;
+  box.innerHTML=ids.map(id=>{
+    if(!pinIsFolder(id))return pinBtn(id,false);
+    const x=pinItem(id),ex=pinExp(id),kids=ex?pinKids(id):[],nm=esc(x.name);
+    return `<div class="pg${ex?' ex':''}" data-g="${esc(id)}" style="--fa:${hexRgb(x.color)}">${pinBtn(id,false)}${ex?`<div class="pk${an===id?' new':''}">${kids.length?kids.map(k=>pinBtn(k,true)).join(''):'<span class="pke">Empty</span>'}</div>`:''}</div>`;
+  }).join('');
 }
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pinsRender()}catch(e){}return x}}
 
@@ -2700,20 +2734,31 @@ function colHead(){
 
 function pinOpen(pid){
   try{if(typeof closeSearch==='function')closeSearch()}catch(e){}selMode=false;selSet.clear();
-  view.folder=null;view.artist=null;view.rec=null;view.pf=null;
-  if(String(pid).startsWith('pl:')){view.tab='playlists';view.album=null;view.pl=String(pid).slice(3)}
-  else{view.tab='albums';view.pl=null;view.album=pid}
+  view.folder=null;view.artist=null;view.rec=null;view.pf=null;view.album=null;view.pl=null;
+  const k=pinKind(pid),r=pinRaw(pid);
+  if(k==='pl'){view.tab='playlists';view.pl=r}
+  else if(k==='pf'){view.tab='playlists';view.pf=r}
+  else if(k==='af'){view.tab='albums';view.folder=r}
+  else{view.tab='albums';view.album=pid}
   render();
 }
 async function pinMenu(pid){
   const x=pinItem(pid);if(!x)return;
-  const r=await choose(x.name,[{label:'Open',value:'o'},{label:'Unpin from bar',value:'u'}]);
-  if(r==='u')pinToggle(pid);else if(r==='o')pinOpen(pid);
+  const on=pinOn(pid),items=[{label:pinIsFolder(pid)?'Open folder':'Open',value:'o'}];
+  if(pinIsFolder(pid)&&on)items.push({label:pinExp(pid)?'Collapse in bar':'Expand in bar',value:'x'});
+  items.push({label:on?'Unpin from bar':'Pin to bar',value:'u'});
+  const r=await choose(x.name,items);
+  if(r==='u')pinToggle(pid);else if(r==='o')pinOpen(pid);else if(r==='x')pinExpand(pid);
 }
 let pinHold=0,pinHeld=0;
 document.addEventListener('click',e=>{
   const p=e.target.closest('#pins .pin');
-  if(p){e.preventDefault();if(Date.now()<pinHeld)return;pinOpen(p.dataset.pin);return}
+  if(p){
+    e.preventDefault();if(Date.now()<pinHeld)return;
+    const id=p.dataset.pin;
+    /* a folder opens in the main view and unfolds in the bar; clicking it again while it is open just folds it */
+    if(pinIsFolder(id)&&!p.dataset.kid){const was=pinIsOpen(id);if(!pinExp(id))pinExpand(id,true);else if(was){pinExpand(id,false);return}}
+    pinOpen(id);return}
   const c=e.target.closest('.chr [data-col]');if(c)colSort(c.dataset.col);
 });
 document.addEventListener('pointerdown',e=>{

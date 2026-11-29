@@ -2451,7 +2451,7 @@ function ui(){
   for(const o of [...songs,...albums]){
     if(o.cover&&!o.ccol){const c=await colorFromUrl(o.cover);if(c){o.ccol=c;await put(SS.has(o)?'songs':'albums',o)}}
   }
-  renderMini();lyBoot();medBootGC();shareIntake();shareOpen();albumOpen();fpInit();
+  renderMini();lyBoot();medBootGC();shareIntake();shareOpen();albumOpen();
 })();
 /* ===== Edge swipe = back =====
    Swipe in from the left or right screen edge: closes the top-most layer (sheet, queue, full player, search, selection)
