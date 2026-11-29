@@ -1057,10 +1057,6 @@ async function rfBulk(files){
   show();
 }
 function dlBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
-function exportBackup(){
-  const cut=o=>{const c=Object.assign({},o);delete c.blob;delete c.orig;delete c.cover;delete c.cmedia;return c};
-  dlBlob(new Blob([JSON.stringify({app:'traXz',v:1,date:new Date().toISOString(),songs:songs.map(cut),albums:albums.map(cut),playlists:playlists.map(cut),stats:ST})],{type:'application/json'}),'traXz-backup.json');
-  toast('Backup saved (details only, not the audio files)')}
 function exportSong(s){
   if(!s.blob)return toast('Download this song from Drive first');
   const t=s.blob.type||'audio/mpeg',ext=(t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3';
@@ -2723,6 +2719,7 @@ function pinsRender(){
 }
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{pinsRender()}catch(e){}return x}}
 
+
 /* --- column header row above the song list (click a heading to sort; click again to flip) --- */
 const COLS={n:['oldest','added'],t:['az','za'],a:['artist','album'],d:['short','long']};
 function colSort(c){const p=COLS[c];if(!p)return;sortKey=sortKey===p[0]?p[1]:p[0];try{localStorage.setItem('tracks-sort',sortKey)}catch(e){}render()}
@@ -2744,9 +2741,9 @@ function pinOpen(pid){
 }
 async function pinMenu(pid){
   const x=pinItem(pid);if(!x)return;
-  const on=pinOn(pid),items=[{label:pinIsFolder(pid)?'Open folder':'Open',value:'o'}];
-  if(pinIsFolder(pid)&&on)items.push({label:pinExp(pid)?'Collapse in bar':'Expand in bar',value:'x'});
-  items.push({label:on?'Unpin from bar':'Pin to bar',value:'u'});
+  const on=pinOn(pid),items=[{label:pinIsFolder(pid)?'Open folder':'Open',value:'o',ic:pinIsFolder(pid)?'folder':'album'}];
+  if(pinIsFolder(pid)&&on)items.push({label:pinExp(pid)?'Collapse in bar':'Expand in bar',value:'x',ic:pinExp(pid)?'up':'down'});
+  items.push({label:on?'Unpin from bar':'Pin to bar',value:'u',ic:on?'unpin':'pin'});
   const r=await choose(x.name,items);
   if(r==='u')pinToggle(pid);else if(r==='o')pinOpen(pid);else if(r==='x')pinExpand(pid);
 }
@@ -2761,15 +2758,76 @@ document.addEventListener('click',e=>{
     pinOpen(id);return}
   const c=e.target.closest('.chr [data-col]');if(c)colSort(c.dataset.col);
 });
+/* hold a pinned album / playlist / folder, then drag it to a new place in the bar (same idea as reordering albums and playlists).
+   Hold and let go without moving: the menu opens as before. Pins inside an unfolded folder follow the folder's own order, so they only get the menu. */
+let pinDrag=null;
+const pinTop=box=>[...box.children].filter(n=>n.dataset&&(n.dataset.pin||n.dataset.g));
+const pinNodeId=n=>n.dataset.pin||n.dataset.g;
+function pinDragPlace(){
+  const d=pinDrag,box=$('#pins');if(!d||!box)return;
+  const col=getComputedStyle(box).flexDirection.startsWith('column'),pos=col?d.y:d.x;
+  const sib=pinTop(box).filter(n=>n!==d.node),before=sib.map(n=>{const r=n.getBoundingClientRect();return col?r.top:r.left});
+  const me=d.node.getBoundingClientRect(),meB=col?me.top:me.left;
+  let ref=null;
+  for(const n of sib){const r=n.getBoundingClientRect(),c=col?r.top+r.height/2:r.left+r.width/2;if(pos<c){ref=n;break}}
+  if((ref?ref.previousElementSibling:box.lastElementChild)===d.node)return;
+  box.insertBefore(d.node,ref);
+  sib.forEach((n,i)=>{const r=n.getBoundingClientRect(),dl=before[i]-(col?r.top:r.left);if(dl)an(n,[{transform:col?`translateY(${dl}px)`:`translateX(${dl}px)`},{transform:'none'}],{duration:200,easing:EASE})});
+  const r2=d.node.getBoundingClientRect(),dl2=meB-(col?r2.top:r2.left);
+  if(dl2)an(d.node,[{transform:(col?`translateY(${dl2}px)`:`translateX(${dl2}px)`)+' scale(1.1)'},{transform:'scale(1.1)'}],{duration:200,easing:EASE});
+}
+function pinDragEnd(cancel){
+  const d=pinDrag;clearTimeout(pinHold);if(!d)return;
+  pinDrag=null;clearInterval(d.iv);
+  const box=$('#pins');
+  if(d.on){
+    d.node.classList.remove('pdrag');if(box)box.classList.remove('pdragging');
+    pinHeld=Date.now()+700;
+    if(box&&!cancel){
+      const order=pinTop(box).map(pinNodeId),rest=(PIN.ids||[]).filter(id=>!order.includes(id));
+      PIN.ids=order.concat(rest).slice(0,PIN.max);pinSave();
+      delete box.dataset.sig;pinsRender();
+      try{toast('Order saved')}catch(_){}
+    }
+  }else if(d.armed&&!cancel){pinHeld=Date.now()+700;pinMenu(d.id)}
+}
 document.addEventListener('pointerdown',e=>{
   const p=e.target.closest&&e.target.closest('#pins .pin');if(!p||e.button>0)return;
-  clearTimeout(pinHold);const pid=p.dataset.pin;
-  pinHold=setTimeout(()=>{pinHeld=Date.now()+700;pinMenu(pid)},520);
+  clearTimeout(pinHold);pinDragEnd(true);
+  const pid=p.dataset.pin;
+  if(p.dataset.kid){pinHold=setTimeout(()=>{pinHeld=Date.now()+700;pinMenu(pid)},520);return}
+  const node=p.parentNode&&p.parentNode.id==='pins'?p:p.closest('.pg');
+  pinDrag={id:pid,node,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,armed:false,on:false};
+  pinHold=setTimeout(()=>{if(!pinDrag)return;pinDrag.armed=true;pinHeld=Date.now()+700;if(navigator.vibrate)try{navigator.vibrate(25)}catch(_){}},380);
 });
-['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>clearTimeout(pinHold),true));
+window.addEventListener('pointermove',e=>{
+  const d=pinDrag;if(!d)return;
+  d.x=e.clientX;d.y=e.clientY;
+  if(!d.armed){if(Math.hypot(d.x-d.sx,d.y-d.sy)>8){clearTimeout(pinHold);pinDrag=null}return}/* moved before the hold finished: it is a scroll or a click, not a drag */
+  if(!d.on){
+    if(Math.hypot(d.x-d.sx,d.y-d.sy)<=6)return;
+    const box=$('#pins');if(!box||!d.node||d.node.parentNode!==box){pinDrag=null;return}
+    d.on=true;d.node.classList.add('pdrag');box.classList.add('pdragging');
+    d.iv=setInterval(()=>{
+      const b=$('#pins');if(!b||!pinDrag)return;
+      const r=b.getBoundingClientRect(),col=getComputedStyle(b).flexDirection.startsWith('column'),v=col?d.y:d.x,lo=col?r.top:r.left,hi=col?r.bottom:r.right;
+      let st=0;if(v<lo+36)st=-10;else if(v>hi-36)st=10;
+      if(!st)return;
+      if(col)b.scrollTop+=st;else b.scrollLeft+=st;
+      pinDragPlace();
+    },16);
+  }
+  pinDragPlace();
+});
+window.addEventListener('pointerup',()=>pinDragEnd(false));
+window.addEventListener('pointercancel',()=>pinDragEnd(true));
+document.addEventListener('touchmove',e=>{if(pinDrag&&pinDrag.armed&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('scroll',()=>{if(pinDrag&&!pinDrag.armed){clearTimeout(pinHold);pinDrag=null}},true);
 document.addEventListener('contextmenu',e=>{
   const p=e.target.closest('#pins .pin');if(!p)return;
-  e.preventDefault();e.stopPropagation();clearTimeout(pinHold);
+  e.preventDefault();e.stopPropagation();
+  if(pinDrag&&pinDrag.armed)return;/* a touch hold: the drag or the menu on release takes it from here */
+  clearTimeout(pinHold);
   if(Date.now()<pinHeld)return;
   pinHeld=Date.now()+700;pinMenu(p.dataset.pin);
 },true);

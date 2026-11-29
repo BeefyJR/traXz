@@ -1519,7 +1519,6 @@ html[data-layout=pc] #app:has(#qp.open) #logo{opacity:1}
 #app:has(#full.open) #logo{left:50%}
 /* while the player slides away the logo already glides back (and changes colour) instead of waiting for it to be gone, then jumping */
 #app:has(#full.open.closing) #logo{left:calc(50% + (var(--dl) - var(--dr))/2);color:var(--text)}
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #app:has(#full.open.closing):not(:has(#tb.so)):not(:has(#qp.open)) #logo{opacity:1!important}
 
 /* ===== v63: every popup shares the settings look (large title, section cards, rounded controls) ===== */
 :is(#ov,.ovg) .sheet:not(.setsh){max-width:520px;width:min(520px,100%);max-height:92dvh;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:rgba(var(--sfc),.94)}
@@ -1711,7 +1710,6 @@ html body .ib.lk.on{color:var(--like)!important;opacity:1!important}
   html[data-layout=pc][data-dock=top] .plus,html[data-layout=pc][data-dock=top] .gear,html[data-layout=pc][data-dock=top] #cb,html[data-layout=pc][data-dock=top] .qk{width:40px;height:40px}
   html[data-layout=pc][data-dock=top] .qk{top:8px;right:calc(var(--hx) + 48px)}
   html[data-layout=pc][data-dock=top] #logo{display:none}
-  /* docked section bar: the logo stays (v77); with the buttons on the bar it sits in the toolbar row, see the v77 block at the end */
   html[data-layout=pc] #fb .abar,html[data-layout=pc] #fb .fh{padding-top:0;padding-bottom:4px}
   html[data-layout=pc] #fb .abar{margin-bottom:0}
   html[data-layout=pc] #fb .abar .back,html[data-layout=pc] #fb .abar .ab,html[data-layout=pc] .fbr .back,html[data-layout=pc] .fbr .ab{width:36px;height:36px;border-radius:12px}
@@ -1839,43 +1837,12 @@ html[data-dockc=on][data-dock=top] .tabs{gap:6px}
   html[data-layout=pc][data-np=on] #main:has(>.acv)>.rl{grid-column:1/-1;grid-row:5;margin-top:18px;padding-top:6px}
 }
 
-/* ===== v74: small windows - Add, Cloud, Queue and Settings live on the navigation bar ===== */
 #hbx,#hby{display:none}
-html[data-hb=dock] #hbx,html[data-hb=dock] #hby{display:flex;align-items:center;gap:8px;flex:none;position:relative;z-index:3}
-html[data-hb=dock] #hbx .plus,html[data-hb=dock] #hby .gear,html[data-hb=dock] #hbx #cb,html[data-hb=dock] #hby .qk{width:40px;height:40px;min-width:0;border-radius:50%;margin:0!important;flex:none}
-html[data-hb=dock] #hbx .plus svg{width:22px;height:22px}
-html[data-hb=dock] #hby .qk{position:static;top:auto;right:auto;display:flex}
-html[data-hb=dock][data-np=on] #hby .qk{display:none}
-html[data-hb=dock] .hr{display:none}
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]){--ht:10px;--hbl:0px;--hbr:0px}
-/* the empty button row is only kept as a spacer for the search / select / filter row */
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #top:has(#tb.show) .hr{display:flex;pointer-events:none}
-html[data-hb=dock]:is([data-dock=left],[data-dock=right]) #dock{justify-content:space-between;padding:12px 0}
-html[data-hb=dock]:is([data-dock=left],[data-dock=right]) :is(#hbx,#hby){flex-direction:column}
-html[data-hb=dock]:is([data-dock=left],[data-dock=right]) #dock .tabs{margin:auto 0}
-html[data-hb=dock][data-dock=bottom] #dock{justify-content:space-between;align-items:center;gap:8px}
-html[data-hb=dock][data-dock=bottom] #dock .tabs{align-self:stretch}
-html[data-hb=dock][data-dock=top] #top header{display:flex;align-items:center;gap:8px;padding-top:6px;padding-bottom:2px}
-html[data-hb=dock][data-dock=top] .tabs{flex:1;min-width:0;height:40px;padding:0;gap:clamp(4px,2vw,18px);justify-content:center}
-html[data-hb=dock][data-dock=top] .tab{font-size:clamp(12px,3.2vw,18px);padding:2px 6px}
 /* open search never runs over select / filter / the side player */
 @media (max-width:899px),(max-height:759px){
   html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #tb.so #flt,html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #tb.so #selbtn{display:none}
   html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #tb .sb.open{width:min(560px,calc(100% - 2*var(--hx) - var(--hbl)));max-width:none}
 }
-/* ===== v77: traX logo stays visible in small windows, and the Add / Cloud / Queue / Settings buttons can be put on the navigation bar from Settings ===== */
-/* top bar with the buttons on it: in a roomy window the logo gets its own strip above the tabs; compact windows keep the single row without it */
-html[data-hb=dock][data-dock=top] #logo{top:6px;width:80px;height:25px}
-html[data-hb=dock][data-dock=top] #top header{padding-top:34px}
-@media (max-width:899px),(max-height:759px){
-  html[data-hb=dock][data-dock=top] #logo{display:none}
-  html[data-hb=dock][data-dock=top] #top header{padding-top:6px}
-}
-/* side or bottom bar with the buttons on it: the logo sits centred in the toolbar row when it is shown, otherwise in a small strip above the content; it hides while search, the queue or the expanded player is open */
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #logo{top:4px;transition:opacity .2s,color .3s}
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #top:not(:has(#tb.show)) header{padding-top:32px}
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #app:has(#tb.show) #logo{top:calc(var(--ht) + (var(--hrh) - 25px)/2)}
-html[data-hb=dock][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #app:is(:has(#tb.so),:has(#qp.open),:has(#full.open)) #logo{opacity:0!important}
 /* ===== lyrics sync editor ===== */
 #lse{position:fixed;inset:0;z-index:18;display:none;background:var(--bg);color:var(--text)}
 #lse.open{display:block}
@@ -2690,3 +2657,13 @@ html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins .pg.ex{padding
 #pins .pfe svg{width:46%;height:46%}
 html[data-layout=pc][data-dock=bottom] #pins .pg{width:auto;flex-direction:row;align-items:center}
 html[data-layout=pc][data-dock=bottom] #pins .pk{flex-direction:row;width:auto;padding:0 0 0 8px}
+
+/* pinned bar: hold and drag to reorder */
+#pins .pin{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pins .pdrag{z-index:5;transform:scale(1.1);opacity:.92;box-shadow:0 8px 22px rgba(0,0,0,.45);transition:none!important;cursor:grabbing}
+#pins .pdrag.pin:hover{transform:scale(1.1)}
+#pins.pdragging,#pins.pdragging *{cursor:grabbing!important}
+#pins.pdragging{touch-action:none}
+/* the hide / show handle must not float above Settings or any other open sheet */
+html:has(#ov.open:not(.ctx)) #dkhandle{visibility:hidden;pointer-events:none}
+

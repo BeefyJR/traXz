@@ -21,14 +21,20 @@
   if(part==='css'){
     /* resizing across the phone limit swaps the interface (a reload). Wait until the resizing stops, and carry the song on */
     var rt=0;
-    addEventListener('resize',function(){
+    var check=function(){
       clearTimeout(rt);
       rt=setTimeout(function(){
         if(want()===ui)return;
         try{var a=document.getElementById('au');if(a&&!a.paused)sessionStorage.setItem('tracks-resume','1');if(typeof saveLast==='function')saveLast(true)}catch(e){}
         location.reload();
       },350);
-    });
+    };
+    /* three triggers, because a hosted copy (installed app, snapped or maximised window) does not always fire a plain resize: resize, the width media query, and coming back from the back/forward cache */
+    addEventListener('resize',check);
+    try{var mq=matchMedia('(max-width:'+(NARROW-1)+'px)');if(mq.addEventListener)mq.addEventListener('change',check);else if(mq.addListener)mq.addListener(check)}catch(e){}
+    try{if(window.visualViewport)visualViewport.addEventListener('resize',check)}catch(e){}
+    addEventListener('pageshow',function(ev){if(ev.persisted)check()});
+    addEventListener('load',check);
     /* Settings > Look > Interface style */
     document.addEventListener('click',function(e){
       var b=e.target.closest&&e.target.closest('[data-uisw]');if(!b)return;

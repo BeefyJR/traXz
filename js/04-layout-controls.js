@@ -86,7 +86,7 @@ document.addEventListener('click',async e=>{
     const n=(P?playlists:albums).filter(x=>(x.folderId||null)===f.id).length,items=[];
     if(n>1)items.push({label:P?'Reorder playlists':'Reorder albums',value:'reorder',ic:'reorder'});
     items.push({label:'Customize folder',value:P?'pfedit':'folderedit',ic:'palette'});
-    const pid=(P?'pf:':'af:')+f.id;items.push({label:pinOn(pid)?'Unpin from bar':'Pin to bar',value:'pinfolder',ic:'folder'});
+    const pid=(P?'pf:':'af:')+f.id;items.push({label:pinOn(pid)?'Unpin from bar':'Pin to bar',value:'pinfolder'});
     const r=await choose(f.name,items);
     if(r==='pinfolder'){pinToggle(pid);return}
     if(r){const t=document.createElement('button');t.dataset.act=r;t.dataset.id=f.id;t.style.display='none';document.body.appendChild(t);t.click();t.remove()}
@@ -384,7 +384,6 @@ async function bulkDelete(ids){
 function selIds(){const l=curList().filter(s=>selSet.has(s.id)).map(s=>s.id);return l.concat([...selSet].filter(id=>!l.includes(id)))}
 
 const fmtDate=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-const fmtLen=s=>{const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=Math.round(s%60);return hh?hh+'h '+mm+'m':mm+'m '+ss+'s'};
 
 /* volume and mute */
 let lastVol=1;
@@ -452,17 +451,16 @@ function npbWheel(e){const t=e.target.closest&&e.target.closest('.nr .mt,#nbvl')
 const DOCKS=['left','right','bottom'];/* the top bar style is gone: the compact navigation bar sits left (default), right or bottom */
 const getDock=()=>{const v=LS('tracks-dock');return DOCKS.includes(v)?v:'left'};
 function applyDock(d){
-  const tabs=document.querySelector('.tabs'),dock=$('#dock'),hdr=document.querySelector('#top header');
+  const tabs=document.querySelector('.tabs'),dock=$('#dock');
   document.documentElement.dataset.dock=d;
-  if(!tabs||!dock||!hdr)return;
-  const host=d==='top'?hdr:dock;if(tabs.parentNode!==host)host.appendChild(tabs);
+  if(!tabs||!dock)return;
+  if(tabs.parentNode!==dock)dock.appendChild(tabs);
 }
-function setDock(d){if(!DOCKS.includes(d))return;LS('tracks-dock',d);applyDock(d);try{dockSync()}catch(e){}if(typeof npApply==='function')npApply();if(d!=='top')an($('#dock'),[{opacity:0},{opacity:1}],{duration:260,easing:EASE})}
+function setDock(d){if(!DOCKS.includes(d))return;LS('tracks-dock',d);applyDock(d);try{dockSync()}catch(e){}if(typeof npApply==='function')npApply();an($('#dock'),[{opacity:0},{opacity:1}],{duration:260,easing:EASE})}
 [['t1','album'],['t2','note'],['t3','plist']].forEach(([id,k])=>{const b=$('#'+id);if(b&&!b.querySelector('.tic')){const t=b.textContent;b.innerHTML=ic(k,24).replace('class="ic"','class="ic tic"')+'<span class="tl">'+esc(t)+'</span>'}});
 applyDock(getDock());
 /* navigation bar size: drag the bar's inner edge to shrink it (never larger than the normal size); narrow enough = icons only */
 const dkMax=()=>{const pc=document.documentElement.dataset.layout==='pc',d=getDock();return d==='bottom'?(pc?72:66):(pc?112:84)};
-const dkKey=()=>getDock()==='bottom'?'tracks-dockh':'tracks-dockw';
 function dockSync(){
   const R=document.documentElement,d=getDock();let icons=false;
   R.style.removeProperty('--dw');R.style.removeProperty('--dbh');R.style.removeProperty('--dwf');R.style.removeProperty('--dbf');
@@ -470,19 +468,12 @@ function dockSync(){
   /* PC: one generous size for the navigation bar (labels and large covers); phones keep their own sizes */
   if(d==='left'||d==='right'){let w=+LS('tracks-dockw')||0;w=pc?92:((w&&w<dkMax())?Math.max(58,w):72);R.style.setProperty('--dwf',w+'px');R.style.setProperty('--dw',(mn?0:w)+'px');icons=pc?false:w<84}
   else if(d==='bottom'){let h=+LS('tracks-dockh')||0;h=pc?70:((h&&h<dkMax())?Math.max(54,h):54);R.style.setProperty('--dbf',h+'px');R.style.setProperty('--dbh',(mn?0:h)+'px');icons=pc?true:h<60}
-  else icons=true;
   R.dataset.dockc=icons?'on':'off';
   try{hbPlace()}catch(e){}
 }
-/* small windows: Add, Cloud sync, Queue and Settings move onto the navigation bar (works for top, left, right and bottom bars). The same buttons move, so every handler keeps working */
-const HBM={m:'off'};/* no setting any more: never (default); only the Compact rail preset turns it on */
-function setHbm(m){m='off';HBM.m=m;LS('tracks-hbm',m);try{hbPlace()}catch(e){}if(typeof npApply==='function')try{npApply()}catch(e){}}
 /* custom icon layout: Add, Cloud sync, Queue and Settings can sit in the header (left or right), on a side or bottom bar, or be hidden. The same buttons move, so every handler keeps working */
 const IC_KEYS=['plus','cloud','qk','gear'];
-const IC_NAME={plus:'Add',cloud:'Cloud sync',qk:'Queue',gear:'Settings'};
-const IC_ICON={plus:'plus',cloud:'cloud',qk:'qm',gear:'gear'};
 const IC_POS=[['hl','Top left'],['hr','Top right'],['nl','Bar start'],['nr','Bar end'],['off','Hide']];
-const IC_TAB={t1:['album','Albums'],t2:['note','Songs'],t3:['plist','Playlists']};
 /* look options: sh shape, bg background, sd shadow, bw border width (null = the style's own), gs icon size inside the button (%), col button colour and ink icon colour (null = automatic), tf = size and spacing also drive the tabs, ts = tab style */
 const IC_SH=[['circle','Circle'],['round','Rounded'],['squircle','Squircle'],['square','Square'],['plain','Plain']];
 const IC_BG=[['auto','Default'],['glass','Glass'],['solid','Solid'],['none','None'],['outline','Outline'],['soft','Soft tint'],['accent','Colour'],['gradient','Gradient'],['neon','Neon']];
@@ -522,7 +513,6 @@ function icLoad(j){
 try{icLoad(JSON.parse(LS('tracks-icp')||'null'))}catch(e){}
 icFix();
 if(ICP.pos.gear==='off')ICP.pos.gear='hr';/* Settings can never be hidden, or there would be no way back */
-const icSave=()=>LS('tracks-icp',JSON.stringify(ICP));
 /* the bar placements need a left, right or bottom bar: with the bar on top those buttons stay in the header */
 const icEff=k=>({plus:'hl',cloud:'hl',qk:'hr',gear:'hr'})[k];/* fixed places: Add on the left, Settings on the right (the player bar takes both over while a song plays) */
 /* readable icon colour on a custom button colour (automatic, there is no icon colour setting) */
@@ -566,32 +556,9 @@ function icRestore(){
   if(hrow&&plus&&gear){hrow.insertBefore(plus,hrow.firstChild);if(cb)plus.after(cb);hrow.appendChild(gear);if(qk&&top)top.insertBefore(qk,$('#tb'))}
   ['ihl','ihr','hbx','hby'].forEach(id=>{const g=$('#'+id);if(g)g.remove()});
 }
-function hbPlace(){
+function hbPlace(){/* keeps the header buttons in their default places unless the custom icon layout is on */
   if(ICP.on){icApply();return}
   if(document.documentElement.dataset.ic)icRestore();
-  const R=document.documentElement,top=$('#top'),hr=top&&top.querySelector('.hr'),plus=$('#plus'),gear=$('#gear'),tabs=document.querySelector('.tabs');
-  if(!top||!hr||!plus||!gear||!tabs)return;
-  const d=getDock(),w=top.clientWidth,cb=$('#cb'),qk=$('#qk');
-  const want=R.dataset.layout==='pc'&&(HBM.m==='on'||(HBM.m==='auto'&&w>0&&w<(d==='top'?620:640)));
-  let gx=$('#hbx'),gy=$('#hby');
-  if(want){
-    if(!gx){gx=document.createElement('div');gx.id='hbx';gy=document.createElement('div');gy.id='hby'}
-    const host=tabs.parentNode;
-    if(gx.parentNode!==host||gx.nextSibling!==tabs)host.insertBefore(gx,tabs);
-    if(gy.parentNode!==host||gy.previousSibling!==tabs)host.insertBefore(gy,tabs.nextSibling);
-    if(plus.parentNode!==gx)gx.appendChild(plus);
-    if(cb&&cb.parentNode!==gx)gx.appendChild(cb);
-    if(qk&&qk.parentNode!==gy)gy.appendChild(qk);
-    if(gear.parentNode!==gy)gy.appendChild(gear);
-    R.dataset.hb='dock';
-  }else if(R.dataset.hb==='dock'){
-    hr.insertBefore(plus,hr.firstChild);
-    if(cb)plus.after(cb);
-    hr.appendChild(gear);
-    if(qk)top.insertBefore(qk,$('#tb'));
-    if(gx)gx.remove();if(gy)gy.remove();
-    delete R.dataset.hb;
-  }
 }
 try{new ResizeObserver(()=>{try{hbPlace()}catch(e){}}).observe($('#top'))}catch(e){}
 try{hbPlace()}catch(e){}

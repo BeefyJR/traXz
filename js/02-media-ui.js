@@ -476,6 +476,7 @@ function closeOv(){
 }
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 function autoIc(it,t){const l=it.label||'';
+  if(/^Unpin/i.test(l))return 'unpin';if(/^Pin /i.test(l))return 'pin';
   if(/^New album/i.test(l))return 'album';if(/^New playlist/i.test(l))return 'plist';if(/^New folder/i.test(l))return 'folderplus';
   if(/^Import folder as album/i.test(l))return 'impalb';if(/^Import folder as playlist/i.test(l))return 'imppl';if(/^Import Spotify/i.test(l))return 'spotify';if(/^Add files/i.test(l))return 'filep';if(/^Import folder$/i.test(l))return 'impfld';
   if(/^Delete/i.test(l))return 'trash';if(/^Customize/i.test(l))return 'palette';if(/^Edit/i.test(l))return 'pencil';
@@ -694,7 +695,6 @@ function closeFull(){
 const LYR_V=1;/* bump to make every song get rescanned */
 const LY_LEAD=.2;/* seconds: light a line a hair early so it feels on the beat */
 const LYM=new Map(),lyTmp=new Map(),lyBusy=new Map();
-const lyKey=n=>String(n).replace(/\.[^.]+$/,'').trim().toLowerCase();
 /*LYPURE*/
 /* "[mm:ss.xx] text" -> [[ms,text],...]; handles several stamps per line, [offset:], and <mm:ss.xx> word stamps */
 function parseLrc(txt){
