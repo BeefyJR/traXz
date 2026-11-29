@@ -1193,7 +1193,7 @@ function likeSet(on){
 /* ===== One button for like / add to album / add to playlist. Switch: Settings > Playback > Player buttons.
    The button opens a small menu (role=menu): arrow keys / Home / End move, Enter or Space picks, Escape closes and gives focus back. ===== */
 ICON.likeadd='M12.81 2.62 c-1.29 0 -2.52 0.6 -3.33 1.55 C8.67 3.22 7.44 2.62 6.15 2.62 3.87 2.62 2.08 4.41 2.08 6.69 c0 2.8 2.52 5.08 6.33 8.54 L9.48 16.2 l1.07 -0.98 C14.36 11.77 16.88 9.49 16.88 6.69 16.88 4.41 15.09 2.62 12.81 2.62zm-3.26 11.51 l-0.07 0.07 -0.07 -0.07 C5.88 10.94 3.56 8.83 3.56 6.69 3.56 5.21 4.67 4.1 6.15 4.1 c1.14 0 2.25 0.73 2.64 1.75 h1.38 C10.56 4.83 11.67 4.1 12.81 4.1 c1.48 0 2.59 1.11 2.59 2.59 0 2.14 -2.32 4.25 -5.85 7.44zM18 13.5h2v3.5h3.5v2H20v3.5h-2V19h-3.5v-2H18z';/* heart with a plus: unique, not confusable with the queue icon */
-var ONE={on:LS('tracks-one')==='1'};
+var ONE={on:LS('tracks-one')!=='0'};
 document.documentElement.dataset.one=ONE.on?'on':'off';
 const oneBtn=()=>{const c=songById(cur),l=!!(LIKE.on&&c&&c.liked);return `<button type="button" class="ib one${l?' on':''}" data-act="one" aria-haspopup="menu" aria-expanded="false" aria-label="Like or add to album or playlist" title="Like, add to album or playlist">${ic('likeadd',22)}</button>`};
 let ONEM=null;
@@ -1800,7 +1800,7 @@ async function saImport(M,T,fs,cv){
 }
 /* app update */
 function swuAct(){
-  {const w=(SWU.reg&&SWU.reg.waiting)||SWU.w;if(w){SWU.asked=true;w.postMessage('SKIP_WAITING');toast('Updating\u2026');return}}
+  if(SWU.w){SWU.asked=true;SWU.w.postMessage('SKIP_WAITING');toast('Updating\u2026');return}
   if(!SWU.reg)return toast('Updates are not available here');
   toast('Checking\u2026');swuRegister().catch(()=>{});
   setTimeout(()=>{if(SWU.w){setTab='data';openSettings()}else toast('You have the newest version')},2500);
@@ -2430,7 +2430,7 @@ function ui(){
   $('#msk').onpointerdown=()=>{seeking=true};
   $('#app').insertAdjacentHTML('beforeend',`<div id="qp"><div class="qh"><h3>Queue</h3><div class="qa"><button class="ovx" data-act="qshuf" aria-label="Shuffle upcoming songs">${ic('shuffle',18)}</button><button class="ovx" id="qundo" data-act="qundo" aria-label="Undo last queue change" title="Undo" disabled>${ic('undo',18)}</button><button class="pill" data-act="qclear" title="Remove everything after the current song">Clear all</button><button class="ovx" data-act="qclose" aria-label="Close queue">${ic('close',16)}</button></div></div><div id="ql"></div></div>`);
   $('#mini .m1').addEventListener('click',e=>{if(e.target.closest('[data-act]'))return;openFull()});
-  $('#app').insertAdjacentHTML('beforeend',`<aside id="np" aria-label="Now playing"><div class="npg" id="npg" role="separator" aria-orientation="vertical" aria-label="Drag to resize the panel" title="Drag to resize (double-click to reset)"></div><div class="npge" id="npge"></div><div class="nph"><b>Now playing</b><span class="nphr"><button class="ib" data-npa="full" aria-label="Open full player" title="Full screen player">${ic('npx',22)}</button></span></div><div class="npc" id="npc" data-npa="full"></div><div class="npi"><div class="npn"><h2 id="npt"></h2><p id="nps"></p></div>${likeBtn()}${oneBtn()}</div><div class="npl" id="npl"></div></aside><div id="npb"><div class="nl"><div class="nc" id="nbc" data-npa="full"></div><div class="nt"><b id="nbt"></b><span id="nbs"></span></div><div class="npa">${likeBtn()}${oneBtn()}<button class="ib" data-act="minialbum" aria-label="Add to album" title="Add to album">${ic('album',22)}</button><button class="ib" data-act="miniplaylist" aria-label="Add to playlist" title="Add to playlist">${ic('plist',22)}</button><button class="ib" data-act="editfull" aria-label="Edit song details" title="Edit song details">${ic('edit',22)}</button><button class="ib npm" data-act="npmore" aria-label="More options" title="Like, add to album or playlist, edit details">${ic('dots',22)}</button></div></div><div class="nm"><div class="nctl"><button class="ib tg" data-act="shuffle" aria-label="Shuffle"></button><button class="ib" data-act="prev" aria-label="Previous">${ic('prev',24)}</button><button class="ib mp" id="nbp" data-act="toggle" aria-label="Play or pause"></button><button class="ib" data-act="next" aria-label="Next">${ic('next',24)}</button><button class="ib tg" data-act="repeat" aria-label="Repeat"></button></div><div class="nsk"><span id="nbct">0:00</span><input type="range" class="rng" id="nbsk" min="0" max="1000" value="0" aria-label="Seek"><span id="nbdt">0:00</span></div></div><div class="nr"><button class="ib${NP.ly?' on':''}" data-npa="ly" aria-label="Show lyrics" title="Lyrics">${ic('mic',22)}</button><button class="ib nmb pnm" data-act="norm" aria-pressed="false" aria-label="Normalize volume" title="Normalize volume">${ic('norm',22)}</button><button class="ib" data-act="qopen" aria-label="Queue" title="Queue (hold for the full queue)">${ic('qm',22)}<svg class="qring" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17"/></svg></button><span class="nvg"><button class="ib mt" data-act="mute" data-vi data-s="20" aria-label="Mute or unmute">${ic('vol',20)}</button><input type="range" class="rng" id="nbvl" min="0" max="100" value="${Math.round(uvol*100)}" style="--p:${Math.round(uvol*100)}%" aria-label="Volume"></span></div></div>`);
+  $('#app').insertAdjacentHTML('beforeend',`<aside id="np" aria-label="Now playing"><div class="npg" id="npg" role="separator" aria-orientation="vertical" aria-label="Drag to resize the panel" title="Drag to resize (double-click to reset)"></div><div class="npge" id="npge"></div><div class="nph"><b>Now playing</b><span class="nphr"><button class="ib" data-npa="full" aria-label="Open full player" title="Full screen player">${ic('npx',22)}</button></span></div><div class="npc" id="npc" data-npa="full"></div><div class="npi"><div class="npn"><h2 id="npt"></h2><p id="nps"></p></div>${likeBtn()}${oneBtn()}</div><div class="npl" id="npl"></div></aside><div id="npb"><div class="nl"><div class="nc" id="nbc" data-npa="full"></div><div class="nt"><b id="nbt"></b><span id="nbs"></span></div><div class="npa">${likeBtn()}${oneBtn()}<button class="ib" data-act="minialbum" aria-label="Add to album" title="Add to album">${ic('album',22)}</button><button class="ib" data-act="miniplaylist" aria-label="Add to playlist" title="Add to playlist">${ic('plist',22)}</button><button class="ib" data-act="editfull" aria-label="Edit song details" title="Edit song details">${ic('edit',22)}</button><button class="ib npm" data-act="npmore" aria-label="More options" title="Like, add to album or playlist, edit details">${ic('dots',22)}</button></div></div><div class="nm"><div class="nctl"><button class="ib tg" data-act="shuffle" aria-label="Shuffle"></button><button class="ib" data-act="prev" aria-label="Previous">${ic('prev',24)}</button><button class="ib mp" id="nbp" data-act="toggle" aria-label="Play or pause"></button><button class="ib" data-act="next" aria-label="Next">${ic('next',24)}</button><button class="ib tg" data-act="repeat" aria-label="Repeat"></button></div><div class="nsk"><span id="nbct">0:00</span><input type="range" class="rng" id="nbsk" min="0" max="1000" value="0" aria-label="Seek"><span id="nbdt">0:00</span></div></div><div class="nr"><button class="ib${NP.ly?' on':''}" data-npa="ly" aria-label="Show lyrics" title="Lyrics">${ic('mic',22)}</button><button class="ib nmb pnm" data-act="norm" aria-pressed="false" aria-label="Normalize volume" title="Normalize volume">${ic('norm',22)}</button><button class="ib" data-act="qopen" aria-label="Queue" title="Queue (hold for the full queue)">${ic('qm',22)}<svg class="qring" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17"/></svg></button><span class="nvg"><button class="ib" data-act="outdev" aria-label="Output device" title="Output device">${ic('out',22)}</button><button class="ib mt" data-act="mute" data-vi data-s="20" aria-label="Mute or unmute">${ic('vol',20)}</button><input type="range" class="rng" id="nbvl" min="0" max="100" value="${Math.round(uvol*100)}" style="--p:${Math.round(uvol*100)}%" aria-label="Volume"></span></div></div>`);
   $('#np').addEventListener('click',npClick);$('#npb').addEventListener('click',npClick);$('#npb').addEventListener('wheel',npbWheel,{passive:false});nmPaint();
   $('#nbsk').oninput=e=>{if(vD())vSeek(e.target.value/1000*vD());e.target.style.setProperty('--p',(e.target.value/10)+'%');$('#nbct').textContent=fmt(vT())};
   $('#nbsk').onpointerdown=()=>{seeking=true};
@@ -2652,3 +2652,114 @@ function rstScan(){
   addEventListener('error',ev=>{if(ev&&ev.target&&ev.target!==window)return;warn(ev&&(ev.error||ev.message))})})();
 
 /* ===== END 18-init.js ===== */
+
+/* ===== v3.9 UI revamp ===== */
+/* --- pinned albums and playlists in the navigation bar: pin from an album's or playlist's menu (Pin to bar), right-click or hold a pin to open its menu and unpin.
+   Albums are stored by their id, playlists as "pl:" + id. The bar starts empty: only what you pin is shown --- */
+const PIN={ids:[],max:24};
+try{const j=JSON.parse(LS('tracks-pins')||'null');if(j&&Array.isArray(j.ids))PIN.ids=j.ids.filter(x=>typeof x==='string').slice(0,PIN.max)}catch(e){}
+const pinSave=()=>LS('tracks-pins',JSON.stringify({ids:PIN.ids||[]}));
+const pinItem=id=>String(id).startsWith('pl:')?playlists.find(p=>p.id===String(id).slice(3)):albums.find(a=>a.id===id);
+const pinIds=()=>(PIN.ids||[]).filter(id=>!!pinItem(id));
+function pinOn(id){return pinIds().includes(id)}
+function pinToggle(id){
+  try{
+    id=String(id);
+    const cur=pinIds(),was=cur.includes(id);
+    PIN.ids=was?cur.filter(x=>x!==id):cur.concat(id).slice(-PIN.max);
+    pinSave();
+    const box=$('#pins');if(box)delete box.dataset.sig;
+    pinsRender();
+    if(typeof toast==='function')toast(was?'Unpinned from the bar':'Pinned to the bar');
+  }catch(e){console.error('traXz pin',e);try{toast('Could not pin: '+((e&&e.message)||e))}catch(_){}}
+}
+const pinTile=(x,pl)=>{try{return pl?plCover(x):cover(x)}catch(e){console.error('traXz pin cover',e);return cover({name:x.name})}};
+function pinsRender(){
+  const dock=$('#dock');if(!dock)return;
+  let box=$('#pins');
+  if(!box){box=document.createElement('div');box.id='pins';box.setAttribute('role','group');box.setAttribute('aria-label','Pinned albums and playlists')}
+  const tabs=dock.querySelector(':scope>.tabs');
+  if(tabs){if(box.parentNode!==dock||box.previousElementSibling!==tabs)tabs.after(box)}else if(box.parentNode!==dock)dock.appendChild(box);
+  const ids=pinIds(),open=id=>String(id).startsWith('pl:')?(view.tab==='playlists'&&view.pl===String(id).slice(3)):(view.tab==='albums'&&view.album===id);
+  const sig=ids.map(id=>{const x=pinItem(id);return id+'|'+x.name+'|'+(x.cover?String(x.cover).length:0)+'|'+(x.color||'')+'|'+(open(id)?1:0)}).join(',');
+  box.classList.toggle('has',ids.length>0);
+  if(box.dataset.sig===sig)return;
+  box.dataset.sig=sig;
+  box.innerHTML=ids.map(id=>{const x=pinItem(id),pl=String(id).startsWith('pl:');return `<button type="button" class="pin${open(id)?' on':''}" data-pin="${esc(id)}" title="${esc(x.name)}" aria-label="Open ${pl?'playlist':'album'} ${esc(x.name)}">${pinTile(x,pl)}</button>`}).join('');
+}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{pinsRender()}catch(e){}return x}}
+
+/* --- column header row above the song list (click a heading to sort; click again to flip) --- */
+const COLS={n:['oldest','added'],t:['az','za'],a:['artist','album'],d:['short','long']};
+function colSort(c){const p=COLS[c];if(!p)return;sortKey=sortKey===p[0]?p[1]:p[0];try{localStorage.setItem('tracks-sort',sortKey)}catch(e){}render()}
+function colHead(){
+  const k=sortKey,on=c=>COLS[c].includes(k),ar=c=>on(c)?`<i class="ca" aria-hidden="true">${c==='a'||k===COLS[c][0]?'\u25B2':'\u25BC'}</i>`:'',as=c=>on(c)?(c==='a'||k===COLS[c][0]?'ascending':'descending'):'none';
+  return `<div class="chr" role="row"><button type="button" class="cn${on('n')?' on':''}" data-col="n" aria-sort="${as('n')}" title="Sort by date added">#${ar('n')}</button><span aria-hidden="true"></span><button type="button" class="ct${on('t')?' on':''}" data-col="t" aria-sort="${as('t')}" title="Sort by title">Title${ar('t')}</button><button type="button" class="${on('a')?'on':''}" data-col="a" aria-sort="${as('a')}" title="Sort by artist, then by album">${k==='album'?'Album':'Artist'}${ar('a')}</button><button type="button" class="cd${on('d')?' on':''}" data-col="d" aria-sort="${as('d')}" title="Sort by length">Time${ar('d')}</button><span aria-hidden="true"></span></div>`;
+}
+{const _rs=renderSongs;renderSongs=function(m){_rs.apply(this,arguments);try{if(m&&m.querySelector(':scope>.row'))m.insertAdjacentHTML('afterbegin',colHead())}catch(e){}}}
+
+function pinOpen(pid){
+  try{if(typeof closeSearch==='function')closeSearch()}catch(e){}selMode=false;selSet.clear();
+  view.folder=null;view.artist=null;view.rec=null;view.pf=null;
+  if(String(pid).startsWith('pl:')){view.tab='playlists';view.album=null;view.pl=String(pid).slice(3)}
+  else{view.tab='albums';view.pl=null;view.album=pid}
+  render();
+}
+async function pinMenu(pid){
+  const x=pinItem(pid);if(!x)return;
+  const r=await choose(x.name,[{label:'Open',value:'o'},{label:'Unpin from bar',value:'u'}]);
+  if(r==='u')pinToggle(pid);else if(r==='o')pinOpen(pid);
+}
+let pinHold=0,pinHeld=0;
+document.addEventListener('click',e=>{
+  const p=e.target.closest('#pins .pin');
+  if(p){e.preventDefault();if(Date.now()<pinHeld)return;pinOpen(p.dataset.pin);return}
+  const c=e.target.closest('.chr [data-col]');if(c)colSort(c.dataset.col);
+});
+document.addEventListener('pointerdown',e=>{
+  const p=e.target.closest&&e.target.closest('#pins .pin');if(!p||e.button>0)return;
+  clearTimeout(pinHold);const pid=p.dataset.pin;
+  pinHold=setTimeout(()=>{pinHeld=Date.now()+700;pinMenu(pid)},520);
+});
+['pointerup','pointercancel','scroll'].forEach(n=>document.addEventListener(n,()=>clearTimeout(pinHold),true));
+document.addEventListener('contextmenu',e=>{
+  const p=e.target.closest('#pins .pin');if(!p)return;
+  e.preventDefault();e.stopPropagation();clearTimeout(pinHold);
+  if(Date.now()<pinHeld)return;
+  pinHeld=Date.now()+700;pinMenu(p.dataset.pin);
+},true);
+
+/* --- Add (+) and Settings live in the player bar while it is showing (PC, side panel on, a song loaded); otherwise they stay in the header.
+   The very same buttons move, so every handler, label and layout-editor setting keeps working --- */
+function npbPlace(){
+  const R=document.documentElement,bar=$('#npb'),app=$('#app'),plus=$('#plus'),gear=$('#gear'),dock=$('#dock');
+  if(!bar||!app||!plus||!gear)return;
+  const pc=R.dataset.layout==='pc',side=pc&&(R.dataset.dock==='left'||R.dataset.dock==='right')&&!!dock;
+  const np=$('#np'),nphr=np&&np.querySelector('.nph .nphr'),panel=pc&&R.dataset.np==='on'&&app.classList.contains('hm')&&!!nphr;
+  /* Add (+): at the top of the navigation rail whenever the rail is on the left or right */
+  if(side){
+    const tabs=dock.querySelector(':scope>.tabs');
+    if(plus.parentNode!==dock||(tabs&&plus.nextElementSibling!==tabs))dock.insertBefore(plus,tabs||dock.firstChild);
+    R.dataset.rplus='on';
+  }else delete R.dataset.rplus;
+  /* Settings: top right corner of the Now playing panel while it is showing (song loaded), otherwise it stays in the header */
+  if(side&&panel){
+    if(gear.parentNode!==nphr||nphr.lastChild!==gear)nphr.appendChild(gear);
+    R.dataset.npbi='on';
+  }else{
+    const was=R.dataset.npbi==='on';
+    if(was)delete R.dataset.npbi;
+    const hr=$('#top .hr');
+    if(hr){
+      if(!side&&plus.parentNode!==hr)hr.insertBefore(plus,hr.firstChild);
+      if(gear.parentNode!==hr)hr.appendChild(gear);
+    }
+    if(was)try{hbPlace()}catch(e){}
+  }
+}
+{
+  /* CSP has no eval, so wrap each function by name */
+  const w=f=>function(){const x=f.apply(this,arguments);try{npbPlace()}catch(e){}return x};
+  renderMini=w(renderMini);npApply=w(npApply);hbPlace=w(hbPlace);icApply=w(icApply);
+}
+try{pinsRender();npbPlace()}catch(e){}

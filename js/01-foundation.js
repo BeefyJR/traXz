@@ -950,7 +950,8 @@ const GKEY='AIzaSyCeTST7GKZuNgFZjJb3KVpBOqRS8DU5E-Y'; /* needed for share links:
 ICON.cloud='M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z';
 const CL={tok:null,exp:0,fid:null,idx:{},busy:false,again:false,tc:null,st:'',t:null};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
-var NP={q:0,on:true,ly:LS('tracks-npl')!=='0',w:Math.min(900,Math.max(280,+LS('tracks-npw')||360)),sig:null,id:null,T:[],I:-1,user:0,raf:0};
+if(LS('tracks-np-v35')!=='1'){LS('tracks-np','1');LS('tracks-np-v35','1')}/* the side player is the default now (one-time reset, the old on/off switch is gone) */
+var NP={q:0,on:LS('tracks-np')!=='0',ly:true,w:Math.min(900,Math.max(280,+LS('tracks-npw')||305)),sig:null,id:null,T:[],I:-1,user:0,raf:0};
 const cid=()=>GCID||LS('tracks-cid')||'';
 const tomb=()=>{try{return JSON.parse(LS('tracks-tomb')||'{}')}catch(e){return{}}};
 const DV='https://www.googleapis.com/drive/v3/files',DU='https://www.googleapis.com/upload/drive/v3/files';
@@ -1074,26 +1075,12 @@ function cloudSheet(){
 /* app updates: a new version waits until the person taps Install in Settings > Backup */
 var SWU={reg:null,w:null,asked:false,t:0,check:null};
 function swuBadge(){const g=document.getElementById('gear');if(g)g.classList.toggle('swu',!!SWU.w)}
-function swuReady(w){
-  SWU.w=w;swuBadge();
-  if(document.getElementById('swu-bar'))return;/* already showing */
-  try{
-    const b=document.createElement('div');b.id='swu-bar';b.setAttribute('role','alertdialog');b.setAttribute('aria-label','Update available');
-    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:10px;max-width:92%;padding:10px 12px 10px 18px;border-radius:18px;font:600 14px system-ui,sans-serif;background:rgba(24,24,26,.96);color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)';
-    const t=document.createElement('span');t.textContent='A new version of traXz is ready';
-    const i=document.createElement('button');i.type='button';i.textContent='Install';i.style.cssText='border:0;border-radius:12px;padding:8px 14px;font:700 14px system-ui,sans-serif;background:rgb(var(--ac,255,90,54));color:#fff;cursor:pointer';
-    const l=document.createElement('button');l.type='button';l.textContent='Later';l.style.cssText='border:0;background:none;color:#bbb;padding:8px;font:600 14px system-ui,sans-serif;cursor:pointer';
-    i.onclick=()=>{b.remove();swuAct()};l.onclick=()=>b.remove();
-    b.append(t,i,l);document.body.appendChild(b);
-  }catch(_){}
-}
-/* follows a worker that is installing and announces it once it is waiting */
-function swuWatch(n){if(!n||n._swuw)return;n._swuw=1;const f=()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)swuReady(n)};n.addEventListener('statechange',f);f()}
+function swuReady(w){SWU.w=w;swuBadge();try{toast('Update available. Open Settings > Backup to install it.')}catch(_){}}
 /* No manual stamping: the page hashes its own latest files (fetched past the cache) and registers the worker as sw.js?v=<hash>.
    A new hash = a new worker URL = the browser installs it, and it waits until the person taps Install. */
 async function swuHash(){
   const bufs=[];
-  for(const u of ['index.html','style.css','splash.js','manifest.webmanifest','sw.js','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','js/01-foundation.js','js/02-media-ui.js','js/03-player-actions.js','js/04-layout-controls.js','js/05-library-tools.js']){
+  for(const u of ['index.html','ui.js','style.css','classic/style.css','splash.js','manifest.webmanifest','js/01-foundation.js','js/02-media-ui.js','js/03-player-actions.js','js/04-layout-controls.js','js/05-library-tools.js','js/06-modern.js','classic/js/00-oldlogo.js','classic/js/01-foundation.js','classic/js/02-media-ui.js','classic/js/03-player-actions.js','classic/js/04-layout-controls.js','classic/js/05-library-tools.js']){
     const r=await fetch(u+'?nosw=1',{cache:'no-cache'});/* revalidates: a 304 costs almost nothing */
     if(!r.ok)throw new Error(u+' '+r.status);
     bufs.push(new Uint8Array(await r.arrayBuffer()));
@@ -1111,16 +1098,15 @@ async function swuRegister(){
   const r=await navigator.serviceWorker.register('sw.js?v='+v,{updateViaCache:'none'});
   if(!SWU.reg){
     SWU.reg=r;
-    r.addEventListener('updatefound',()=>swuWatch(r.installing));
+    r.addEventListener('updatefound',()=>{const n=r.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)swuReady(n)})});
   }
-  swuWatch(r.installing);
   if(r.waiting&&navigator.serviceWorker.controller)swuReady(r.waiting);
 }
 SWU.check=swuRegister;
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(SWU.asked){SWU.asked=false;location.reload()}});
   addEventListener('load',()=>setTimeout(()=>swuRegister().catch(e=>console.warn('Service worker registration failed',e)),1500));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SWU.reg&&Date.now()-SWU.t>300000){SWU.t=Date.now();swuRegister().catch(()=>{})}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SWU.reg&&Date.now()-SWU.t>1800000){SWU.t=Date.now();swuRegister().catch(()=>{})}});
 }
 
 /* ===== END 04-storage.js ===== */

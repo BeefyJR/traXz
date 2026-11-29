@@ -1,7 +1,7 @@
 /* traX launch splash: the logo writes itself fast, then fades into the app */
 (function(){
   var sp=document.getElementById('tsp');if(!sp)return;
-  var T=0.50,ready=false,wrote=false,gone=false,rm=false;
+  var T=0.52,ready=false,wrote=false,gone=false,rm=false;
   try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
   function go(){if(gone)return;gone=true;sp.classList.add('go');setTimeout(function(){var d=document.getElementById('tspcss');sp.remove();if(d)d.remove()},350)}
   function tryGo(){if(ready&&wrote)go()}

@@ -12,6 +12,8 @@ function restoreLast(){
   cur=s.id;restoring=true;curUrl=URL.createObjectURL(s.blob);au.src=curUrl;trRefresh();
   const t=+j.t||0;au.addEventListener('loadedmetadata',()=>{if(t>0&&t<au.duration)au.currentTime=t;restoring=false},{once:true});
   if(nm.on){nmGet(s,false).catch(()=>{});nmWarm()}   /* measured before you press play */
+  /* the page was reloaded only to swap Modern <-> Classic while music was playing: carry on (the browser may refuse; then it simply stays paused) */
+  try{if(sessionStorage.getItem('tracks-resume')==='1'){sessionStorage.removeItem('tracks-resume');au.addEventListener('loadedmetadata',()=>{const p=au.play();if(p&&p.catch)p.catch(()=>{})},{once:true})}}catch(e){}
 }
 /* playback */
 /* shuffle state: shPlayed = songs already heard this round, shHist = play order (for Previous) */
@@ -265,7 +267,7 @@ function npLyPaint(rec,loading){
   }
   sc.scrollTop=0;npSync(true);
 }
-/* highlight the line that is being sung and keep it near the top third; a manual scroll pauses the follow for a few seconds */
+/* highlight the line that is being sung and keep it centred; a manual scroll pauses the follow for a few seconds */
 function npSync(force){
   if(!npOn()||!NP.T.length)return;
   const sc=$('#npl');if(!sc||!sc.offsetParent)return;
@@ -276,7 +278,7 @@ function npSync(force){
   const prev=NP.I,L=sc.children;NP.I=i;
   for(let k=0;k<L.length;k++){const on=k===i;if(L[k].classList.contains('on')!==on)L[k].classList.toggle('on',on)}
   if(!force&&Date.now()-NP.user<3500)return;
-  const e=i>=0?L[i]:null,top=e?e.offsetTop-sc.clientHeight*.38+e.offsetHeight/2:0;
+  const e=i>=0?L[i]:null,top=e?e.offsetTop-sc.clientHeight*.5+e.offsetHeight/2:0;
   sc.scrollTo({top:Math.max(0,top),behavior:(RM.matches||(force&&prev<0)||Math.abs(i-prev)>6)?'auto':'smooth'});
 }
 function npTick(){NP.raf=0;npSync();if(npOn()&&NP.T.length&&!au.paused&&!document.hidden)NP.raf=requestAnimationFrame(npTick)}
@@ -301,7 +303,7 @@ function npTime(){
   document.addEventListener('pointermove',e=>{if(!on||e.pointerId!==id)return;set(sw+(sx-e.clientX))});
   const end=e=>{if(!on||(e&&e.pointerId!==id))return;on=false;document.documentElement.classList.remove('npdrag');LS('tracks-npw',String(NP.w));NP.I=-1;npSync(true);const w=$('#npwr');if(w){const mx=npMax();w.max=mx;w.value=NP.w;w.style.setProperty('--p',(mx>280?Math.min(100,(NP.w-280)/(mx-280)*100):100)+'%');const b=w.parentNode.querySelector('b');if(b)b.textContent=NP.w+'px'}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
-  document.addEventListener('dblclick',e=>{if(e.target.closest&&e.target.closest('#npg,#npge')){set(360);LS('tracks-npw','360');NP.I=-1;npSync(true)}});
+  document.addEventListener('dblclick',e=>{if(e.target.closest&&e.target.closest('#npg,#npge')){set(305);LS('tracks-npw','305');NP.I=-1;npSync(true)}});
   addEventListener('resize',()=>{if(npOn())npApply()});
 })();
 function npClick(e){
@@ -1307,13 +1309,14 @@ async function plDelete(p){
 }
 async function plMenu(id,card){
   const p=playlists.find(x=>x.id===id);if(!p)return;
-  const r=await choose(p.name,[{label:'Customize',value:'c'},{label:'Add songs',value:'add'},{label:'Move to folder',value:'mv'},{label:'Add all songs elsewhere',value:'else',ic:'addpl'},{label:'Share playlist',value:'shareplaylist',ic:'share'},...(card?[]:[{label:'Sleep timer',value:'sleep',ic:'clock'}]),{label:'Delete playlist',value:'d',danger:true}]);
+  const r=await choose(p.name,[{label:'Customize',value:'c'},{label:'Add songs',value:'add'},{label:'Move to folder',value:'mv'},{label:'Add all songs elsewhere',value:'else',ic:'addpl'},{label:'Share playlist',value:'shareplaylist',ic:'share'},{label:pinOn('pl:'+id)?'Unpin from bar':'Pin to bar',value:'pinplaylist'},...(card?[]:[{label:'Sleep timer',value:'sleep',ic:'clock'}]),{label:'Delete playlist',value:'d',danger:true}]);
   if(r==='c')await plForm(p);
   if(r==='add')pickForPlaylist(id);
   if(r==='mv')await plMove(p);
   if(r==='else')await addAllElsewhere(plSongs(id).map(s=>s.id));
   if(r==='sleep')await sleepMenu();
   if(r==='shareplaylist'){shareColl('playlist',p);return}
+  if(r==='pinplaylist'){pinToggle('pl:'+id);return}
   if(r==='d')await plDelete(p);
   render();
 }

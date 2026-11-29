@@ -202,8 +202,8 @@ header{padding:14px 20px 6px;display:flex;align-items:center;justify-content:spa
 #ql{flex:1;overflow-y:auto;padding:0 20px 30px;overscroll-behavior:contain}
 .qs{display:flex;justify-content:space-between;color:var(--mute);font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin:18px 0 4px}
 header{padding-top:46px}
-#logo{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:62px;height:38px;overflow:visible;z-index:15;pointer-events:none;color:var(--text);fill:currentColor;stroke:none;transition:color .3s,left .43s cubic-bezier(.16,1,.3,1)}
-#logo .x{fill:rgb(var(--lac,var(--ac)))}
+#logo{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:29px;overflow:visible;z-index:15;pointer-events:none;color:var(--text);fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;transition:color .3s,left .43s cubic-bezier(.16,1,.3,1)}
+#logo .x{stroke:rgb(var(--lac,var(--ac)))}
 html[data-hdac=on] :is(#plus,#cb,#qk,#gear){color:rgb(var(--lac,var(--ac)))!important;transition:color .3s}
 #gbk{position:fixed;top:50%;left:0;width:46px;height:46px;margin-top:-23px;border-radius:50%;background:rgb(var(--ac));color:#fff;display:none;align-items:center;justify-content:center;z-index:1000;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.35);will-change:transform,opacity}
 #gbk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -378,23 +378,22 @@ html[data-ic=on]:is([data-dock=left],[data-dock=right]) :is(#hbx,#hby){flex-dire
 html[data-ic=on]:is([data-dock=left],[data-dock=right]) #dock{justify-content:space-between;padding:12px 0}
 html[data-ic=on]:is([data-dock=left],[data-dock=right]) #dock .tabs{margin:auto 0}
 html[data-ic=on][data-dock=bottom] #dock{gap:8px}
-html[data-ic=on] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){position:static;inset:auto;width:var(--ics,44px);height:var(--ics,44px);min-width:0;margin:0!important;flex:none;align-items:center;justify-content:center}
-html[data-ic=on] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear) :is(.ic,svg){width:calc(var(--ics,44px)*var(--icgs,.52))!important;height:calc(var(--ics,44px)*var(--icgs,.52))!important}
-html[data-ic=on][data-icsh=circle] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border-radius:50%}
-html[data-ic=on][data-icsh=round] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border-radius:calc(var(--ics,44px)*.3)}
-html[data-ic=on][data-icsh=plain] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border-radius:12px;background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text)}
-html[data-ic=on][data-icb=glass] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:rgba(var(--sfc),.7);color:var(--text);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-html[data-ic=on][data-icb=solid] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:var(--surf2);color:var(--text);border:1px solid var(--line);box-shadow:none}
-html[data-ic=on][data-icb=none] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:transparent;border-color:transparent;box-shadow:none;color:var(--text)}
-html[data-ic=on][data-ica=on] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){color:var(--acc)}
+html[data-ic=on] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){position:static;inset:auto;width:var(--bs,var(--ics,44px));height:var(--bs,var(--ics,44px));min-width:0;margin:0!important;flex:none;align-items:center;justify-content:center}
+html[data-ic=on] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear) :is(.ic,svg){width:calc(var(--bs,var(--ics,44px))*var(--icgs,.52))!important;height:calc(var(--bs,var(--ics,44px))*var(--icgs,.52))!important}
+html[data-ic=on][data-icsh=circle] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border-radius:50%}
+html[data-ic=on][data-icsh=round] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border-radius:calc(var(--bs,var(--ics,44px))*.3)}
+html[data-ic=on][data-icsh=plain] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border-radius:12px;background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text)}
+html[data-ic=on][data-icb=glass] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:rgba(var(--sfc),.7);color:var(--text);border:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-ic=on][data-icb=solid] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:var(--surf2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+html[data-ic=on][data-icb=none] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:transparent;border-color:transparent;box-shadow:none;color:var(--text)}
 /* icon size and spacing also drive the tab buttons */
-html[data-ic=on][data-ict=on] .tabs{gap:var(--icg,8px)}
-html[data-ic=on][data-ict=on][data-dock=bottom] #dock .tabs{gap:var(--icg,8px)}
-html[data-ic=on][data-ict=on]:is([data-dock=left],[data-dock=right]) #dock .tabs{gap:var(--icg,8px)}
-html[data-ic=on][data-ict=on] #dock .tab .tic{width:calc(var(--ics,44px)*.55);height:calc(var(--ics,44px)*.55)}
-html[data-ic=on][data-ict=on]:is([data-dock=left],[data-dock=right]) #dock .tab{height:calc(var(--ics,44px) + 20px)}
-html[data-ic=on][data-ict=on][data-dock=bottom] #dock .tab{min-height:calc(var(--ics,44px) + 8px)}
-html[data-ic=on][data-ict=on][data-dock=bottom]{--dbh:max(66px,calc(var(--ics,44px)*.55 + 44px))}
+html[data-ic=on][data-ict=on] .tabs{gap:var(--ictg,var(--icg,8px))}
+html[data-ic=on][data-ict=on][data-dock=bottom] #dock .tabs{gap:var(--ictg,var(--icg,8px))}
+html[data-ic=on][data-ict=on]:is([data-dock=left],[data-dock=right]) #dock .tabs{gap:var(--ictg,var(--icg,8px))}
+html[data-ic=on][data-ict=on] #dock .tab .tic{width:calc(var(--icts,var(--ics,44px))*.55);height:calc(var(--icts,var(--ics,44px))*.55)}
+html[data-ic=on][data-ict=on]:is([data-dock=left],[data-dock=right]) #dock .tab{height:calc(var(--icts,var(--ics,44px)) + 20px)}
+html[data-ic=on][data-ict=on][data-dock=bottom] #dock .tab{min-height:calc(var(--icts,var(--ics,44px)) + 8px)}
+html[data-ic=on][data-ict=on][data-dock=bottom]{--dbh:max(66px,calc(var(--icts,var(--ics,44px))*.55 + 44px))}
 html[data-ic=on] .icoff{display:none!important}
 /* icon layout sheet */
 .icpv{display:flex;height:176px;max-width:360px;margin:2px auto 6px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(var(--bgc),.55);flex-direction:column}
@@ -420,7 +419,6 @@ html[data-ic=on] .icoff{display:none!important}
 .icpv[data-bg=solid] .pvi{background:var(--surf2)}
 .icpv[data-bg=glass] .pvi{background:rgba(var(--sfc),.7)}
 .icpv[data-bg=auto]:not([data-sh=plain]) .pvi[data-k=plus]{background:#fff;color:#000;border-color:transparent}
-.icpv[data-acc=on] .pvi{color:var(--acc)!important}
 .icpv .pvi.sel{outline:2px solid var(--acc);outline-offset:2px}
 .icr{padding:11px 0;border-bottom:1px solid var(--line)}
 .icr:last-child{border-bottom:0}
@@ -1394,7 +1392,7 @@ html[data-tpt=light] #top,html[data-tpt=light] #dock{--text:#fff;--mute:rgba(255
 html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]){--ht:30px;--hrh:44px}
 html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #top header{padding-top:var(--ht);padding-bottom:8px}
 html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) .hr{height:var(--hrh)}
-html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #logo{top:3px;width:68px;height:42px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #logo{top:2px;width:80px;height:25px}
 html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) .qk{top:var(--ht)}
 html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #cb{margin-right:auto!important}
 html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #tb{position:absolute;top:var(--ht);left:0;right:0;height:var(--hrh);max-height:var(--hrh);padding:0;gap:12px;align-items:center;justify-content:center;overflow:visible;z-index:2}
@@ -1650,7 +1648,7 @@ html[data-layout=pc] #qp #ql .scd .row:hover{background:rgba(128,128,128,.08)}
   html:not([data-layout=pc]) header{padding-top:4px}
   html:not([data-layout=pc]) .hr{height:38px}
   html:not([data-layout=pc]) .hr .plus,html:not([data-layout=pc]) .hr .gear{width:38px;height:38px}
-  html:not([data-layout=pc]) #logo{top:4px;width:66px;height:41px}
+  html:not([data-layout=pc]) #logo{top:9px;width:76px;height:24px}
   html:not([data-layout=pc]) .tabs{padding-top:0;padding-bottom:2px}
   html:not([data-layout=pc]) header .tab{font-size:clamp(13px,3.9vw,19px);padding:2px 0}
   html:not([data-layout=pc]) .qk{top:38px}
@@ -1867,7 +1865,7 @@ html[data-hb=dock][data-dock=top] .tab{font-size:clamp(12px,3.2vw,18px);padding:
 }
 /* ===== v77: traX logo stays visible in small windows, and the Add / Cloud / Queue / Settings buttons can be put on the navigation bar from Settings ===== */
 /* top bar with the buttons on it: in a roomy window the logo gets its own strip above the tabs; compact windows keep the single row without it */
-html[data-hb=dock][data-dock=top] #logo{top:4px;width:60px;height:37px}
+html[data-hb=dock][data-dock=top] #logo{top:6px;width:80px;height:25px}
 html[data-hb=dock][data-dock=top] #top header{padding-top:34px}
 @media (max-width:899px),(max-height:759px){
   html[data-hb=dock][data-dock=top] #logo{display:none}
@@ -2200,27 +2198,26 @@ html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #
 }
 
 /* ===== v3 look: more shapes, backgrounds, shadows, borders and colours for the buttons; tabs follow the size and spacing and get their own styles ===== */
-html[data-ic=on][data-icsh=squircle] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border-radius:34%}
-html[data-ic=on][data-icsh=square] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border-radius:6px}
-html[data-ic=on][data-icb=outline] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:transparent;color:var(--text);border:2px solid var(--icbase,var(--acc));box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-ic=on][data-icb=soft] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:color-mix(in srgb,var(--icbase,var(--acc)) 24%,transparent);color:var(--icbase,var(--acc));border-color:transparent;box-shadow:none}
-html[data-ic=on][data-icb=accent] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:var(--icbase,var(--acc));color:#fff!important;border-color:transparent;box-shadow:none}
-html[data-ic=on][data-icb=gradient] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:linear-gradient(145deg,color-mix(in srgb,var(--icbase,var(--acc)) 75%,#fff),color-mix(in srgb,var(--icbase,var(--acc)) 80%,#000));color:#fff!important;border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-html[data-ic=on][data-icb=neon] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:transparent;color:var(--icbase,var(--acc));border:1.5px solid var(--icbase,var(--acc));box-shadow:0 0 8px var(--icbase,var(--acc)),inset 0 0 6px color-mix(in srgb,var(--icbase,var(--acc)) 45%,transparent)}
-html[data-ic=on][data-iccol=on]:is([data-icb=auto],[data-icb=glass],[data-icb=solid]) :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){background:var(--icbase);color:#fff!important;border-color:transparent}
-html[data-ic=on][data-icbw=on]:not([data-icb=outline]):not([data-icb=neon]) :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border:var(--icbw) solid var(--line)}
-html[data-ic=on][data-icbw=on]:is([data-icb=outline],[data-icb=neon]) :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){border-width:var(--icbw)}
-html[data-ic=on][data-icsd=none] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){box-shadow:none}
-html[data-ic=on][data-icsd=soft] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){box-shadow:0 2px 8px rgba(0,0,0,.25)}
-html[data-ic=on][data-icsd=strong] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){box-shadow:0 6px 18px rgba(0,0,0,.5)}
-html[data-ic=on][data-icsd=glow] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){box-shadow:0 0 14px var(--icbase,var(--acc))}
-html[data-ic=on][data-icink=on] :is(#ihl,#ihr,#hbx,#hby)>:is(#plus,#cb,#qk,#gear){color:var(--ici)!important}
+html[data-ic=on][data-icsh=squircle] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border-radius:34%}
+html[data-ic=on][data-icsh=square] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border-radius:6px}
+html[data-ic=on][data-icb=outline] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:transparent;color:var(--text);border:2px solid var(--icbase,var(--acc));box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-ic=on][data-icb=soft] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:color-mix(in srgb,var(--icbase,var(--acc)) 24%,transparent);color:var(--icbase,var(--acc));border-color:transparent;box-shadow:none}
+html[data-ic=on][data-icb=accent] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:var(--icbase,var(--acc));color:var(--ici,#fff)!important;border-color:transparent;box-shadow:none}
+html[data-ic=on][data-icb=gradient] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:linear-gradient(145deg,color-mix(in srgb,var(--icbase,var(--acc)) 75%,#fff),color-mix(in srgb,var(--icbase,var(--acc)) 80%,#000));color:var(--ici,#fff)!important;border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+html[data-ic=on][data-icb=neon] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:transparent;color:var(--icbase,var(--acc));border:1.5px solid var(--icbase,var(--acc));box-shadow:0 0 8px var(--icbase,var(--acc)),inset 0 0 6px color-mix(in srgb,var(--icbase,var(--acc)) 45%,transparent)}
+html[data-ic=on][data-iccol=on]:is([data-icb=auto],[data-icb=glass],[data-icb=solid]) :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){background:var(--icbase);color:var(--ici,#fff)!important;border-color:transparent}
+html[data-ic=on][data-icbw=on]:not([data-icb=outline]):not([data-icb=neon]) :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border:var(--icbw) solid var(--line)}
+html[data-ic=on][data-icbw=on]:is([data-icb=outline],[data-icb=neon]) :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){border-width:var(--icbw)}
+html[data-ic=on][data-icsd=none] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){box-shadow:none}
+html[data-ic=on][data-icsd=soft] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){box-shadow:0 2px 8px rgba(0,0,0,.25)}
+html[data-ic=on][data-icsd=strong] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){box-shadow:0 6px 18px rgba(0,0,0,.5)}
+html[data-ic=on][data-icsd=glow] :is(#ihl,#ihr,#hbx,#hby,#npb .nl,#npb .nr)>:is(#plus,#cb,#qk,#gear){box-shadow:0 0 14px var(--icbase,var(--acc))}
 /* tabs in the top bar: size, spacing and style */
-html[data-ic=on][data-ict=on][data-dock=top][data-layout] .tabs{gap:calc(var(--icg,8px)*2)}
-html[data-ic=on][data-ict=on][data-dock=top][data-layout] .tabs .tab{font-size:min(calc(var(--ics,44px)*.64),max(15px,4.6vw))}
-html[data-ic=on][data-ict=on][data-dockc=on][data-dock=top][data-layout] .tabs .tab{width:calc(var(--ics,44px)*1.2);height:var(--ics,44px)}
-html[data-ic=on][data-ict=on][data-dockc=on][data-dock=top][data-layout] .tab .tic{width:calc(var(--ics,44px)*.6);height:calc(var(--ics,44px)*.6)}
-html[data-ic=on][data-ict=on] #dock .tab{font-size:max(9px,calc(var(--ics,44px)*.25))}
+html[data-ic=on][data-ict=on][data-dock=top][data-layout] .tabs{gap:var(--ictg,calc(var(--icg,8px)*2))}
+html[data-ic=on][data-ict=on][data-dock=top][data-layout] .tabs .tab{font-size:min(calc(var(--icts,var(--ics,44px))*.64),max(15px,4.6vw))}
+html[data-ic=on][data-ict=on][data-dockc=on][data-dock=top][data-layout] .tabs .tab{width:calc(var(--icts,var(--ics,44px))*1.2);height:var(--icts,var(--ics,44px))}
+html[data-ic=on][data-ict=on][data-dockc=on][data-dock=top][data-layout] .tab .tic{width:calc(var(--icts,var(--ics,44px))*.6);height:calc(var(--icts,var(--ics,44px))*.6)}
+html[data-ic=on][data-ict=on] #dock .tab{font-size:max(9px,calc(var(--icts,var(--ics,44px))*.25))}
 html[data-ic=on]:is([data-icts=pill],[data-icts=outline],[data-icts=soft])[data-dock=top] .tabs .tab{padding:4px 14px;border:2px solid transparent;border-radius:999px}
 html[data-ic=on][data-icts=pill][data-dock=top] .tabs .tab.on{background:var(--text);color:var(--bg);opacity:1}
 html[data-ic=on][data-icts=outline][data-dock=top] .tabs .tab.on{border-color:var(--acc);opacity:1}
@@ -2235,23 +2232,20 @@ html[data-ic=on][data-icts=under] #dock .tab.on{background:transparent;border-ra
 html[data-ic=on][data-icts=under][data-dock=left] #dock .tab.on{box-shadow:inset 3px 0 0 var(--acc)}
 html[data-ic=on][data-icts=under][data-dock=right] #dock .tab.on{box-shadow:inset -3px 0 0 var(--acc)}
 /* the Queue button stays when the side player is on, if you ask for it (Settings, Layout) */
-html[data-qkv=on][data-layout=pc][data-np=on] .qk{display:flex}
-html[data-qkv=on][data-hb=dock][data-np=on] #hby .qk{display:flex}
 /* live preview in the layout sheet */
 .icpv .pvi{border-width:var(--pvbw,1px)}
 .icpv[data-sh=squircle] .pvi{border-radius:34%}
 .icpv[data-sh=square] .pvi{border-radius:4px}
-.icpv[data-bg=outline] .pvi{background:transparent;border:var(--pvbw,2px) solid var(--pvc,var(--acc))}
-.icpv[data-bg=soft] .pvi{background:color-mix(in srgb,var(--pvc,var(--acc)) 24%,transparent);color:var(--pvc,var(--acc));border-color:transparent}
-.icpv[data-bg=accent] .pvi{background:var(--pvc,var(--acc));color:#fff;border-color:transparent}
-.icpv[data-bg=gradient] .pvi{background:linear-gradient(145deg,color-mix(in srgb,var(--pvc,var(--acc)) 75%,#fff),color-mix(in srgb,var(--pvc,var(--acc)) 80%,#000));color:#fff;border-color:transparent}
-.icpv[data-bg=neon] .pvi{background:transparent;color:var(--pvc,var(--acc));border:var(--pvbw,1.5px) solid var(--pvc,var(--acc));box-shadow:0 0 8px var(--pvc,var(--acc))}
-.icpv[style*="--pvc"]:is([data-bg=auto],[data-bg=glass],[data-bg=solid]) .pvi{background:var(--pvc);color:#fff;border-color:transparent}
+.icpv[data-bg=outline] .pvi{background:transparent;border:var(--pvbw,2px) solid var(--pvc,rgb(var(--ac)))}
+.icpv[data-bg=soft] .pvi{background:color-mix(in srgb,var(--pvc,rgb(var(--ac))) 24%,transparent);color:var(--pvc,rgb(var(--ac)));border-color:transparent}
+.icpv[data-bg=accent] .pvi{background:var(--pvc,rgb(var(--ac)));color:var(--pvk,#fff);border-color:transparent}
+.icpv[data-bg=gradient] .pvi{background:linear-gradient(145deg,color-mix(in srgb,var(--pvc,rgb(var(--ac))) 75%,#fff),color-mix(in srgb,var(--pvc,rgb(var(--ac))) 80%,#000));color:var(--pvk,#fff);border-color:transparent}
+.icpv[data-bg=neon] .pvi{background:transparent;color:var(--pvc,rgb(var(--ac)));border:var(--pvbw,1.5px) solid var(--pvc,rgb(var(--ac)));box-shadow:0 0 8px var(--pvc,rgb(var(--ac)))}
+.icpv[style*="--pvc"]:is([data-bg=auto],[data-bg=glass],[data-bg=solid]) .pvi{background:var(--pvc);color:var(--pvk,#fff);border-color:transparent}
 .icpv[data-psd=none] .pvi{box-shadow:none}
 .icpv[data-psd=soft] .pvi{box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .icpv[data-psd=strong] .pvi{box-shadow:0 6px 18px rgba(0,0,0,.5)}
-.icpv[data-psd=glow] .pvi{box-shadow:0 0 12px var(--pvc,var(--acc))}
-.icpv[style*="--pvk"] .pvi{color:var(--pvk)!important}
+.icpv[data-psd=glow] .pvi{box-shadow:0 0 12px var(--pvc,rgb(var(--ac)))}
 .icpv[data-pts=pill] .pvt b:first-child{background:var(--text);color:var(--bg);border-radius:99px;padding:1px 8px}
 .icpv[data-pts=outline] .pvt b:first-child{border:1.5px solid var(--acc);border-radius:99px;padding:0 7px}
 .icpv[data-pts=soft] .pvt b:first-child{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc);border-radius:99px;padding:1px 8px}
@@ -2262,3 +2256,479 @@ html[data-qkv=on][data-hb=dock][data-np=on] #hby .qk{display:flex}
 .icpv[data-pts=under] .pvtb span:first-child{box-shadow:inset 0 -2px 0 var(--acc)}
 .iccp{width:44px;height:32px;padding:0;border:2px solid var(--line);border-radius:10px;background:none;cursor:pointer;opacity:.55}.iccp.set{opacity:1}
 .icrm{align-items:center;gap:8px}
+
+/* ===== Layout & placement v2: steppers, button selector, sticky preview ===== */
+.icph{position:sticky;top:0;z-index:6;background:rgba(var(--sfc),.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);padding:4px 0 6px;margin-bottom:8px}
+.icph .icpv{margin:0 auto}
+.icpv .pvt{gap:var(--pvtg,14px)}
+.icpv .pvtb{gap:var(--pvtg,var(--pvg,8px))}
+.icpv .pvtb span{width:var(--pvts,26px);height:var(--pvts,26px)}
+.icsel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 4px}
+.icsb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;background:var(--surf2);font-size:12px;font-weight:600;color:var(--mute);border:2px solid transparent;min-width:0}
+.icsb .ic{width:22px;height:22px}
+.icsb.on{color:var(--text);border-color:var(--text)}
+.icsb.hid{opacity:.5}
+.icnb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0 2px}
+.icnb>b{flex:1;font-size:15px;min-width:90px}
+.stp2{display:flex;align-items:center;gap:8px;padding:6px 0;min-height:52px;border-bottom:1px solid var(--line)}
+.stp2:last-child{border-bottom:0}
+.stp2 .stl{flex:1;font-size:15px;min-width:0}
+.stc{display:flex;align-items:center;background:var(--surf2);border-radius:999px;overflow:hidden}
+.stb{width:46px;height:42px;font-size:22px;font-weight:500;color:var(--text);display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.stb:active{background:rgba(128,128,128,.28)}
+.sti{width:50px;height:42px;text-align:center;background:transparent;border:0;color:var(--text);font:inherit;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;padding:0;-moz-appearance:textfield;appearance:textfield}
+.sti::-webkit-outer-spin-button,.sti::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sti:focus{outline:2px solid var(--text);outline-offset:-3px;border-radius:10px}
+.stc i{font-style:normal;font-size:12px;color:var(--mute);margin:0 6px 0 -6px;width:16px}
+.stp2.dflt .rsb{opacity:.25;pointer-events:none}
+.ictabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+.ictab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:var(--surf2);font-size:12px;font-weight:600}
+.ictab .ic{width:22px;height:22px}
+.ictab .ar{display:flex;gap:4px}
+.ictab .ar button{width:36px;height:32px;border-radius:10px;background:rgba(128,128,128,.18);font-size:17px;color:var(--text)}
+.ictab .ar button:disabled{opacity:.3}
+
+/* =====================================================================
+   traXz UI revamp
+   One layer on top of the base styles. Everything here follows the theme
+   variables (--bg, --surf, --text, --mute) and the album accent (--ac),
+   so dark, light and custom themes keep working.
+   ===================================================================== */
+:root{--ac:214,31,44;--acct:#e0283a;--rv-hair:color-mix(in srgb,var(--text) 8%,transparent);--rv-hover:color-mix(in srgb,var(--text) 6%,transparent)}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+:is(.tm,.n,#npb .nsk,.d){font-variant-numeric:tabular-nums}
+
+/* artist and album links: quiet until hovered */
+.alink{text-decoration-color:transparent;transition:text-decoration-color .15s}
+.alink:hover{text-decoration-color:currentColor}
+
+/* the album accent drives every "active" state */
+.row.on .t b,.row.on .n{color:rgb(var(--ac))}
+html body .ib.lk.on,html body .lkb.on{color:rgb(var(--ac))!important}
+.lyb{color:var(--mute);opacity:.85}
+html[data-layout=pc] :is(button,.row,.card,input):focus-visible{outline:2px solid rgb(var(--ac));outline-offset:-2px}
+
+/* ---------- left rail ---------- */
+html[data-layout=pc][data-dock=left] #dock{background:color-mix(in srgb,var(--bg) 86%,#000);justify-content:flex-start;padding-top:72px;border-right-color:var(--rv-hair)}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab{height:52px;border-radius:14px;position:relative;color:var(--mute);opacity:1;transition:background-color .15s,color .15s}
+html[data-layout=pc] #dock .tab:hover{background:var(--rv-hover);color:var(--text)}
+html[data-layout=pc] #dock .tab.on{background:var(--surf2);color:rgb(var(--ac))}
+html[data-layout=pc][data-dock=left] #dock .tab.on::before{content:"";position:absolute;left:-7px;top:15px;bottom:15px;width:3px;border-radius:0 3px 3px 0;background:rgb(var(--ac))}
+/* the logo sits at the top of the rail; its X follows the album accent */
+html[data-layout=pc][data-dock=left] #logo{left:calc(var(--dw)/2);top:22px;width:46px;height:15px}
+
+/* ---------- song list ---------- */
+html[data-layout=pc] #main .row{position:relative;max-width:960px;margin-inline:auto;border-bottom:0;border-radius:10px;padding:7px 14px;transition:background-color .12s}
+html[data-layout=pc] #main .row::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:1px;background:var(--rv-hair);pointer-events:none}
+html[data-layout=pc] #main .row:hover{background:var(--rv-hover)}
+html[data-layout=pc] #main .row.on{background:rgba(var(--ac),.1)}
+html[data-layout=pc] #main .row:is(:hover,.on)::after,html[data-layout=pc] #main .row:has(+.row:is(:hover,.on))::after{opacity:0}
+html[data-layout=pc] #main .row .t b{font-size:15px;font-weight:600;letter-spacing:-.1px}
+html[data-layout=pc] #main .row .t span{font-size:13.5px;color:var(--mute)}
+html[data-layout=pc] #main .row .th .cov{border-radius:8px}
+/* hover shows a play arrow where the row number is */
+html[data-layout=pc] #main .row[data-act=play]:not(.on):hover .n{font-size:0;display:flex;align-items:center;justify-content:center}
+html[data-layout=pc] #main .row[data-act=play]:not(.on):hover .n::before{content:"";width:12px;height:14px;background:var(--text);clip-path:polygon(0 0,100% 50%,0 100%)}
+/* album grid */
+html[data-layout=pc] .card .cov{border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.26);transition:transform .18s cubic-bezier(.22,.8,.24,1),box-shadow .18s}
+html[data-layout=pc] .card:hover .cov{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.36)}
+html[data-layout=pc] .card b{font-weight:650}
+
+/* settings: a plain icon instead of a heavy circle */
+html[data-layout=pc] #gear{background:transparent;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-layout=pc] #gear:hover{background:var(--surf2)}
+
+/* ---------- now playing panel ---------- */
+html[data-layout=pc] #np{background:linear-gradient(180deg,color-mix(in srgb,rgb(var(--ac)) 36%,var(--bg)) 0,color-mix(in srgb,rgb(var(--ac)) 11%,var(--surf)) 55%,var(--surf) 100%);border-color:var(--rv-hair);border-radius:18px}
+html[data-layout=pc] #np .nph b{font-size:13px;font-weight:650;color:var(--mute)}
+html[data-layout=pc] #np .npc .cov{box-shadow:0 14px 36px rgba(0,0,0,.42)}
+html[data-layout=pc] #np .npi h2{letter-spacing:-.3px}
+html[data-layout=pc] #np .npl{background:color-mix(in srgb,var(--bg) 40%,transparent);border:1px solid var(--rv-hair)}
+html[data-layout=pc] #np .npl:is(.sync,.plain){-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 15%,#000 82%,transparent 100%)}
+html[data-layout=pc] #np .npl.sync{padding:36px 18px 46%}
+html[data-layout=pc] #np .npl.plain{padding-top:34px}
+html[data-layout=pc] #np .npl.sync p{font-size:21px;letter-spacing:-.2px;opacity:.36;transition:opacity .3s,color .3s}
+html[data-layout=pc] #np .npl.sync p.on{opacity:1;color:rgb(var(--ac))}
+
+/* ---------- player bar ---------- */
+html[data-layout=pc][data-np=on] #app.hm #npb{background:rgba(var(--sfc),.9);border-top:1px solid var(--rv-hair)}
+#npb::before{background:linear-gradient(90deg,rgba(var(--ac),.2),rgba(var(--ac),.05) 45%,transparent 75%);opacity:1}
+#npb .mp{background:var(--text);color:var(--bg)}
+#npb .mp:hover{transform:scale(1.06)}
+#npb .nsk{font-size:12px}
+#npb .nsk .rng::-webkit-slider-thumb{opacity:0;transition:opacity .12s}
+#npb .nsk:hover .rng::-webkit-slider-thumb,#npb .nsk .rng:focus-visible::-webkit-slider-thumb{opacity:1}
+/* quick actions fold into the ⋯ menu; the heart stays */
+html[data-layout=pc] #npb .npa>.ib:not(.npm):not(.lk){display:none}
+html[data-layout=pc] #npb .npa .npm{display:flex}
+/* right side: view tools, divider, then audio tools */
+#npb .nr .ib:not(.on){color:var(--mute)}
+#npb .nr .ib:not(.on):hover{color:var(--text)}
+#npb .nr .ic{width:20px;height:20px}
+#npb .nr .nvg{display:flex;align-items:center;margin-left:6px;padding-left:8px;border-left:1px solid var(--rv-hair)}
+
+/* ===== v3.9 UI revamp: new traXz mark, slimmer now-playing panel, floating rail with pinned albums, column header row, + and Settings in the player bar ===== */
+
+/* --- logo: filled mark (white/ink) + an X that carries the colour of the song that is playing --- */
+html #logo{fill:currentColor;stroke:none;overflow:visible}
+html #logo path{fill:currentColor;stroke:none}
+html #logo .x{fill:rgb(var(--lac,var(--ac)));stroke:none;filter:drop-shadow(0 0 4px rgba(var(--lac,var(--ac)),.5));transition:fill .6s ease,filter .6s ease}
+/* top right, above the now-playing panel (it sits just left of the panel's edge so the two line up) */
+html #app>#logo{top:15px!important;left:auto!important;right:calc(var(--dr,0px) + 26px)!important;transform:none!important;width:64px!important;height:39px!important;transition:color .3s,opacity .2s!important}
+/* while Settings is still in the header (no song playing) the logo is a small mark in the band above it */
+html[data-layout=pc]:not([data-npbi=on]) #app>#logo{top:3px!important;right:calc(var(--dr,0px) + 32px)!important;width:44px!important;height:27px!important}
+html[data-layout=pc][data-np=on] #app.hm>#logo{right:calc(var(--npr,0px) + 26px)!important}
+/* top bar layout and phones keep it centred, where the + and Settings buttons are on either side of it */
+html[data-layout=pc][data-dock=top]:not([data-npbi=on]) #app>#logo,html:not([data-layout=pc]) #app>#logo{left:50%!important;right:auto!important;transform:translateX(-50%)!important}
+html[data-layout=pc][data-dock=top]:not([data-npbi=on]) #app>#logo{top:8px!important;width:50px!important;height:31px!important}
+html[data-layout=pc][data-dock=top][data-npbi=on] #app>#logo{display:block!important}
+html:not([data-layout=pc]) #app>#logo{top:8px!important;width:50px!important;height:31px!important}
+/* the full-screen player keeps it centred at the top */
+html #app:has(#full.open:not(.closing))>#logo{left:50%!important;right:auto!important;transform:translateX(-50%)!important;color:#fff}
+
+/* --- now-playing panel: a bit smaller, starts below the logo --- */
+html[data-layout=pc][data-np=on] #app.hm #np{top:68px}
+
+/* --- rail: floating rounded panel; sections on top, pinned albums below a divider --- */
+html[data-layout=pc][data-dock=left] #dock{top:10px;bottom:10px;left:10px;width:calc(var(--dw) - 14px);border:0;border-radius:26px;overflow:hidden;justify-content:flex-start;padding:10px 0 12px;gap:12px;background:#000;-webkit-backdrop-filter:none;backdrop-filter:none;--text:#f2f2f0;--mute:#8d8d92}
+html[data-mode=light][data-layout=pc][data-dock=left] #dock{background:var(--surf2);--text:#111;--mute:#5c5c61}
+html[data-layout=pc][data-np=on][data-dock=left] #app.hm #dock{bottom:94px}
+html[data-layout=pc][data-dock=left] #dock .tabs{flex:none;margin:0;gap:8px;padding:0 6px}
+#pins{display:none}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins.has{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;padding:12px 0 2px;scrollbar-width:none;overscroll-behavior:contain;position:relative}
+#pins::-webkit-scrollbar{display:none}
+#pins::before{content:"";position:absolute;top:0;left:50%;width:42px;height:2px;margin-left:-21px;border-radius:2px;background:currentColor;color:var(--text);opacity:.85}
+#pins{padding-top:16px!important}
+#pins .pin{flex:none;width:calc(var(--dw) - 28px);max-width:56px;aspect-ratio:1;padding:0;border:0;border-radius:7px;background:var(--surf2);overflow:hidden;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s}
+#pins .pin .cov{width:100%;height:100%;border-radius:0;font-size:20px}
+#pins .pin:hover{transform:scale(1.05)}
+#pins .pin.on{box-shadow:0 0 0 2px rgb(var(--ac))}
+html[data-layout=pc][data-np=on][data-dock=left] #app.hm #npb{left:0}
+
+/* --- player bar: Add (+) at the start, Settings at the end --- */
+#npb .nl>#plus{flex:none;width:40px;height:40px;margin-right:2px}
+#npb .nr>#gear{flex:none;width:40px;height:40px;border-radius:12px;margin-left:6px;background:rgba(128,128,128,.16);border-color:transparent}
+
+/* --- column header row for the song list --- */
+.chr{display:none}
+html[data-layout=pc] #main>.chr{max-width:960px;margin-inline:auto!important;display:grid;grid-template-columns:44px 48px minmax(0,2fr) minmax(0,1.3fr) 92px 44px;column-gap:16px;align-items:center;padding:0 14px;height:34px;position:sticky;top:-6px;z-index:3;margin:0 0 4px;background:rgba(var(--bgc),.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em;user-select:none;-webkit-user-select:none}
+.chr button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:5px;min-width:0;height:100%;cursor:pointer;color:inherit;white-space:nowrap;overflow:hidden}
+.chr button:hover,.chr button.on{color:var(--text)}
+.chr button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px;border-radius:6px}
+.chr .cn{justify-content:center}
+.chr .cd{justify-content:flex-end}
+.chr .ca{font-size:9px;opacity:.9;color:rgb(var(--ac))}
+html[data-layout=pc] #main>.chr .cs{grid-column:2}
+@media (min-width:1500px){html[data-layout=pc] #main>.chr{grid-template-columns:48px 52px minmax(0,2.2fr) minmax(0,1.4fr) 96px 48px}}
+@media (max-width:899px),(max-height:759px){html[data-layout=pc] #main>.chr{grid-template-columns:36px 40px minmax(0,2fr) minmax(0,1.2fr) 86px 40px;column-gap:12px}}
+
+/* =====================================================================
+   v3.9.1: bigger navigation bar (left, right and bottom behave the same), grey dividers,
+   bigger pinned covers, working button and tab styles, smaller logo. PC layout only: phones are untouched.
+   ===================================================================== */
+
+/* cloud sync lives in Settings and the queue in the player bar (hold the queue button), so the header copies go away on PC */
+html[data-layout=pc] :is(#cb,#qk){display:none!important}
+html[data-layout=pc] :is(#hbx,#hby){display:none!important}
+
+/* logo: a small mark in the top right corner */
+html[data-layout=pc]:root #app>#logo{width:38px!important;height:24px!important;top:20px!important}
+html[data-layout=pc]:root:not([data-npbi=on]) #app>#logo{width:30px!important;height:19px!important;top:7px!important}
+html[data-layout=pc][data-np=on] #app.hm #np{top:58px}
+
+/* ---------- navigation bar: one floating panel, on the left, the right or the bottom ---------- */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock{top:10px;bottom:10px;width:calc(var(--dwf,92px) - 14px);border:0;border-radius:26px;overflow:hidden;justify-content:flex-start;padding:14px 0 14px;gap:14px;background:#000;-webkit-backdrop-filter:none;backdrop-filter:none;--text:#f2f2f0;--mute:#8d8d92;--dkink:#0b0b0c;--dkline:color-mix(in srgb,#f2f2f0 16%,transparent)}
+html[data-layout=pc][data-dock=left] #dock{left:10px;right:auto}
+html[data-layout=pc][data-dock=right] #dock{right:10px;left:auto}
+html[data-layout=pc][data-dock=bottom] #app{--db:calc(var(--dbh) + 10px)}
+html[data-layout=pc][data-dock=bottom] #dock{height:var(--dbf,70px);margin:0 10px 10px;padding:8px 14px;border:0;border-radius:24px;overflow:hidden;flex-direction:row;align-items:stretch;justify-content:flex-start;gap:16px;background:#000;-webkit-backdrop-filter:none;backdrop-filter:none;--text:#f2f2f0;--mute:#8d8d92;--dkink:#0b0b0c;--dkline:color-mix(in srgb,#f2f2f0 16%,transparent)}
+html[data-mode=light][data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #dock{background:var(--surf2);--text:#111;--mute:#5c5c61;--dkink:#fff;--dkline:color-mix(in srgb,#111 16%,transparent)}
+html[data-layout=pc][data-np=on]:is([data-dock=left],[data-dock=right]) #app.hm #dock{bottom:94px}
+html[data-layout=pc][data-np=on][data-dock=right] #app.hm #npb{right:0}
+html[data-layout=pc][data-np=on][data-dock=bottom] #app.hm #dock{margin-right:calc(10px - var(--npe))}
+
+/* tabs: bigger */
+html[data-layout=pc] #dock .tab{font-size:12.5px;letter-spacing:.4px}
+html[data-layout=pc] #dock .tab .tic{width:28px;height:28px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tabs{flex:none;margin:0;gap:8px;padding:0 8px;width:100%}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab{height:70px!important;border-radius:16px;position:relative}
+html[data-layout=pc][data-dock=bottom] #dock .tabs{flex:none;width:auto;max-width:none;gap:8px;justify-content:flex-start;align-self:stretch;margin:0;padding:0}
+html[data-layout=pc][data-dock=bottom] #dock .tab{flex:none;width:116px;height:auto!important;min-height:0!important;border-radius:16px;position:relative}
+html[data-layout=pc][data-dock=right] #dock .tab.on::before{left:auto;right:-8px;border-radius:3px 0 0 3px}
+html[data-layout=pc][data-dock=left] #dock .tab.on::before{left:-8px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab.on::before{content:"";position:absolute;top:18px;bottom:18px;width:3px;background:rgb(var(--ac))}
+html[data-layout=pc][data-dock=bottom] #dock .tab.on::before{content:"";position:absolute;left:30%;right:30%;top:-6px;height:3px;border-radius:0 0 3px 3px;background:rgb(var(--ac))}
+
+/* tab styles (Settings, Layout and placement) now work on the navigation bar */
+html[data-ic=on][data-layout=pc][data-icts] #dock .tab.on::before{display:none}
+html[data-ic=on][data-layout=pc][data-icts=pill] #dock .tab.on{background:var(--text);color:var(--dkink,var(--bg));box-shadow:none}
+html[data-ic=on][data-layout=pc][data-icts=under] #dock .tab.on{background:transparent;color:rgb(var(--ac));border-radius:0;box-shadow:inset 0 -3px 0 rgb(var(--ac))}
+html[data-ic=on][data-layout=pc][data-icts=outline] #dock .tab.on{background:transparent;color:rgb(var(--ac));box-shadow:inset 0 0 0 2px rgb(var(--ac))}
+html[data-ic=on][data-layout=pc][data-icts=soft] #dock .tab.on{background:rgba(var(--ac),.2);color:rgb(var(--ac));box-shadow:none}
+
+/* ---------- pinned albums and playlists ---------- */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins.has{gap:12px;padding:20px 0 2px!important}
+html[data-layout=pc][data-dock=bottom] #pins.has{display:flex;flex-direction:row;align-items:center;gap:12px;flex:1 1 0;min-width:0;height:100%;overflow-x:auto;overflow-y:hidden;padding:0 4px 0 24px;scrollbar-width:none;overscroll-behavior:contain;position:relative}
+html[data-layout=pc][data-dock=bottom] #pins.has::-webkit-scrollbar{display:none}
+/* the divider is the same thin grey line as in the player bar */
+#pins::before{content:"";position:absolute;top:0;left:16px;width:auto;right:16px;height:1px;margin:0;border-radius:0;background:var(--dkline,var(--rv-hair));color:inherit;opacity:1}
+html[data-layout=pc][data-dock=bottom] #pins::before{top:6px;bottom:6px;left:0;right:auto;width:1px;height:auto}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins .pin{width:calc(var(--dwf,92px) - 14px - 32px);max-width:none;border-radius:12px}
+html[data-layout=pc][data-dock=bottom] #pins .pin{width:calc(var(--dbf,70px) - 22px);height:calc(var(--dbf,70px) - 22px);aspect-ratio:1;border-radius:11px}
+#pins .pin .cov,#pins .pin .cov img{width:100%;height:100%;object-fit:cover}
+#pins .pin:focus-visible{outline:2px solid rgb(var(--ac));outline-offset:2px}
+
+/* ---------- Add and Settings in the player bar: the chosen button style applies there too ---------- */
+html[data-ic=on][data-layout=pc][data-np=on][data-npbi=on] #npb :is(#plus,#gear){width:40px;height:40px;flex:none}
+html[data-ic=on][data-layout=pc][data-np=on][data-npbi=on][data-icsh=circle] #npb :is(#plus,#gear){border-radius:50%}
+html[data-ic=on][data-layout=pc][data-np=on][data-npbi=on][data-icsh=round] #npb :is(#plus,#gear){border-radius:30%}
+html[data-ic=on][data-layout=pc][data-np=on][data-npbi=on][data-icsh=squircle] #npb :is(#plus,#gear){border-radius:34%}
+html[data-ic=on][data-layout=pc][data-np=on][data-npbi=on][data-icsh=square] #npb :is(#plus,#gear){border-radius:6px}
+html[data-ic=on][data-layout=pc][data-np=on][data-npbi=on][data-icsh=plain] #npb :is(#plus,#gear){border-radius:12px}
+
+/* button styles follow the song / album colour of the new UI (not the old fixed orange), and an accent button keeps readable ink */
+html[data-ic=on][data-layout=pc]{--icbase:rgb(var(--ac))}
+html[data-ic=on][data-hdac=on][data-layout=pc]{--icbase:rgb(var(--lac,var(--ac)))}
+html[data-hdac=on][data-ic=on]:is([data-icb=accent],[data-icb=gradient]) :is(#plus,#gear){color:var(--ici,#fff)!important}
+html[data-hdac=on][data-ic=on][data-icb=soft] :is(#plus,#gear){color:var(--icbase)!important}
+
+html[data-layout=pc][data-dock=bottom] #pins.has{padding:0 4px 0 24px!important}
+html[data-layout=pc][data-dock=bottom] #dock .tab{width:100px}
+
+/* =====================================================================
+   Navigation bar hide / show: a handle on the bar's edge, centred on the bar.
+   Hidden, the bar slides off and the same handle waits at the screen edge.
+   ===================================================================== */
+@property --dw{syntax:'<length>';inherits:true;initial-value:112px}
+@property --dbh{syntax:'<length>';inherits:true;initial-value:72px}
+html[data-layout=pc]{transition:--dw .46s cubic-bezier(.22,1,.36,1),--dbh .46s cubic-bezier(.22,1,.36,1)}
+html.dkna,html.dkna *{transition:none!important}
+
+html[data-layout=pc] #dock{transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .3s ease,visibility 0s}
+html[data-layout=pc][data-dkmin=on] #dock{opacity:0;visibility:hidden;pointer-events:none;transition:transform .46s cubic-bezier(.22,1,.36,1),opacity .26s ease,visibility 0s .46s}
+html[data-layout=pc][data-dkmin=on][data-dock=left] #dock{transform:translateX(calc(-100% - 16px))}
+html[data-layout=pc][data-dkmin=on][data-dock=right] #dock{transform:translateX(calc(100% + 16px))}
+html[data-layout=pc][data-dkmin=on][data-dock=bottom] #dock{transform:translateY(calc(100% + 16px))}
+html[data-layout=pc][data-dkmin=on][data-dock=bottom] #app{--db:0px}
+
+#dkhandle{display:none}
+html[data-layout=pc] #dkhandle{display:flex;position:fixed;z-index:40;align-items:center;justify-content:center;padding:0;border:0;cursor:pointer;background:#000;color:#9a9aa0;box-shadow:0 4px 18px rgba(0,0,0,.3);transition:background .2s,color .2s,width .28s cubic-bezier(.22,1,.36,1),height .28s cubic-bezier(.22,1,.36,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+html[data-mode=light][data-layout=pc] #dkhandle{background:var(--surf2);color:#5c5c61;box-shadow:0 4px 18px rgba(0,0,0,.16)}
+html[data-layout=pc] #dkhandle:hover,html[data-layout=pc] #dkhandle:focus-visible{color:rgb(var(--ac))}
+html[data-layout=pc] #dkhandle:focus-visible{outline:2px solid rgb(var(--ac));outline-offset:2px}
+html[data-layout=pc] #dkhandle:active{filter:brightness(1.25)}
+html[data-layout=pc] #dkhandle svg{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #app>#dkhandle{--dkb:10px;top:calc((100vh - var(--dkb) + 10px)/2 - 32px);top:calc((100dvh - var(--dkb) + 10px)/2 - 32px);width:20px;height:64px}
+html[data-layout=pc][data-np=on]:is([data-dock=left],[data-dock=right]) #app.hm>#dkhandle{--dkb:94px}
+html[data-layout=pc][data-dock=left] #dkhandle{left:calc(var(--dw) - 6px);right:auto;bottom:auto;border-radius:0 14px 14px 0}
+html[data-layout=pc][data-dock=right] #dkhandle{right:calc(var(--dw) - 6px);left:auto;bottom:auto;border-radius:14px 0 0 14px}
+html[data-layout=pc][data-dock=left] #dkhandle:hover{width:25px}
+html[data-layout=pc][data-dock=right] #dkhandle:hover{width:25px}
+html[data-layout=pc][data-dock=bottom] #dkhandle{top:auto;right:auto;left:calc(50% - 32px);width:64px;height:20px;bottom:calc(var(--dbh) + min(var(--dbh),10px) - 6px);border-radius:14px 14px 0 0}
+html[data-layout=pc][data-dock=bottom] #dkhandle:hover{height:25px}
+/* the arrow always points the way the bar will go; it turns over when the bar is hidden */
+html[data-layout=pc][data-dock=left] #dkhandle svg{transform:rotate(0)}
+html[data-layout=pc][data-dock=right] #dkhandle svg{transform:rotate(180deg)}
+html[data-layout=pc][data-dock=bottom] #dkhandle svg{transform:rotate(-90deg)}
+html[data-layout=pc][data-dkmin=on][data-dock=left] #dkhandle svg{transform:rotate(180deg)}
+html[data-layout=pc][data-dkmin=on][data-dock=right] #dkhandle svg{transform:rotate(0)}
+html[data-layout=pc][data-dkmin=on][data-dock=bottom] #dkhandle svg{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){html[data-layout=pc],html[data-layout=pc] #dock,#dkhandle,#dkhandle svg{transition:none!important}}
+
+/* =====================================================================
+   v3.10 layout polish (PC, navigation bar on the left or right)
+   Matches the reference layout:
+   - rail: logo, orange Add (+), divider, sections with labels, divider, pinned albums
+   - top row: just the view tools, right-aligned to the content column, hairline under it
+   - Now playing panel: Settings in its top right corner, heart+ beside the title
+   - slim player bar: cover, title and menu | transport and seek | lyrics, queue, output, volume
+   ===================================================================== */
+html[data-layout=pc]{--nbh:84px;--cw:min(860px,calc(100% - 64px));--cta:244,81,45;--ctaink:#fff}
+
+/* ---------- player bar: original size (84px) ---------- */
+html[data-layout=pc][data-np=on] #app.hm #main{padding-bottom:calc(var(--nbh) + 28px)}
+html[data-layout=pc][data-np=on] #app.hm #selbar{bottom:calc(var(--db) + var(--nbh) + 14px)}
+
+/* ---------- rail ---------- */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]){--ht:14px;--hrh:48px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock{top:6px;bottom:10px;width:calc(var(--dwf,92px) - 6px);padding:62px 0 12px;gap:0;border-radius:0 26px 26px 0}
+html[data-layout=pc][data-dock=left] #dock{left:0}
+html[data-layout=pc][data-dock=right] #dock{right:0;border-radius:26px 0 0 26px}
+html[data-layout=pc][data-np=on]:is([data-dock=left],[data-dock=right]) #app.hm #dock{bottom:calc(var(--nbh) + 10px)}
+html[data-layout=pc][data-np=on]:is([data-dock=left],[data-dock=right]) #app.hm>#dkhandle{--dkb:calc(var(--nbh) + 10px)}
+html[data-layout=pc][data-dock=left] #dkhandle{left:calc(var(--dw) - 6px - 6px)}
+/* logo at the top of the rail, centred on it; the X keeps the colour of the song */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]):root #app:not(:has(#full.open:not(.closing)))>#logo,
+html[data-layout=pc]:is([data-dock=left],[data-dock=right])[data-np=on]:root #app.hm:not(:has(#full.open:not(.closing)))>#logo{left:calc((var(--dwf,92px) - 6px)/2)!important;right:auto!important;top:20px!important;width:50px!important;height:31px!important;transform:translateX(-50%)!important;z-index:12;pointer-events:none;color:#f2f2f0}
+html[data-layout=pc][data-dock=right]:root #app:not(:has(#full.open:not(.closing)))>#logo,
+html[data-layout=pc][data-dock=right][data-np=on]:root #app.hm:not(:has(#full.open:not(.closing)))>#logo{left:auto!important;right:calc((var(--dwf,92px) - 6px)/2)!important;transform:translateX(50%)!important}
+html[data-mode=light][data-layout=pc]:is([data-dock=left],[data-dock=right]):root #app>#logo{color:#111}
+/* Add (+) */
+html[data-layout=pc][data-rplus=on] #dock>#plus{flex:none;align-self:center;position:relative;width:44px;height:44px;margin:0 0 14px;border-radius:13px;display:flex;align-items:center;justify-content:center;visibility:visible!important}
+html[data-layout=pc][data-rplus=on]:not([data-ic=on]) #dock>#plus{background:rgb(var(--cta));border:0;color:var(--ctaink);box-shadow:0 6px 16px rgba(var(--cta),.32);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-layout=pc][data-rplus=on]:not([data-ic=on]) #dock>#plus:hover{filter:brightness(1.08);transform:translateY(-1px)}
+html[data-layout=pc][data-rplus=on]:not([data-ic=on]) #dock>#plus:active{transform:none;filter:brightness(.95)}
+html[data-layout=pc][data-rplus=on] #dock>#plus .ic{width:22px;height:22px}
+/* sections: labelled tiles between two hairlines */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tabs{margin:0 12px!important;padding:14px 0!important;width:auto!important;gap:6px;border-top:1px solid var(--dkline,var(--rv-hair))}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab{height:58px!important;border-radius:14px;flex-direction:column;gap:5px;font-size:10.5px;letter-spacing:.5px;font-weight:650}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab .tic{width:22px;height:22px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab .tl{display:block}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #dock .tab.on::before{top:16px;bottom:16px}
+/* pinned albums: wide tiles under the second hairline */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins.has{gap:12px;padding:16px 0 4px!important}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins::before{left:12px;right:12px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins .pin{width:calc(100% - 28px);max-width:68px;border-radius:11px}
+
+/* ---------- top row: only the view tools, in line with the content column ---------- */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #top header{padding:var(--ht) 0 0;min-height:calc(var(--ht) + var(--hrh))}
+html[data-layout=pc][data-rplus=on]:not([data-npbi=on]):is([data-dock=left],[data-dock=right]) #top header{padding-right:14px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #top .hr{height:var(--hrh);padding:0}
+html[data-layout=pc][data-rplus=on] #top .hr{justify-content:flex-end;padding-right:0}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb{position:absolute;top:var(--ht);left:0;right:0;height:var(--hrh);display:flex;align-items:center;justify-content:center;pointer-events:none}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb>*{pointer-events:auto}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb .abar{width:var(--cw);max-width:calc(100% - 48px);margin:0;padding:0;justify-content:flex-end;gap:8px;align-items:center}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]){--sbl:calc((100% - var(--cw))/2);--sbr:calc((100% - var(--cw))/2)}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb .sb.open{width:min(420px,calc(var(--cw) - 110px))}
+@media (max-width:760px){html[data-layout=pc]:is([data-dock=left],[data-dock=right]){--sbl:16px;--sbr:16px}}
+
+/* ---------- content column ---------- */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main .row,
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main>.chr{max-width:var(--cw)}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main>.grid{width:var(--cw);max-width:calc(100% - 8px);margin-inline:auto}
+
+/* ---------- Now playing panel ---------- */
+html[data-layout=pc][data-np=on] #app.hm #np{top:6px;right:calc(var(--npr,0px) + 6px);width:calc(var(--npe,310px) - 12px);bottom:calc(var(--db) + var(--nbh) + 10px);border-radius:20px}
+html[data-layout=pc][data-np=on][data-dock=right] #app.hm #np{right:calc(var(--npr,0px) + 6px)}
+html[data-layout=pc] #np .nph{padding:14px 14px 4px 18px;min-height:46px}
+html[data-layout=pc] #np .nph b{font-size:12.5px;font-weight:600}
+html[data-layout=pc] #np .nph [data-npa=full]{display:none}
+html[data-layout=pc] #np .nph #gear{display:flex;flex:none;width:30px;height:30px;margin:0;padding:0;border-radius:10px;align-items:center;justify-content:center;visibility:visible!important}
+html[data-layout=pc][data-ic=off] #np .nph #gear,html[data-layout=pc]:not([data-ic=on]) #np .nph #gear{background:rgb(var(--cta));color:var(--ctaink);border:0;box-shadow:0 4px 12px rgba(var(--cta),.3);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-layout=pc]:not([data-ic=on]) #np .nph #gear:hover{filter:brightness(1.08)}
+html[data-layout=pc] #np .nph #gear .ic{width:18px;height:18px}
+html[data-layout=pc] #np .npc{padding:6px 16px 0}
+html[data-layout=pc] #np .npi{padding:12px 16px 4px;display:flex;align-items:center;gap:6px}
+html[data-layout=pc] #np .npn{min-width:0;flex:1}
+html[data-layout=pc] #np .npi h2{font-size:18px;font-weight:800;letter-spacing:-.2px;-webkit-line-clamp:1;line-clamp:1}
+html[data-layout=pc] #np .npi p{font-size:12.5px;margin-top:2px}
+/* one combined heart+ button is the default; the plain like button hides while it is on */
+html[data-layout=pc][data-one=on] #np .npi .lk{display:none}
+html[data-layout=pc] #np .npl{border-color:transparent;background:rgba(0,0,0,.2);margin-top:8px}
+
+/* header gear when no song is playing: top right corner of the window */
+html[data-layout=pc][data-rplus=on]:not([data-npbi=on]) #top .hr #gear{position:absolute;right:14px;top:10px;width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+html[data-layout=pc][data-rplus=on]:not([data-npbi=on]):not([data-ic=on]) #top .hr #gear{background:rgb(var(--cta));color:var(--ctaink);border:0}
+/* the Add and Settings buttons keep white ink on the orange fill (the header accent-colour rule would turn it green) */
+html[data-hdac=on][data-layout=pc]:not([data-ic=on]) :is(#dock>#plus,#np .nph #gear,#top .hr #gear){color:var(--ctaink)!important}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]):root #app:not(:has(#full.open:not(.closing)))>#logo,
+html[data-layout=pc]:is([data-dock=left],[data-dock=right])[data-np=on]:root #app.hm:not(:has(#full.open:not(.closing)))>#logo{width:44px!important;height:27px!important;top:22px!important}
+/* compact windows (like the reference, 5 covers across the content column) */
+@media (max-width:899px),(max-height:759px){
+  html[data-layout=pc][data-np=on]:is([data-dock=left],[data-dock=right]) .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 14px}
+}
+/* light mode: dark logo on the light rail, soft lyrics box */
+html[data-mode=light][data-layout=pc]:is([data-dock=left],[data-dock=right]):root #app:not(:has(#full.open:not(.closing)))>#logo,
+html[data-mode=light][data-layout=pc]:is([data-dock=left],[data-dock=right])[data-np=on]:root #app.hm:not(:has(#full.open:not(.closing)))>#logo{color:#111}
+html[data-mode=light][data-layout=pc] #np .npl{background:rgba(255,255,255,.35)}
+
+/* top bar: lower, so even large buttons clear the top edge, and one size on Albums, Songs and Playlists */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) :is(#fb .ab,#tb #selbtn,#tb #flt){width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb .sb:not(.open){width:40px;height:40px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb .sb.open{height:40px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) :is(#tb,#fb){top:var(--ht);height:var(--hrh);max-height:var(--hrh);align-items:center}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) :is(#fb .ab,#tb #selbtn,#tb #flt){background:rgba(128,128,128,.16);border:0}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb #flt #fl{display:none}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb #selbtn{right:calc(var(--sbr) + 40px + 8px)}
+
+/* show / hide navigation bar handle: larger and clearly visible, neutral colours (no song colour) */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #app>#dkhandle{width:26px;height:76px;top:calc((100dvh - var(--dkb) + 10px)/2 - 38px);background:#000;color:#d6d6da;border:1px solid rgba(255,255,255,.22);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+html[data-mode=light][data-layout=pc]:is([data-dock=left],[data-dock=right]) #app>#dkhandle{background:var(--surf2);color:#222;border-color:rgba(0,0,0,.22)}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #app>#dkhandle svg{width:18px;height:18px}
+html[data-layout=pc][data-dock=left] #app>#dkhandle{border-left:0;left:calc(var(--dw) - 12px)}
+html[data-layout=pc][data-dock=right] #app>#dkhandle{border-right:0;right:calc(var(--dw) - 12px)}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #app>#dkhandle:hover,html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #app>#dkhandle:focus-visible{width:30px;color:#fff}
+/* not in the expanded player */
+html #app:has(#full.open) #dkhandle{display:none!important}
+
+/* pages with a back button (album, playlist, folder): back on the left, the other buttons on the right */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb .abar:has(>.back){justify-content:space-between}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb .abar:has(>.back)>.ft{margin-right:auto;margin-left:12px;min-width:0}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb .abar:not(.fx):has(>.back){width:calc(100% - 32px);max-width:none}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb .abtns{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* search never sits on the back button: with a back button it moves next to the right-hand buttons */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #app:has(#fb .back) #tb .sb{left:auto;right:calc(var(--sbr) + 2*(40px + 8px))}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb .abar:has(>.back){padding-left:0!important;padding-right:0!important}
+
+/* =====================================================================
+   v3.11 Modern: wide song list, tool row that never collides, song-name reveal (PC layout)
+   ===================================================================== */
+/* the Settings gear sits in the window corner while the player bar is hidden: the tool row keeps clear of it */
+html[data-layout=pc]{--gr:0px}
+html[data-layout=pc][data-rplus=on]:not([data-npbi=on]){--gr:56px}
+/* roomy window: the list grows (JS sets data-wide when the list area is wide enough) */
+html[data-layout=pc][data-wide=on]{--cw:min(1360px,calc(100% - 64px));--px:24px}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]){--sbl:max(16px,calc((100% - var(--cw))/2));--sbr:max(16px,var(--gr),calc((100% - var(--cw))/2))}
+@media (max-width:760px){html[data-layout=pc]:is([data-dock=left],[data-dock=right]){--sbl:16px;--sbr:max(16px,var(--gr))}}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #fb{padding-right:var(--gr)}
+/* search opens only as wide as the space between its two neighbours; select and sort stay visible */
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb.so :is(#flt,#selbtn){display:inline-flex!important}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb .sb.open{width:min(480px,calc(100% - var(--sbl) - var(--sbr) - 2*(40px + 8px) - 16px))!important;min-width:150px;max-width:none}
+
+/* extra columns: hidden in the compact table, shown when wide */
+html[data-layout=pc] #main .row :is(.xs,.xa,.xd){display:none}
+html[data-layout=pc][data-wide=on] #main>.row.hc,
+html[data-layout=pc][data-wide=on] #main>.chr{grid-template-columns:44px 48px minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1.5fr) 112px 92px 44px;column-gap:16px}
+html[data-layout=pc][data-wide=on] #main>.row.hc .t>span:not(.xs):not(.xa):not(.xd){display:none}
+html[data-layout=pc][data-wide=on] #main>.row.hc .t>:is(.xs,.xa,.xd){display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-layout=pc][data-wide=on] #main>.row.hc.on .t>:is(.xs,.xa,.xd){color:var(--text);opacity:.8}
+html[data-layout=pc][data-wide=on] #main>.chr .cd{justify-content:flex-end}
+html[data-layout=pc][data-wide=on] #main>.row.hc,html[data-layout=pc][data-wide=on] #main>.chr{width:100%;box-sizing:border-box}
+
+/* player bar: long song name slides across to show itself in full */
+#npb .nt b.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
+
+/* ---- navigation bar hide / show: smoother ---- */
+html[data-layout=pc]{--dkd:.52s;--dke:cubic-bezier(.32,.72,0,1)}
+html[data-layout=pc].dkfl{transition:none}
+html[data-layout=pc] #dock{will-change:transform;transition:transform var(--dkd) var(--dke),opacity .34s ease,visibility 0s}
+html[data-layout=pc][data-dkmin=on] #dock{transition:transform var(--dkd) var(--dke),opacity .3s ease .08s,visibility 0s var(--dkd)}
+html[data-layout=pc] #dkhandle svg{transition:transform var(--dkd) var(--dke)}
+
+/* ---- bar hidden: the logo stays in the corner, so the back button and the search step aside ---- */
+html[data-layout=pc][data-dkmin=on][data-dock=left]{--sbl:max(84px,calc((100% - var(--cw))/2))}
+html[data-layout=pc][data-dkmin=on][data-dock=right]{--sbr:max(84px,var(--gr),calc((100% - var(--cw))/2))}
+html[data-layout=pc][data-dkmin=on][data-dock=left] #fb .abar:has(>.back){padding-left:68px!important}
+html[data-layout=pc][data-dkmin=on][data-dock=right] #fb .abar:has(>.back){padding-right:68px!important}
+html[data-layout=pc] #fb .abar:has(>.back){transition:padding var(--dkd) var(--dke)}
+@media (max-width:760px){
+  html[data-layout=pc][data-dkmin=on][data-dock=left]{--sbl:84px}
+  html[data-layout=pc][data-dkmin=on][data-dock=right]{--sbr:max(84px,var(--gr))}
+}
+
+/* ---- Now playing panel: long song name slides across to show itself in full (same as the player bar) ----
+   one line with an ellipsis (instead of the 1-line clamp) so the real overflow can be measured and scrolled */
+html[data-layout=pc] #np .npi h2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;-webkit-line-clamp:unset;line-clamp:unset}
+html[data-layout=pc] #np .npi h2.mq{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 14px),transparent 100%)}
+
+/* ---- small list area: Spotify sizing ----
+   56px rows, 40px covers, 16px gaps, title (16px) over artist (14px) in ONE column, so the name is no longer squeezed
+   into a sliver next to a separate artist column. Time stays on the right. */
+html[data-layout=pc][data-compact=on] #main .row{box-sizing:border-box;min-height:56px;padding:8px 6px;column-gap:10px;border-radius:6px}
+html[data-layout=pc][data-compact=on] #main .row.hc{grid-template-columns:24px 40px minmax(0,1fr) auto 28px}
+html[data-layout=pc][data-compact=on] #main .row:not(.hc){grid-template-columns:24px minmax(0,1fr) auto 28px}
+html[data-layout=pc][data-compact=on] #main .row .th,
+html[data-layout=pc][data-compact=on] #main .row .th .cov{width:40px;height:40px}
+html[data-layout=pc][data-compact=on] #main .row .th .cov{border-radius:4px}
+html[data-layout=pc][data-compact=on] #main .row .t{display:block;min-width:0}
+html[data-layout=pc][data-compact=on] #main .row .t>b,
+html[data-layout=pc][data-compact=on] #main .row .t>span:not(.xs):not(.xa):not(.xd){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-layout=pc][data-compact=on] #main .row .t>b{font-size:16px;line-height:22px;font-weight:500}
+html[data-layout=pc][data-compact=on] #main .row .t>span:not(.xs):not(.xa):not(.xd){font-size:14px;line-height:20px;margin-top:0}
+html[data-layout=pc][data-compact=on] #main .row .n{font-size:14px;text-align:center}
+html[data-layout=pc][data-compact=on] #main .row .d{min-width:0;gap:6px}
+html[data-layout=pc][data-compact=on] #main .row .d::before{display:none}
+html[data-layout=pc][data-compact=on] #main .row .k{width:28px;height:32px}
+html[data-layout=pc][data-compact=on] #main>.chr{grid-template-columns:24px 40px minmax(0,1fr) auto 28px;column-gap:10px;padding:0 6px}
+html[data-layout=pc][data-compact=on] #main>.chr>button[data-col=a]{display:none}
+html[data-layout=pc][data-compact=on] #main>.chr>.cd{min-width:70px}

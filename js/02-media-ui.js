@@ -345,7 +345,26 @@ const recLink=(n,link=true)=>link?`<span class="alink" data-act="gotorec" data-r
 const artLink=(n,link=true)=>link?`<span class="alink" data-act="gotoart" data-art="${esc(n)}">${esc(n)}</span>`:esc(n);
 const subHtml=(s,link=true)=>{const al=albumOf(s),ar=artOf(s),ft=featOf(s);const nm=al?(link?`<span class="alink" data-act="gotoalb" data-alb="${al.id}">${esc(al.name)}</span>`:esc(al.name)):'';const who=[ar?artLink(ar,link):'',ft.length?'feat. '+ft.map(x=>artLink(x,link)).join(', '):''].filter(Boolean).join(' ');const rc=recOf(s);return [who,nm,rc?recLink(rc,link):''].filter(Boolean).join(' \u00b7 ')};
 const fullKey=s=>s.id+'|'+s.name+'|'+sub(s)+'|'+recOf(s)+'|'+((songCover(s).cover||'').length)+'|'+(s.color||'')+'|'+((songCover(s).cmedia||{}).id||'')+'|'+animM()+(PERF.f.media?'|p':'');
-function accent(s){
+/* readable accent: keeps the album's colour but pulls it into a range that shows up on the UI.
+   Grey, black, white or very dull art falls back to the traXz logo red, so the accent never vanishes. */
+const ACC_DEF=[214,31,44];
+function accentSafe(c){
+  if(!c||c.length<3||c.some(v=>!isFinite(v)))return ACC_DEF.slice();
+  const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  if(d<.16)return ACC_DEF.slice();
+  let l=(mx+mn)/2,h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4,s=d/(1-Math.abs(2*l-1));
+  h*=60;if(h<0)h+=360;
+  s=Math.min(.92,Math.max(.55,s));
+  const light=document.documentElement.dataset.mode==='light';
+  l=light?Math.min(.5,Math.max(.36,l)):Math.min(.68,Math.max(.5,l));
+  /* nudge lightness until the accent reaches 4.5:1 against the UI background (blues and purples need this most) */
+  const bgL=light?.92:.004,lum=x=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(x[0])+.7152*f(x[1])+.0722*f(x[2])};
+  let o=hsl2rgb(h,s,l),k=0;
+  while(k++<16&&(Math.max(lum(o),bgL)+.05)/(Math.min(lum(o),bgL)+.05)<4.5){l+=light?-.02:.02;o=hsl2rgb(h,s,l)}
+  return o;
+}
+function accent(s){return accentSafe(accentRaw(s))}
+function accentRaw(s){
   if(s.color)return hexRgb(s.color).split(',').map(Number);
   if(ownCov(s)&&s.ccol)return s.ccol;
   const a=albumOf(s);if(a&&a.cover&&a.ccol&&!ownCov(s))return a.ccol;
@@ -497,7 +516,7 @@ function songsList(){
 }
 const fbar=(back,title,subt,extra)=>`<div class="abar fbr${extra?' fx':''}"><button class="back" data-act="back" aria-label="Back to ${back}">${ic('arrow',24)}</button><div class="ft"><h2>${esc(title)}</h2><span>${subt}</span></div><div class="abtns">${extra}</div></div>`;
 const FSZ_LAB={s:'Small',m:'Medium',l:'Large',c:'Custom'},FSZ_IC={s:'szs',m:'szm',l:'szl',c:'tune'};
-const fszBtns=()=>{const k=FSZ_LAB[fsz]?fsz:'m';return `<button class="ab" data-act="fszmenu" aria-haspopup="dialog" aria-label="Cover size: ${FSZ_LAB[k]}" title="Cover size: ${FSZ_LAB[k]}">${ic(FSZ_IC[k],21)}</button>`}
+const fszBtns=()=>{const k=FSZ_LAB[fsz]?fsz:'m';return `<button class="ab" data-act="fszmenu" aria-haspopup="dialog" aria-label="Cover size: ${FSZ_LAB[k]}" title="Cover size: ${FSZ_LAB[k]}">${ic('tune',21)}</button>`}
 const FC={mn:64,mx:420,v:Math.min(420,Math.max(64,+LS('tracks-fcw')||160))};
 const gridOpen=()=>`<div class="grid ${({s:'g3',l:'g1',c:'gc'}[fsz]||'')}${gMode?' gsm':''}"${fsz==='c'?` style="--gcw:${FC.v}px"`:''}>`;
 function fcApply(){const g=document.querySelector('#main .grid');if(!g)return;g.classList.remove('g3','g1');g.classList.add('gc');g.style.setProperty('--gcw',FC.v+'px')}
@@ -606,7 +625,7 @@ function renderMini(){
   if(!s)return;
   if(!was)an(mini,[{transform:'translateY(130%)',opacity:0},{transform:'none',opacity:1}],{duration:460,easing:EASE_OUT});
   mini.style.setProperty('--ac',accent(s).join(','));
-  miniBg(s);{const lc=accent(s).join(',');$('#logo').style.setProperty('--lac',lc);document.documentElement.style.setProperty('--lac',lc)}
+  miniBg(s);{const lc=accent(s).join(',');$('#logo').style.setProperty('--lac',lc);document.documentElement.style.setProperty('--lac',lc);document.documentElement.style.setProperty('--ac',lc)}
   const sig=fullKey(s);
   if(sig!==miniSig){
     miniSig=sig;setSession(s);$('#mc').innerHTML=cover(songCover(s),s.name,true);$('#mt').textContent=s.name;$('#ms').innerHTML=subHtml(s)||'No album';
