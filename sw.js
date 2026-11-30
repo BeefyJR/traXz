@@ -1,4 +1,4 @@
-/* Tracks service worker.
+/* traXz service worker.
    Model: the app page and this worker always update together. A new worker precaches the new page, waits,
    and the app offers it in Settings > Backup; tapping Install swaps both at once. Nothing rewrites the cached
    page behind the worker's back, so the page can never be newer than the worker that serves it.

@@ -1,0 +1,37 @@
+traXz 2.5 V3 - polish pass
+
+BUGS
+- Added the missing "undo" icon (queue Undo button and Settings > Undo were drawing an invalid SVG path) in Modern and Classic.
+- Spotify: spRedirect() fell back to the Netlify debug address on any other origin. Netlify removed; GitHub Pages is the only redirect URI.
+
+CONSISTENCY
+- App name is "traXz" everywhere visible: manifest name/short_name (was "traX"), service worker header.
+- American spelling in all visible text (Color, favorites, customizable); "Switching..." now uses the ellipsis character like every other string.
+- Classic now has the same readable-accent safeguard as Modern (grey or dull album art no longer makes the accent disappear).
+- Modern (PC) wording says Click / Double-click instead of Tap / Double-tap. Classic (phone) keeps Tap.
+
+INSTALL / PWA
+- manifest: added id, description, categories, orientation; icons split into separate "any" and "maskable" entries.
+- index.html: added favicon link, description, and iOS/Android web-app meta tags (install shortcut name is traXz).
+
+DEAD CODE REMOVED (nothing referenced it)
+- Modern: cropTf
+- Classic: gis, lyKey, cropTf, exportBackup, fmtLen, DOCKS, dkMax, IC_NAME, IC_ICON, IC_POS, IC_TAB, icSave
+
+NOT CHANGED ON PURPOSE
+- Storage keys (tracks-*) and Drive folders ("Tracks", "Tracks shared"), so existing libraries and backups keep working.
+
+
+UPDATE - records in album sort, simpler settings
+
+ALBUM SORT / COLUMN
+- Sort by Album now treats a song's record as its album name when it has no album ("Album / record A to Z" and "Z to A"). Songs with neither still sort last.
+- The Album column (wide list) shows the record when a song has no album, as a link to that record. In that case the record no longer repeats under Artist.
+
+SETTINGS (Modern and Classic)
+- Removed the Top bar color / transparency / blur setting. Its old saved value is cleared on start.
+- Tabs: Look, Playback, Library, Backup (the separate Layout / Interface tab is gone).
+- Look: Layout (mode + navigation bar), Theme (+ background image/video), Performance (+ animated media).
+- Playback: Sound, Buttons and menus (playlist buttons + right-click + hints).
+- Library: library tools + lyrics in one card.
+- Backup: sync, backup file and protection in one card.

@@ -93,18 +93,26 @@ function cropGeo(c,W,H,zmin){
   const lim=(d,f)=>Math.abs(d*z-f)/2,cl=(v,l)=>Math.max(-l,Math.min(l,v));
   return{z,dw,dh,tx:cl(-z*(c.x-.5)*dw,lim(dw,W)),ty:cl(-z*(c.y-.5)*dh,lim(dh,H))};
 }
-const cropTf=(c,W,H)=>{const g=cropGeo(c,W,H);return'translate('+g.tx+'px,'+g.ty+'px) scale('+g.z+')'};
 /* crop / position editor. Drag to move, pinch / wheel / slider to zoom (zooms around your fingers or cursor), double-tap to zoom, arrow keys nudge.
    init: a crop {x,y,z,ia} or an old [tx,ty,z] array. prev: optional frame shapes to preview. Resolves {x,y,z,ia,tx,ty,p,def} (tx,ty,p = old frame-percent form) or null when cancelled */
-function cropSheet(file,kind,aspect,init,fit,prev){
+function cropSheet(file,kind,aspect,init,fit,prev,pv){
   return new Promise(res=>{
-    const url=URL.createObjectURL(file),S={x:.5,y:.5,z:1,ia:1},ar0=Math.min(3,Math.max(.4,aspect||1));
+    const url=URL.createObjectURL(file),S={x:.5,y:.5,z:1,ia:1},ar0=Math.min(3,Math.max(.4,aspect||1)),pvm=pv||(Math.abs(ar0-1)<.01?'cover':'bg'),tg=kind==='img'||pvm==='bg';/* tg: the picture is drawn at its true size (what cropBake and the player background do); an animated cover / app background is still placed as a box (percent form) */
     let nw=0,nh=0,zm=1,done=false,lt=0,mv=0;const hasInit=cropOk(init)||(Array.isArray(init)&&init.length===3&&init.every(Number.isFinite));
     if(cropOk(init)){S.x=init.x;S.y=init.y;S.z=init.z}
+
+    /* live preview: the same crop drawn the way each screen shows it. pvm = 'cover' (cover in the player + list), 'bg' (player background), 'theme' (app background) */
+    const pvC=tg?'pvi cqg':'pvi',pvT=c=>'<div class="pvt '+c+'"><img class="'+pvC+'" alt=""></div>',pvP=c=>'<div class="pvt ph '+c+'"></div>',pvL=w=>'<span class="cql" style="width:'+w+'%"></span>',cv=pvm==='cover';
+    const pvSide=()=>'<div class="pvside">'+[0,1,2].map(i=>'<div class="pvrow">'+(cv&&!i?pvT('sm'):pvP('sm'))+pvL(i?58:70)+'</div>').join('')+'</div>';
+    const pvPhone='<div class="pvs">'+(cv?pvT('big'):pvP('big'))+pvL(64)+pvL(38)+(cv?'<div class="pvbar">'+pvT('sm')+pvL(52)+'</div>':'<div class="pvctl"><i></i><i></i><i></i></div>')+'</div>',
+      pvPc='<div class="pvs cqpc">'+pvSide()+'<div class="pvmain">'+(cv?pvT('big'):pvP('big'))+pvL(60)+pvL(36)+'</div></div>',
+      pvLay=pvm==='bg'?'<div class="pvlay x"><img class="'+pvC+'" alt=""></div>':pvm==='theme'?(kind==='img'?'<div class="cqb"><img class="'+pvC+'" alt=""></div>':'<div class="pvlay"><img class="'+pvC+'" data-k="p" alt=""></div>'):'',
+      pvNote=cv?'Preview: how it looks in the player and in lists.':pvm==='bg'?'Preview: how it frames behind the player on each screen. Dim and blur are added on top.':kind==='img'?'Preview: this picture is cut to the shape of this screen, so other screens fill it from the middle.':'Preview: how it frames on each screen.',
+      pvHtml='<div class="cpv" data-m="'+pvm+'" role="group" aria-label="Preview on phone and computer"><div class="cpvr"><figure class="cpd ph"><div class="cpsc">'+pvLay+(pvm==='cover'?'':'<div class="pvdim"></div>')+pvPhone+'</div><figcaption>Phone</figcaption></figure><figure class="cpd cqpc"><div class="cpsc">'+pvLay+(pvm==='cover'?'':'<div class="pvdim"></div>')+pvPc+'</div><figcaption>Computer</figcaption></figure></div><p class="cpn">'+pvNote+'</p></div>';
     const o=document.createElement('div');o.id='crop';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Crop and position');
-    o.innerHTML='<div class="crp"><h3>Crop and position</h3><p class="dupn">Drag to move. Pinch, scroll or use the slider to zoom. Double-tap to zoom in.'+(fit?' Zoom out to fit the whole picture.':'')+'</p>'+(prev?'<div class="cpa">'+prev.map(r=>'<button type="button" class="chip" data-r="'+r+'">'+(r<.9?'Tall':r<1.2?'Square':'Wide')+'</button>').join('')+'</div>':'')+'<div class="cpst" tabindex="0" style="--ar:'+ar0+'"><i class="cpg"></i></div><div class="fop"><span>Zoom</span><input type="range" class="rng" id="cpz" min="10" max="400" value="100" aria-label="Zoom"><b>1.0\u00d7</b></div><div class="fop"><span>X</span><input type="range" class="rng" id="cpx" min="0" max="1000" value="500" aria-label="Horizontal position"><b>50</b></div><div class="fop"><span>Y</span><input type="range" class="rng" id="cpy" min="0" max="1000" value="500" aria-label="Vertical position"><b>50</b></div><div class="bt"><button type="button" class="pill mr" id="cpr">Reset</button><button type="button" class="pill" id="cpc">Cancel</button><button type="button" class="pill acc" id="cpd">Use</button></div></div>';
+    o.innerHTML='<div class="crp pvx"><h3>Crop and position</h3><p class="dupn">Drag to move. Pinch, scroll or use the slider to zoom. Double-tap to zoom in.'+(fit?' Zoom out to fit the whole picture.':'')+'</p>'+(prev?'<div class="cpa">'+prev.map(r=>'<button type="button" class="chip" data-r="'+r+'">'+(r<.9?'Tall':r<1.2?'Square':'Wide')+'</button>').join('')+'</div>':'')+'<div class="cpst" tabindex="0" style="--ar:'+ar0+'"><i class="cpg"></i></div>'+pvHtml+'<div class="fop"><span>Zoom</span><input type="range" class="rng" id="cpz" min="10" max="400" value="100" aria-label="Zoom"><b>1.0\u00d7</b></div><div class="fop"><span>X</span><input type="range" class="rng" id="cpx" min="0" max="1000" value="500" aria-label="Horizontal position"><b>50</b></div><div class="fop"><span>Y</span><input type="range" class="rng" id="cpy" min="0" max="1000" value="500" aria-label="Vertical position"><b>50</b></div><div class="bt"><button type="button" class="pill mr" id="cpr">Reset</button><button type="button" class="pill" id="cpc">Cancel</button><button type="button" class="pill acc" id="cpd">Use</button></div></div>';
     const st=o.querySelector('.cpst'),zs=o.querySelector('#cpz'),zb=o.querySelector('.fop b'),xs=o.querySelector('#cpx'),ys=o.querySelector('#cpy');
-    const el=document.createElement(kind==='video'?'video':'img');el.className='cpel';
+    const el=document.createElement(kind==='video'?'video':'img');el.className='cpel'+(tg?' cqg':'');
     if(kind==='video'){el.muted=true;el.loop=true;el.playsInline=true;el.autoplay=true}else el.alt='';
     st.insertBefore(el,st.firstChild);
     const kd=e=>{if(e.key==='Escape'){e.stopPropagation();fin(null)}};
@@ -113,7 +121,17 @@ function cropSheet(file,kind,aspect,init,fit,prev){
     const fix=()=>{const r=st.getBoundingClientRect(),W=r.width,H=r.height;if(!nw||!W||!H)return null;
       const ia=nw/nh,wide=ia>=W/H,dw=wide?H*ia:W,dh=wide?H:W/ia;S.ia=ia;zm=.1;S.z=Math.min(4,Math.max(.1,S.z));
       const hx=Math.abs(1-W/(dw*S.z))/2,hy=Math.abs(1-H/(dh*S.z))/2;S.x=Math.min(.5+hx,Math.max(.5-hx,S.x));S.y=Math.min(.5+hy,Math.max(.5-hy,S.y));return{W,H,dw,dh,r,hx,hy}};
-    const paint=()=>{const g=fix();if(!g)return;const c=cropGeo(S,g.W,g.H,zm);el.style.transform='translate('+c.tx+'px,'+c.ty+'px) scale('+c.z+')';
+    const pvv=o.querySelector('.cpv');
+    const pvPaint=g=>{
+      pvv.querySelectorAll('.cqb').forEach(b=>{const sc=b.parentElement,sw=sc.clientWidth,sh=sc.clientHeight;if(!sw||!sh)return;const f=g.W/g.H;let w,h;if(f>=sw/sh){h=sh;w=sh*f}else{w=sw;h=sw/f}b.style.width=w+'px';b.style.height=h+'px'});
+      pvv.querySelectorAll('.pvi').forEach(im=>{
+        if(im.dataset.k==='p'){const c=cropGeo(S,g.W,g.H,zm);im.style.transform='translate('+(c.tx/g.W*100)+'%,'+(c.ty/g.H*100)+'%) scale('+c.z+')';return}
+        const p=im.parentElement,w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;
+        const c=cropGeo(S,w,h,zm);if(im.classList.contains('cqg')){im.style.width=c.dw+'px';im.style.height=c.dh+'px';im.style.marginLeft=-c.dw/2+'px';im.style.marginTop=-c.dh/2+'px'}im.style.transform='translate('+c.tx+'px,'+c.ty+'px) scale('+c.z+')'})};
+    /* the preview pictures: a picture / GIF uses the file itself, a video uses one still frame (so a few small previews don't each run a video) */
+    const pvSrc=src=>pvv.querySelectorAll('.pvi').forEach(im=>{im.src=src});
+    const pvStill=()=>{try{const k=Math.min(1,480/Math.max(el.videoWidth,el.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(el.videoWidth*k));c.height=Math.max(1,Math.round(el.videoHeight*k));c.getContext('2d').drawImage(el,0,0,c.width,c.height);pvSrc(c.toDataURL('image/jpeg',.75));paint()}catch(_){}};
+    const paint=()=>{const g=fix();if(!g)return;const c=cropGeo(S,g.W,g.H,zm);if(tg){el.style.width=c.dw+'px';el.style.height=c.dh+'px';el.style.marginLeft=-c.dw/2+'px';el.style.marginTop=-c.dh/2+'px'}el.style.transform='translate('+c.tx+'px,'+c.ty+'px) scale('+c.z+')';pvPaint(g);
       zs.value=Math.round(S.z*100);zs.style.setProperty('--p',((S.z-.1)/3.9*100)+'%');zb.textContent=S.z.toFixed(S.z<1?2:1)+'\u00d7';
       const sl=(i,v,h)=>{const on=h>.0005;i.disabled=!on;i.value=on?Math.round((v-.5+h)/(2*h)*1000):500;i.style.setProperty('--p',i.value/10+'%');i.nextElementSibling.textContent=on?Math.round(i.value/10):'\u2013'};sl(xs,S.x,g.hx);sl(ys,S.y,g.hy)};
     /* zoom keeping the picture point under (px,py) (offset from the frame centre) where it is */
@@ -124,7 +142,7 @@ function cropSheet(file,kind,aspect,init,fit,prev){
       if(g&&Array.isArray(init)&&!cropOk(init)){const z=init[2],ia=nw/nh;S.z=z;S.x=.5-init[0]/100*g.W/(z*g.dw);S.y=.5-init[1]/100*g.H/(z*g.dh)}
       else if(g&&fit&&!hasInit)S.z=Math.min(1,g.W/g.dw,g.H/g.dh);
       paint()};
-    if(kind==='video')el.onloadedmetadata=meta;else el.onload=meta;
+    if(kind==='video'){el.onloadedmetadata=meta;el.onloadeddata=pvStill}else el.onload=meta;
     el.onerror=()=>fin({x:.5,y:.5,z:1,ia:1,tx:0,ty:0,p:[0,0,1],def:true});
     const P=new Map(),dbl=e=>{const g=fix();if(!g)return;if(S.z>1.05){S.z=1;S.x=S.y=.5}else zoomAt(2.5,e.clientX-g.r.left-g.W/2,e.clientY-g.r.top-g.H/2);paint()};
     st.onpointerdown=e=>{try{st.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);mv=0};
@@ -160,8 +178,9 @@ function cropSheet(file,kind,aspect,init,fit,prev){
     addEventListener('resize',paint);
     document.addEventListener('keydown',kd,true);
     document.body.appendChild(o);
+    if(kind!=='video')pvSrc(url);
     el.src=url;if(kind==='video')el.play().catch(()=>{});
-    paint();o.querySelector('#cpd').focus();
+    paint();o.querySelector('#cpd').focus({preventScroll:true});
   });
 }
 /* bakes a crop into a new picture of the given shape: the very same maths (cropGeo) the editor and the app use */
@@ -175,7 +194,7 @@ const cropBake=(file,ar,maxSide,cr)=>new Promise(res=>{const im=new Image(),u=UR
 async function makeCoverX(file){
   MEDERR='';const kind=await mediaKind(file);
   if(kind!=='img'&&medTooBig(file,kind))return null;
-  const cr=await cropSheet(file,kind,1);
+  const cr=await cropSheet(file,kind,1,null,false,null,'cover');
   if(!cr){MEDERR='cancel';return null}
   let still=file;
   if(kind==='video'){still=await videoFrame(file);if(!still){MEDERR='Could not read that video';return null}}
@@ -190,7 +209,7 @@ async function makeCoverX(file){
 async function makeBgMedia(file){
   MEDERR='';const kind=await mediaKind(file);
   if(kind!=='img'&&medTooBig(file,kind))return null;
-  const cr=await cropSheet(file,kind,scrAr(),null,false,[.5625,1,1.7778]);if(!cr){MEDERR='cancel';return null}
+  const cr=await cropSheet(file,kind,scrAr(),null,false,[.5625,1,1.7778],'bg');if(!cr){MEDERR='cancel';return null}
   let still=file;
   if(kind==='video'){still=await videoFrame(file);if(!still){MEDERR='Could not read that video';return null}}
   const d=await makeBgImage(still);if(!d)return null;
@@ -199,11 +218,11 @@ async function makeBgMedia(file){
 async function makeThemeMedia(file){
   MEDERR='';const kind=await mediaKind(file);
   if(kind==='img'){
-    const ar=scrAr(),cr=await cropSheet(file,'img',ar,null,true);if(!cr){MEDERR='cancel';return null}
+    const ar=scrAr(),cr=await cropSheet(file,'img',ar,null,true,null,'theme');if(!cr){MEDERR='cancel';return null}
     const b=cr.def?await imgScale(file,1920,.86):await cropBake(file,ar,1920,cr);return b?{blob:b,t:'img',poster:''}:null;
   }
   if(medTooBig(file,kind))return null;
-  const cr=await cropSheet(file,kind,scrAr(),null,true);if(!cr){MEDERR='cancel';return null}
+  const cr=await cropSheet(file,kind,scrAr(),null,true,null,'theme');if(!cr){MEDERR='cancel';return null}
   let still=file;
   if(kind==='video'){still=await videoFrame(file);if(!still){MEDERR='Could not read that video';return null}}
   const poster=await imgScale(still,1280,.8,true);if(!poster)return null;
@@ -345,7 +364,26 @@ const recLink=(n,link=true)=>link?`<span class="alink" data-act="gotorec" data-r
 const artLink=(n,link=true)=>link?`<span class="alink" data-act="gotoart" data-art="${esc(n)}">${esc(n)}</span>`:esc(n);
 const subHtml=(s,link=true)=>{const al=albumOf(s),ar=artOf(s),ft=featOf(s);const nm=al?(link?`<span class="alink" data-act="gotoalb" data-alb="${al.id}">${esc(al.name)}</span>`:esc(al.name)):'';const who=[ar?artLink(ar,link):'',ft.length?'feat. '+ft.map(x=>artLink(x,link)).join(', '):''].filter(Boolean).join(' ');const rc=recOf(s);return [who,nm,rc?recLink(rc,link):''].filter(Boolean).join(' \u00b7 ')};
 const fullKey=s=>s.id+'|'+s.name+'|'+sub(s)+'|'+recOf(s)+'|'+((songCover(s).cover||'').length)+'|'+(s.color||'')+'|'+((songCover(s).cmedia||{}).id||'')+'|'+animM()+(PERF.f.media?'|p':'');
-function accent(s){
+/* readable accent: keeps the album's color but pulls it into a range that shows up on the UI.
+   Grey, black, white or very dull art falls back to the traXz logo red, so the accent never vanishes. */
+const ACC_DEF=[214,31,44];
+function accentSafe(c){
+  if(!c||c.length<3||c.some(v=>!isFinite(v)))return ACC_DEF.slice();
+  const r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+  if(d<.16)return ACC_DEF.slice();
+  let l=(mx+mn)/2,h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4,s=d/(1-Math.abs(2*l-1));
+  h*=60;if(h<0)h+=360;
+  s=Math.min(.92,Math.max(.55,s));
+  const light=document.documentElement.dataset.mode==='light';
+  l=light?Math.min(.5,Math.max(.36,l)):Math.min(.68,Math.max(.5,l));
+  /* nudge lightness until the accent reaches 4.5:1 against the UI background (blues and purples need this most) */
+  const bgL=light?.92:.004,lum=x=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(x[0])+.7152*f(x[1])+.0722*f(x[2])};
+  let o=hsl2rgb(h,s,l),k=0;
+  while(k++<16&&(Math.max(lum(o),bgL)+.05)/(Math.min(lum(o),bgL)+.05)<4.5){l+=light?-.02:.02;o=hsl2rgb(h,s,l)}
+  return o;
+}
+function accent(s){return accentSafe(accentRaw(s))}
+function accentRaw(s){
   if(s.color)return hexRgb(s.color).split(',').map(Number);
   if(ownCov(s)&&s.ccol)return s.ccol;
   const a=albumOf(s);if(a&&a.cover&&a.ccol&&!ownCov(s))return a.ccol;
@@ -675,7 +713,6 @@ function closeFull(){
 const LYR_V=1;/* bump to make every song get rescanned */
 const LY_LEAD=.2;/* seconds: light a line a hair early so it feels on the beat */
 const LYM=new Map(),lyTmp=new Map(),lyBusy=new Map();
-const lyKey=n=>String(n).replace(/\.[^.]+$/,'').trim().toLowerCase();
 /*LYPURE*/
 /* "[mm:ss.xx] text" -> [[ms,text],...]; handles several stamps per line, [offset:], and <mm:ss.xx> word stamps */
 function parseLrc(txt){

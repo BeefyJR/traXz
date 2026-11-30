@@ -8,7 +8,7 @@ const WIDE={min:1060,compact:640,on:null};
 
 /* ---- 1. wide list -------------------------------------------------------- */
 SORTS.artistz=['Artist Z to A',(a,b)=>cmp(b.artist||'',a.artist||'')||cmp(a.name,b.name)];
-SORTS.albumz=['Album Z to A',(a,b)=>cmp((albumOf(b)||{name:''}).name,(albumOf(a)||{name:''}).name)||cmp(a.name,b.name)];
+SORTS.albumz=['Album / record Z to A',(a,b)=>cmp(albKey(b),albKey(a))||cmp(a.name,b.name)];
 
 {const _row=rowHtml;rowHtml=function(s,i,withCover){
   let h=_row.apply(this,arguments);
@@ -16,8 +16,8 @@ SORTS.albumz=['Album Z to A',(a,b)=>cmp((albumOf(b)||{name:''}).name,(albumOf(a)
   try{
     const lk=!selMode,al=albumOf(s),ar=artOf(s),ft=featOf(s),rc=recOf(s);
     const who=[ar?artLink(ar,lk):'',ft.length?'feat. '+ft.map(x=>artLink(x,lk)).join(', '):''].filter(Boolean).join(' ');
-    const xs=[who,rc?recLink(rc,lk):''].filter(Boolean).join(' \u00b7 ');
-    const nm=al?(lk?`<span class="alink" data-act="gotoalb" data-alb="${al.id}">${esc(al.name)}</span>`:esc(al.name)):'';
+    const xs=[who,rc&&al?recLink(rc,lk):''].filter(Boolean).join(' \u00b7 ');/* no album: the record moves to the Album column */
+    const nm=al?(lk?`<span class="alink" data-act="gotoalb" data-alb="${al.id}">${esc(al.name)}</span>`:esc(al.name)):(rc?recLink(rc,lk):'');
     const k='</span></div><span class="d">',j=h.indexOf(k);
     if(j>0)h=h.slice(0,j)+`</span><span class="xs">${xs}</span><span class="xa">${nm}</span><span class="xd">${s.added?fmtDate(s.added):''}</span></div><span class="d">`+h.slice(j+k.length);
   }catch(e){}

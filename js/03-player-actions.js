@@ -650,8 +650,8 @@ const zBase=n=>n.split('/').pop();
 /* ---- Spotify connection (PKCE, no secret; token stays in this browser) ---- */
 const SP_ID='';/* optional: paste your Client ID here, otherwise the app asks once */
 const SP_SCOPE='playlist-read-private playlist-read-collaborative';
-const SP_REDIRECTS=['https://super-peony-8c59ba.netlify.app/','https://beefyjr.github.io/traXz/'];/* add both as Redirect URIs in your Spotify dashboard, exactly like this */
-const spRedirect=()=>SP_REDIRECTS.find(u=>location.href.startsWith(u))||SP_REDIRECTS[0];
+const SP_REDIRECTS=['https://beefyjr.github.io/traXz/'];/* add this as the Redirect URI in your Spotify dashboard, exactly like this */
+const spRedirect=()=>SP_REDIRECTS[0];
 const spLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 const spCid=()=>SP_ID||spLS('sp-id');
 const spConnected=()=>!!(spLS('sp-ref')||(Number(spLS('sp-exp'))>Date.now()&&spLS('sp-tok')));
@@ -909,11 +909,11 @@ async function folderTarget(mode,name,r){
 /* redo the crop of an album cover from its saved original (or from the cover itself when there is none); animated covers only move the animation */
 async function albumRecrop(a){
   const mm=a.cmedia&&MED.get(a.cmedia.id);
-  if(mm){const cr=await cropSheet(mm.blob,mm.t==='video'?'video':'gif',1,a.cmedia.p||null);if(!cr)return;
+  if(mm){const cr=await cropSheet(mm.blob,mm.t==='video'?'video':'gif',1,a.cmedia.p||null,false,null,'cover');if(!cr)return;
     if(cr.def)delete a.cmedia.p;else a.cmedia.p=cr.p;await put('albums',a);render();return}
   const og=a.crig&&MED.get(a.crig.id);let src=og&&og.blob;
   if(!src){try{src=await(await fetch(a.cover)).blob()}catch(e){return toast('Could not open that cover')}}
-  const cr=await cropSheet(src,'img',1,og&&cropOk(a.cc)?a.cc:null);if(!cr)return;
+  const cr=await cropSheet(src,'img',1,og&&cropOk(a.cc)?a.cc:null,false,null,'cover');if(!cr)return;
   const b=cr.def?src:await cropBake(src,1,1024,cr),r=b&&await makeCover(b);if(!r)return cvFail('Could not crop that cover');
   a.cover=r.data;a.ccol=r.color;if(og){const c=cropPack(cr);if(c)a.cc=c;else delete a.cc}
   await put('albums',a);render();toast('Cover updated');
@@ -1181,7 +1181,7 @@ function renderPlaylists(m){
   if(inF)$('#fb').innerHTML=fbar('Playlists',inF.name,`${list.length} ${list.length===1?'playlist':'playlists'}`,fszBtns()+`<span class="ftl">`+gBtn(list.length)+`<button class="ab" data-act="fmore" aria-haspopup="dialog" aria-label="More folder options" title="More">${ic('dots',22)}</button></span>`);
   let h=gridOpen()+(inF||!LIKE.on?'':likedCard())+(inF||!rotOn?'':rotCard())+(inF?'':pfolders.map(pfoldCard).join(''))+
     list.map(p=>{const n=plSongs(p.id).length;return `<div class="acard${gMode&&gSet.has(p.id)?' gon':''}" data-gid="${p.id}">${gMode?`<span class="gck">${gSet.has(p.id)?ic('check',15):''}</span>`:''}<button class="card" data-act="openpl" data-id="${p.id}">${plCover(p)}<b>${esc(p.name)}</b><span>${n} ${n===1?'song':'songs'}</span></button><button class="alm" data-act="plcard" data-id="${p.id}" aria-label="Playlist options">${ic('dots',20)}</button></div>`}).join('')+'</div>';
-  if(!list.length&&(inF||!pfolders.length)&&!((rotOn||LIKE.on)&&!inF))h+=`<div class="empty">${inF?'This folder is empty.<br>Tap + to create a playlist here.':'No playlists yet.<br>Tap + to create a playlist or a folder.<br>Songs you add stay in their albums.'}</div>`;
+  if(!list.length&&(inF||!pfolders.length)&&!((rotOn||LIKE.on)&&!inF))h+=`<div class="empty">${inF?'This folder is empty.<br>Click + to create a playlist here.':'No playlists yet.<br>Click + to create a playlist or a folder.<br>Songs you add stay in their albums.'}</div>`;
   m.innerHTML=h;
 }
 function renderPlaylist(m){
@@ -1190,7 +1190,7 @@ function renderPlaylist(m){
   m.innerHTML=`<div class="acv">${plCover(p,true)}</div>
   <div class="at"><h2>${esc(p.name)}</h2><button class="ib sh" data-act="plshuf" data-id="${p.id}" aria-label="Shuffle play">${ic('shuffle',22)}</button><button class="pbig" data-act="plplay" data-id="${p.id}" aria-label="Play">${ic('play',26)}</button></div>
   <p class="am">${[list.length+(list.length===1?' track':' tracks'),tot?Math.max(1,Math.round(tot/60))+' min':''].filter(Boolean).join(' \u00b7 ')}</p>${p.desc?`<p class="am" style="margin-top:-8px">${esc(p.desc)}</p>`:''}`+
-    '<div class="rl">'+(list.length?list.map((s,i)=>rowHtml(s,i,true)).join(''):(p.sys?(p.id===LIKEID?'<div class="empty">No liked songs yet.<br>Tap the heart on a song to add it here.</div>':'<div class="empty">Nothing here yet.<br>Songs you play often will show up in Rotation on their own.</div>'):'<div class="empty">This playlist is empty.<br>Use the add songs button, or choose Add to playlist on any song.</div>'))+'</div>';
+    '<div class="rl">'+(list.length?list.map((s,i)=>rowHtml(s,i,true)).join(''):(p.sys?(p.id===LIKEID?'<div class="empty">No liked songs yet.<br>Click the heart on a song to add it here.</div>':'<div class="empty">Nothing here yet.<br>Songs you play often will show up in Rotation on their own.</div>'):'<div class="empty">This playlist is empty.<br>Use the add songs button, or choose Add to playlist on any song.</div>'))+'</div>';
 }
 function plForm(p,fid){return new Promise(res=>{
   const isNew=!p,d={color:p?p.color||null:null,cover:p?p.cover||null:null,cmedia:p&&p.cmedia||null,cm:null};
@@ -1210,7 +1210,7 @@ function plForm(p,fid){return new Promise(res=>{
   $('#lpm').onclick=async()=>{const f=await covMaker({title:$('#lpn').value,sub:'',color:d.color});if(!f)return;const r=await makeCover(f);if(!r)return cvFail('Could not make the cover');d.cover=r.data;d.orig=null;d.cm=null;d.cmedia=null;pv()};
   $('#lpr').onclick=()=>{d.cover=null;d.orig=null;d.cm=null;d.cmedia=null;pv()};
   $('#lpp').onclick=async()=>{let src=d.orig;if(!src){try{src=await(await fetch(d.cover)).blob()}catch(e){return toast('Could not open that cover')}}
-    const cr=await cropSheet(src,'img',1,d.orig?d.oc:null);if(!cr)return;const b=cr.def?src:await cropBake(src,1,1024,cr),r=b&&await makeCover(b);if(!r)return cvFail('Could not crop that cover');d.cover=r.data;if(d.orig)d.oc=cropPack(cr);pv()};
+    const cr=await cropSheet(src,'img',1,d.orig?d.oc:null,false,null,'cover');if(!cr)return;const b=cr.def?src:await cropBake(src,1,1024,cr),r=b&&await makeCover(b);if(!r)return cvFail('Could not crop that cover');d.cover=r.data;if(d.orig)d.oc=cropPack(cr);pv()};
   $('#pi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=await makeCoverX(f);if(!r)return cvFail('Could not read that image');d.cover=r.data;d.orig=r.orig||null;d.oc=r.c||null;d.cm=mdPrev(r);d.cmedia=null;pv()};
   const close=v=>{closeOv();res(v)};
   $('#lpq').onclick=()=>close(null);

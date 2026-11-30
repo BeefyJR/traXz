@@ -476,7 +476,7 @@ const IC_KEYS=['plus','cloud','qk','gear'];
 const IC_POS=[['hl','Top left'],['hr','Top right'],['nl','Bar start'],['nr','Bar end'],['off','Hide']];
 /* look options: sh shape, bg background, sd shadow, bw border width (null = the style's own), gs icon size inside the button (%), col button colour and ink icon colour (null = automatic), tf = size and spacing also drive the tabs, ts = tab style */
 const IC_SH=[['circle','Circle'],['round','Rounded'],['squircle','Squircle'],['square','Square'],['plain','Plain']];
-const IC_BG=[['auto','Default'],['glass','Glass'],['solid','Solid'],['none','None'],['outline','Outline'],['soft','Soft tint'],['accent','Colour'],['gradient','Gradient'],['neon','Neon']];
+const IC_BG=[['auto','Default'],['glass','Glass'],['solid','Solid'],['none','None'],['outline','Outline'],['soft','Soft tint'],['accent','Color'],['gradient','Gradient'],['neon','Neon']];
 const IC_SD=[['auto','Default'],['none','None'],['soft','Soft'],['strong','Strong'],['glow','Glow']];
 const IC_TS=[['auto','Default'],['pill','Pill'],['under','Underline'],['outline','Outline'],['soft','Soft tint']];
 const IC_LIM={size:[24,80],gap:[0,48],gs:[30,90],bw:[0,6],bs:[24,96],off:[-60,60]};
@@ -485,7 +485,7 @@ const IC_LIM={size:[24,80],gap:[0,48],gs:[30,90],bw:[0,6],bs:[24,96],off:[-60,60
 const icDef=()=>({on:false,pos:{plus:'hl',cloud:'hl',qk:'hr',gear:'hr'},ord:IC_KEYS.slice(),tabs:['t1','t2','t3'],size:44,gap:8,sh:'circle',bg:'auto',sd:'auto',bw:null,gs:52,col:null,bs:{},bx:{},by:{},tsz:null,tgp:null,ts:'auto'});
 const ICP=icDef();
 /* loads (and sanitises) a saved or preset layout into ICP. Old saves still load; icon colour, accent icons and the linked tab switch were dropped */
-/* sizes, spacing and positions are no longer customisable: whatever an old save or preset holds, the buttons keep the standard size and place */
+/* sizes, spacing and positions are no longer customizable: whatever an old save or preset holds, the buttons keep the standard size and place */
 function icFix(){const d=icDef();ICP.size=44;ICP.gap=8;ICP.gs=52;ICP.tsz=null;ICP.tgp=null;ICP.bs={};ICP.bx={};ICP.by={};ICP.ord=d.ord;ICP.tabs=d.tabs;ICP.pos=d.pos}
 function icLoad(j){
   Object.keys(ICP).forEach(k=>delete ICP[k]);Object.assign(ICP,icDef());
@@ -567,21 +567,8 @@ try{hbPlace()}catch(e){}
   document.querySelectorAll('.tab').forEach(t=>{t.title=t.textContent.trim()});
   dockSync();
 })();
-/* top bar look: colour, transparency and blur (applies to the section bar too when it is not on top) */
-const TPB={c:'',t:null,b:null};
-try{const j=JSON.parse(LS('tracks-topbar')||'null');if(j&&typeof j==='object'){if(/^#[0-9a-f]{6}$/i.test(j.c))TPB.c=j.c;if(typeof j.t==='number'&&isFinite(j.t))TPB.t=Math.min(100,Math.max(0,j.t));if(typeof j.b==='number'&&isFinite(j.b))TPB.b=Math.min(40,Math.max(0,j.b))}}catch(e){}
-const tpbSave=()=>LS('tracks-topbar',JSON.stringify(TPB));
-function tpbApply(){
-  const r=document.documentElement,s=r.style;
-  if(!TPB.c&&TPB.t===null&&TPB.b===null){r.removeAttribute('data-tpb');r.removeAttribute('data-tpt');['--tpc','--tpa','--tpbl'].forEach(k=>s.removeProperty(k));return}
-  r.setAttribute('data-tpb','1');
-  const t=TPB.t===null?22:TPB.t;
-  s.setProperty('--tpa',(1-t/100).toFixed(2));s.setProperty('--tpbl',(TPB.b===null?18:TPB.b)+'px');
-  let tone='';
-  if(TPB.c){const v=[1,3,5].map(i=>parseInt(TPB.c.substr(i,2),16));s.setProperty('--tpc',v.join(','));if(t<=50)tone=(0.299*v[0]+0.587*v[1]+0.114*v[2])>150?'dark':'light'}else s.removeProperty('--tpc');
-  if(tone)r.setAttribute('data-tpt',tone);else r.removeAttribute('data-tpt');
-}
-tpbApply();
+/* the old top bar color setting is gone: forget what it stored */
+try{localStorage.removeItem('tracks-topbar')}catch(e){}
 const BGP=['#000000','#1c1c1e','#0f172a','#102a1f','#2b1220','#241638','#f4ecd8','#e3f2e9','#dbeafe','#fde7ef'];
 let setTab='app';
 const HINT={on:LS('tracks-hints')!=='0'};
@@ -616,50 +603,33 @@ function openSettings(){
   const opt=(a,v,k,lb)=>`<button type="button" class="setg" ${a}="${v}">${ic(k,24)}<span>${lb}</span></button>`;
   const chev='<svg class="sch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const row=(x,t,d,v)=>`<button type="button" class="srow" data-x="${x}"><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:''}</span>${v?`<span class="sv">${v}</span>`:''}${chev}</button>`;
-  const TABS=[['app','Look'],['lay','Layout'],['play','Playback'],['lib','Library'],['data','Backup']];
-  const appCard=`<div class="scd"><h4>App</h4>${row('swu',SWU.w?'Update available':'Check for updates',SWU.w?'Tap to restart and update':'See if a new version is ready',SWU.w?'Install':'')}</div>`;
+  const TABS=[['app','Look'],['play','Playback'],['lib','Library'],['data','Backup']];
+  const appCard=`<div class="scd"><h4>App</h4>${row('swu',SWU.w?'Update available':'Check for updates',SWU.w?'Click to restart and update':'See if a new version is ready',SWU.w?'Install':'')}</div>`;
   openOv(`<div class="sthd"><div class="sth"><h3>Settings</h3><button type="button" class="pill acc" id="st-done">Done</button></div>
   <div class="stt" role="tablist">${TABS.map(t=>`<button type="button" role="tab" data-tab="${t[0]}">${t[1]}${t[0]==='data'&&SWU.w?'<i class="tdot"></i>':''}</button>`).join('')}</div></div>
   <section class="stp" data-p="app">
     ${(window.__UI&&window.__UI.pc)?`<div class="scd"><h4>Interface style</h4><div class="bgst" id="uist"><button type="button" class="chip${(window.__UI||{}).mode==='classic'?' on':''}" data-uisw="classic">Classic</button><button type="button" class="chip${(window.__UI||{}).mode!=='classic'?' on':''}" data-uisw="modern">Modern</button></div><p class="dupn" style="margin:8px 6px 2px">Two looks for the same library. Switching reloads the app.</p></div>`:''}
-    <div class="scd"><h4>Performance</h4><div class="bgst" id="pfst"><button type="button" class="chip" data-pf="off">Off</button><button type="button" class="chip" data-pf="auto">Auto</button><button type="button" class="chip" data-pf="on">On</button><button type="button" class="chip" data-pf="custom">Custom</button></div><p class="dupn" id="pfn" style="margin:8px 6px 2px"></p><div class="pfl" id="pfl" hidden>${PF.map(k=>`<button type="button" class="pfr" data-pfk="${k[0]}" role="switch" aria-checked="false"><span class="pft"><b>${k[1]}</b><small>${k[2]}</small></span><i class="pfs" aria-hidden="true"></i></button>`).join('')}</div></div>
-    <div class="scd"><h4>Animated media</h4><div class="bgst" id="anst"><button type="button" class="chip" data-v="all">Everywhere</button><button type="button" class="chip" data-v="big">Players and album pages</button><button type="button" class="chip" data-v="off">Off</button></div><p class="dupn" style="margin:8px 6px 2px">GIF and video covers and backgrounds. Turn off to save battery.</p></div>
+    <div class="scd"><h4>Layout</h4><h5 class="ssub">Mode</h5><div class="setr">${opt('data-m','auto','devices','Auto')}${opt('data-m','phone','phone','Phone')}${opt('data-m','pc','desk','PC')}</div><p class="dupn" id="setn" style="margin:6px 6px 2px"></p><h5 class="ssub">Navigation bar</h5><div class="setr">${opt('data-d','left','dkl','Left')}${opt('data-d','right','dkr','Right')}${opt('data-d','bottom','dkb','Bottom')}</div></div>
     <div class="scd"><h4>Theme</h4><div class="setr">${opt('data-t','light','sun','Light')}${opt('data-t','dark','moon','Dark')}${opt('data-t','custom','palette','Custom')}</div>
-    <div class="cset" id="cset" hidden><label>Background colour</label><div class="sw" id="cbsw">${BGP.map(c=>`<button type="button" class="swb" data-c="${c}" style="background:${c}" aria-label="Background ${c}"></button>`).join('')}<label class="swc" aria-label="Custom colour"><input type="color" id="cbk">${ic('palette',16)}</label></div><p class="dupn" id="cnote" style="margin:2px 6px 2px"></p></div></div>
-    <div class="scd"><h4>Background</h4><div class="tgs"><label>Image, GIF or video</label><div class="cvrow"><div class="thumb" id="tbth"></div><div class="cvb"><span id="tbcap" style="font-size:12px;color:var(--mute)"></span><button type="button" class="pill" id="tbip"></button><button type="button" class="pill" id="tbcr">Crop and position</button><button type="button" class="pill" id="tbir">Remove</button></div></div>
+    <div class="cset" id="cset" hidden><label>Background color</label><div class="sw" id="cbsw">${BGP.map(c=>`<button type="button" class="swb" data-c="${c}" style="background:${c}" aria-label="Background ${c}"></button>`).join('')}<label class="swc" aria-label="Custom color"><input type="color" id="cbk">${ic('palette',16)}</label></div><p class="dupn" id="cnote" style="margin:2px 6px 2px"></p></div><h5 class="ssub">Background</h5><div class="tgs"><label>Image, GIF or video</label><div class="cvrow"><div class="thumb" id="tbth"></div><div class="cvb"><span id="tbcap" style="font-size:12px;color:var(--mute)"></span><button type="button" class="pill" id="tbip"></button><button type="button" class="pill" id="tbcr">Crop and position</button><button type="button" class="pill" id="tbir">Remove</button></div></div>
     <div id="tbmore" hidden><button type="button" class="srow" id="tbon" role="switch" aria-checked="false"><span class="st"><b>Show behind the app</b></span><span class="stog"></span></button><div class="bgs"><div class="fop"><span>Dim</span><input type="range" class="rng" id="tbd" min="0" max="90" aria-label="Dim"><b></b></div><div class="fop"><span>Blur</span><input type="range" class="rng" id="tbb" min="0" max="30" aria-label="Blur"><b></b></div></div></div></div></div>
-    <div class="scd"><h4>Top bar</h4><div class="sw" id="tpsw"><button type="button" class="swb auto" data-c="" aria-label="Automatic color">${ic('close',14)}</button>${PAL.map(c=>`<button type="button" class="swb" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}<label class="swc" aria-label="Custom color"><input type="color" id="tpcc">${ic('palette',16)}</label></div><div class="bgs"><div class="fop"><span>Transparency</span><input type="range" class="rng" id="tpt" min="0" max="100" aria-label="Transparency"><b></b></div><div class="fop"><span>Blur</span><input type="range" class="rng" id="tpb" min="0" max="40" aria-label="Blur"><b></b></div></div><div class="bt" style="margin-top:6px"><button type="button" class="pill" id="tpr">Reset top bar</button></div></div>
-    <div class="scd"><h4>Hints</h4><button type="button" class="srow" data-hint="1" role="switch" aria-checked="true"><span class="st"><b>Show empty-page hints</b><small>Tips on empty pages.</small></span><span class="stog"></span></button></div>
-  </section>
-  <section class="stp" data-p="lay">
-    <div class="scd"><h4>Layout mode</h4><div class="setr">${opt('data-m','auto','devices','Auto')}${opt('data-m','phone','phone','Phone')}${opt('data-m','pc','desk','PC')}</div><p class="dupn" id="setn" style="margin:6px 6px 2px"></p></div>
-    <div class="scd"><h4>Navigation bar</h4><div class="setr">${opt('data-d','left','dkl','Left')}${opt('data-d','right','dkr','Right')}${opt('data-d','bottom','dkb','Bottom')}</div></div>
-    <div class="scd"><h4>Mouse and touch</h4><button type="button" class="srow" data-rca="1" role="switch" aria-checked="true"><span class="st"><b>Right-click to add</b><small>PC only. Opens the Add menu on empty space.</small></span><span class="stog"></span></button><button type="button" class="srow" data-rci="1" role="switch" aria-checked="true"><span class="st"><b>Right-click songs, albums and playlists</b><small>PC only. Same menu as the 3 dots.</small></span><span class="stog"></span></button></div>
+    <div class="scd"><h4>Performance</h4><div class="bgst" id="pfst"><button type="button" class="chip" data-pf="off">Off</button><button type="button" class="chip" data-pf="auto">Auto</button><button type="button" class="chip" data-pf="on">On</button><button type="button" class="chip" data-pf="custom">Custom</button></div><p class="dupn" id="pfn" style="margin:8px 6px 2px"></p><div class="pfl" id="pfl" hidden>${PF.map(k=>`<button type="button" class="pfr" data-pfk="${k[0]}" role="switch" aria-checked="false"><span class="pft"><b>${k[1]}</b><small>${k[2]}</small></span><i class="pfs" aria-hidden="true"></i></button>`).join('')}</div><h5 class="ssub">Animated media</h5><div class="bgst" id="anst"><button type="button" class="chip" data-v="all">Everywhere</button><button type="button" class="chip" data-v="big">Players and album pages</button><button type="button" class="chip" data-v="off">Off</button></div><p class="dupn" style="margin:8px 6px 2px">GIF and video covers and backgrounds. Turn off to save battery.</p></div>
   </section>
   <section class="stp" data-p="play">
     <div class="scd"><h4>Sound</h4>${row('outdev','Output device','Phone speaker, Bluetooth earbuds, headphones\u2026',esc(outName()))}${row('xfopen','Song transitions','Crossfade and gapless',esc(xfSummary()))}</div>
-    <div class="scd"><h4>Playlists and buttons</h4><button type="button" class="srow" data-lk="1" role="switch" aria-checked="true"><span class="st"><b>Liked Songs playlist</b><small>Heart button and a Liked Songs playlist. Likes are kept if you turn it off.</small></span><span class="stog"></span></button><button type="button" class="srow" data-sp="1" role="switch" aria-checked="false"><span class="st"><b>Rotation playlist</b><small>Your recent favourites, updated automatically.</small></span><span class="stog"></span></button><button type="button" class="srow" data-onebtn="1" role="switch" aria-checked="false"><span class="st"><b>One add button</b><small>A single + in the players for Like, Album and Playlist.</small></span><span class="stog"></span></button></div>
+    <div class="scd"><h4>Buttons and menus</h4><button type="button" class="srow" data-lk="1" role="switch" aria-checked="true"><span class="st"><b>Liked Songs playlist</b><small>Heart button and a Liked Songs playlist. Likes are kept if you turn it off.</small></span><span class="stog"></span></button><button type="button" class="srow" data-sp="1" role="switch" aria-checked="false"><span class="st"><b>Rotation playlist</b><small>Your recent favorites, updated automatically.</small></span><span class="stog"></span></button><button type="button" class="srow" data-onebtn="1" role="switch" aria-checked="false"><span class="st"><b>One add button</b><small>A single + in the players for Like, Album and Playlist.</small></span><span class="stog"></span></button><h5 class="ssub">Right-click (PC)</h5><button type="button" class="srow" data-rca="1" role="switch" aria-checked="true"><span class="st"><b>Right-click to add</b><small>PC only. Opens the Add menu on empty space.</small></span><span class="stog"></span></button><button type="button" class="srow" data-rci="1" role="switch" aria-checked="true"><span class="st"><b>Right-click songs, albums and playlists</b><small>PC only. Same menu as the 3 dots.</small></span><span class="stog"></span></button><h5 class="ssub">Hints</h5><button type="button" class="srow" data-hint="1" role="switch" aria-checked="true"><span class="st"><b>Show empty-page hints</b><small>Tips on empty pages.</small></span><span class="stog"></span></button></div>
   </section>
   <section class="stp" data-p="lib">
-    <div class="scd"><h4>Manage library</h4>${row('stats','Listening stats','Most played and time listened')}${row('dups','Find duplicate songs','Review and remove extra copies')}${row('miss','Missing info finder','Songs missing artist, album, cover or lyrics')}${row('rfbulk','Replace audio in bulk','Swap many files at once')}</div>
-    <div class="scd"><h4>Lyrics</h4><button type="button" class="srow" data-lrl="1" role="switch" aria-checked="true"><span class="st"><b>Find lyrics online (LRCLIB)</b><small>Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.</small></span><span class="stog"></span></button>${row('lyscan','Scan lyrics','Look inside your song files')}${row('lymass','Add lyric files','Pick several .lrc files')}</div>
+    <div class="scd"><h4>Library</h4>${row('stats','Listening stats','Most played and time listened')}${row('dups','Find duplicate songs','Review and remove extra copies')}${row('miss','Missing info finder','Songs missing artist, album, cover or lyrics')}${row('rfbulk','Replace audio in bulk','Swap many files at once')}<h5 class="ssub">Lyrics</h5><button type="button" class="srow" data-lrl="1" role="switch" aria-checked="true"><span class="st"><b>Find lyrics online (LRCLIB)</b><small>Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.</small></span><span class="stog"></span></button>${row('lyscan','Scan lyrics','Look inside your song files')}${row('lymass','Add lyric files','Pick several .lrc files')}</div>
   </section>
   <section class="stp" data-p="data">
     ${SWU.w?appCard:''}
-    <div class="scd"><h4>Sync and sharing</h4>${row('cloud','Google Drive sync','Back up and sync devices')}${row('shares','Ongoing shares','Songs, albums and playlists you share with a link',shCount()?String(shCount()):'')}</div>
-    <div class="scd"><h4>Backup file</h4>${row('bkfull','Save full backup','Everything in one file')}${row('bksmall','Save small backup','Playlists and details, no songs')}${row('imp','Restore from backup','Pick a backup file')}</div>
-    <div class="scd"><h4>Protection</h4><button type="button" class="srow" data-x="persist"><span class="st"><b>Keep library on this device</b><small id="stos">Checking\u2026</small></span><span class="sv" id="stov"></span>${chev}</button></div>
+    <div class="scd"><h4>Sync and backup</h4>${row('cloud','Google Drive sync','Back up and sync devices')}${row('shares','Ongoing shares','Songs, albums and playlists you share with a link',shCount()?String(shCount()):'')}<h5 class="ssub">Backup file</h5>${row('bkfull','Save full backup','Everything in one file')}${row('bksmall','Save small backup','Playlists and details, no songs')}${row('imp','Restore from backup','Pick a backup file')}<h5 class="ssub">Protection</h5><button type="button" class="srow" data-x="persist"><span class="st"><b>Keep library on this device</b><small id="stos">Checking\u2026</small></span><span class="sv" id="stov"></span>${chev}</button></div>
     ${SWU.w?'':appCard}
   </section>
   <div class="stfoot"><button type="button" class="pill" data-uundo="1" aria-label="Undo last change" disabled>${ic('undo',16)}Undo</button><span class="stul" id="st-ulab">Nothing to undo</span></div>`);
   const sh=$('#ov .sheet');sh.classList.add('setsh');
   const dkPaint=()=>{const d=getDock();sh.querySelectorAll('.setg[data-d]').forEach(b=>b.classList.toggle('on',b.dataset.d===d));sh.querySelectorAll('#anst .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===ANIM.m))};
-  const tpPaint=()=>{
-    sh.querySelectorAll('#tpsw .swb').forEach(b=>b.classList.toggle('on',(b.dataset.c||'').toLowerCase()===TPB.c.toLowerCase()));
-    const t=TPB.t===null?22:TPB.t,bl=TPB.b===null?18:TPB.b;
-    [['tpt',t,'%',100],['tpb',bl,'px',40]].forEach(([id,v,u,mx])=>{const i=$('#'+id);i.value=v;i.style.setProperty('--p',(v/mx*100)+'%');i.parentNode.querySelector('b').textContent=v+u});
-    const cc=$('#tpcc');if(cc&&TPB.c&&!cc._live&&cc.value!==TPB.c)cc.value=TPB.c;
-  };
   const tbPaint=()=>{
     const m=MED.get('theme'),has=!!m;
     $('#tbth').innerHTML=has?`<div class="cov"><img src="${esc(m.poster||medSrc({id:'theme'}).url)}" alt=""></div>`:'<div class="cov" style="background:var(--surf2);color:var(--mute)">+</div>';
@@ -679,21 +649,20 @@ function openSettings(){
     paintTheme();
     sh.querySelectorAll('.setg[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===LAY.m));
     const cu=curTheme()==='custom';$('#cset').hidden=!cu;
-    if(cu){const h=CT.shown||CT.hex;sh.querySelectorAll('#cbsw .swb').forEach(b=>b.classList.toggle('on',b.dataset.c===CT.hex));{const k_=$('#cbk');if(!k_._live&&k_.value!==CT.hex)k_.value=CT.hex}$('#cbsw .swc').classList.toggle('on',!BGP.includes(CT.hex));$('#cnote').textContent=CT.adj?'Adjusted to '+h+' for readable text.':'Text colour adjusts automatically.'}
+    if(cu){const h=CT.shown||CT.hex;sh.querySelectorAll('#cbsw .swb').forEach(b=>b.classList.toggle('on',b.dataset.c===CT.hex));{const k_=$('#cbk');if(!k_._live&&k_.value!==CT.hex)k_.value=CT.hex}$('#cbsw .swc').classList.toggle('on',!BGP.includes(CT.hex));$('#cnote').textContent=CT.adj?'Adjusted to '+h+' for readable text.':'Text color adjusts automatically.'}
     const n=$('#setn');if(n)n.textContent=LAY.m==='auto'?'':(LAY.m==='pc'?'Wide layout for computers.':'Compact touch layout.');
     sh.querySelectorAll('.stt button').forEach(b=>{const on=b.dataset.tab===setTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
     sh.querySelectorAll('.stp').forEach(p=>p.hidden=p.dataset.p!==setTab);
     const sp=sh.querySelector('[data-sp]');if(sp)sp.setAttribute('aria-checked',!!rotOn);const lk_=sh.querySelector('[data-lk]');if(lk_)lk_.setAttribute('aria-checked',!!LIKE.on);const one_=sh.querySelector('[data-onebtn]');if(one_)one_.setAttribute('aria-checked',!!ONE.on);
     const hn=sh.querySelector('[data-hint]');if(hn)hn.setAttribute('aria-checked',!!HINT.on);uPaint();{const rc_=sh.querySelector('[data-rca]');if(rc_)rc_.setAttribute('aria-checked',!!RCA.on);const ri_=sh.querySelector('[data-rci]');if(ri_)ri_.setAttribute('aria-checked',!!RCI.on)}
     const lr_=sh.querySelector('[data-lrl]');if(lr_)lr_.setAttribute('aria-checked',!!LRL.on);
-    tbPaint();dkPaint();tpPaint();npPaint();pfPaint();
+    tbPaint();dkPaint();npPaint();pfPaint();
   };
   paint();stoPaint();
   sh.onclick=e=>{
     if(e.target.closest('#st-done')){closeOv();return}
     {const u_=e.target.closest('[data-uundo]');if(u_){if(!u_.disabled)uUndo();return}}
     const tb=e.target.closest('[data-tab]');if(tb){setTab=tb.dataset.tab;paint();sh.scrollTop=0;return}
-    const tw_=e.target.closest('#tpsw .swb');if(tw_){TPB.c=tw_.dataset.c||'';tpbSave();tpbApply();paint();return}
     const pf_=e.target.closest('#pfst .chip');if(pf_){setPerf(pf_.dataset.pf);paint();return}
     const pfr_=e.target.closest('#pfl .pfr');if(pfr_){const k=pfr_.dataset.pfk;setPerfF(k,!PERF.c[k]);paint();return}
     const an_=e.target.closest('#anst .chip');if(an_){setAnim(an_.dataset.v);paint();return}
@@ -740,10 +709,6 @@ function openSettings(){
     inp.addEventListener('change',flush);inp.addEventListener('blur',flush);
   };
   liveColor($('#cbk'),v=>{CT.hex=v.toLowerCase();applyCustom(CT.hex);paintTheme()},v=>{setCustomBg(v,true);paint()});
-  liveColor($('#tpcc'),v=>{TPB.c=v;tpbApply()},v=>{TPB.c=v;tpbSave();tpbApply();paint()});
-  $('#tpt').oninput=e=>{TPB.t=+e.target.value;tpbSave();tpbApply();paint()};
-  $('#tpb').oninput=e=>{TPB.b=+e.target.value;tpbSave();tpbApply();paint()};
-  $('#tpr').onclick=()=>{TPB.c='';TPB.t=null;TPB.b=null;tpbSave();tpbApply();paint()};
   $('#tbip').onclick=()=>$('#tbi').click();
   $('#tbi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
     const r=await makeThemeMedia(f);if(!r)return cvFail('Could not read that file');
@@ -753,12 +718,12 @@ function openSettings(){
     TBG.on=true;TBG.t=r.t;tbgSave();tbgApply();tbPaint()};
   $('#tbcr').onclick=async()=>{const m=MED.get('theme');if(!m)return;
     if(m.t==='img'){
-      const ar=scrAr(),cr=await cropSheet(m.blob,'img',ar,null,true);if(!cr||cr.def)return;
+      const ar=scrAr(),cr=await cropSheet(m.blob,'img',ar,null,true,null,'theme');if(!cr||cr.def)return;
       const nb=await cropBake(m.blob,ar,1920,cr);if(!nb)return;
       if(m.url)try{URL.revokeObjectURL(m.url)}catch(_){}
       MED.set('theme',{blob:nb,t:'img',poster:''});await medPut({id:'theme',blob:nb,t:'img',poster:'',mod:Date.now()});
       tbgApply();tbPaint();return}
-    const cr=await cropSheet(m.blob,m.t==='video'?'video':'gif',scrAr(),TBG.p,true);if(!cr)return;
+    const cr=await cropSheet(m.blob,m.t==='video'?'video':'gif',scrAr(),TBG.p,true,null,'theme');if(!cr)return;
     TBG.p=cr.def?null:[+cr.tx.toFixed(2),+cr.ty.toFixed(2),+cr.z.toFixed(3)];tbgSave();tbgApply();tbPaint()};
   $('#tbir').onclick=async()=>{const o=MED.get('theme');MED.delete('theme');if(o&&o.url)try{URL.revokeObjectURL(o.url)}catch(_){}await medDel('theme');TBG.on=false;TBG.p=null;tbgSave();tbgApply();tbPaint()};
   $('#tbon').onclick=()=>{TBG.on=!TBG.on;tbgSave();tbgApply();tbPaint()};
@@ -1172,7 +1137,7 @@ function xfSheet(){
       el.querySelector('b').textContent=((k==='skip'||k==='pf')&&v===0)?'Off':(Math.round(v*10)/10)+' s';
       el.classList.toggle('dflt',v===XD[k]);
     });
-    $('#xf-hn').textContent=!cu?'Tap or drag on the curve to edit it freely.':(tab==='o'&&!o.po)?'':'Drag a point to shape the curve. Tap empty space to add one, double tap a point to remove it.';
+    $('#xf-hn').textContent=!cu?'Click or drag on the curve to edit it freely.':(tab==='o'&&!o.po)?'':'Drag a point to shape the curve. Click empty space to add one, double-click a point to remove it.';
     draw();
   };
   const geo=()=>{const w=cc.clientWidth,h=cc.clientHeight,P=14;return{w,h,P,X:t=>P+t*(w-2*P),Y:v=>h-P-v*(h-2*P)}};

@@ -40,7 +40,7 @@
       var b=e.target.closest&&e.target.closest('[data-uisw]');if(!b)return;
       var v=b.getAttribute('data-uisw');if(v===ui)return;
       try{localStorage.setItem('tracks-ui',v)}catch(x){}
-      b.disabled=true;b.textContent='Switching...';
+      b.disabled=true;b.textContent='Switching\u2026';
       setTimeout(function(){location.reload()},120);
     });
   }

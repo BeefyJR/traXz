@@ -374,15 +374,15 @@ function trimSheet(s){
     <div class="trs" id="tm-bt"></div>
   </div>
   <div class="trc tt" id="tm-ct"><div class="trh"><span>${ic('cut',18)}<b>Trim</b></span><output class="trsm" id="tm-ts"></output></div>
-    ${wv('t','Trim waveform. Tap to move the playhead, drag the two round handles to trim.')}
+    ${wv('t','Trim waveform. Click to move the playhead, drag the two round handles to trim.')}
     <div class="tmcols">${tcol('a','Start')}${tcol('b','End')}</div>
     <div class="trx"><button type="button" class="pill tmp" id="tm-ps">Hear start</button><button type="button" class="pill tmp" id="tm-pe">Hear end</button>${ref?'<button type="button" class="pill" id="tm-m">Match old length</button>':''}</div>
     <div class="trs" id="tm-s"></div>
   </div>
   <div class="trc tj shut" id="tm-cj"><div class="trh"><span>${ic('plus',18)}<b>Join parts</b></span><button type="button" class="chip" id="tm-jt">Show</button></div>
     <div class="tmbody">
-      <p class="dupn" style="margin:6px 0 0">Mark a part with the orange handles, tap Add part, then pick another. Parts play in list order, joined with a short crossfade. The trim handles are not used here.</p>
-      ${wv('j','Join waveform. Tap to move the playhead, drag the orange flags to pick a part.')}
+      <p class="dupn" style="margin:6px 0 0">Mark a part with the orange handles, click Add part, then pick another. Parts play in list order, joined with a short crossfade. The trim handles are not used here.</p>
+      ${wv('j','Join waveform. Click to move the playhead, drag the orange flags to pick a part.')}
       <div class="tmcols">${tcol('ja','Part start')}${tcol('jb','Part end')}</div>
       <div class="trx"><button type="button" class="pill acc" id="tm-pa">Add part</button><button type="button" class="pill tmp" id="tm-pjh">Hear part</button></div>
       <div id="tm-pl"></div>
@@ -392,7 +392,7 @@ function trimSheet(s){
   <div class="trc tl" id="tm-cl"><div class="trh"><span>${ic('repeat',18)}<b>Loop a section</b></span><button type="button" class="chip" id="tm-lpt">Off</button></div>
     <p class="trs" id="tm-lh">Play only the part you pick (everything else is trimmed out), repeat it in place, or add it at the end, joined with a short crossfade.</p>
     <div class="tmbody" id="tm-lpb">
-      ${wv('l','Loop waveform. Tap to move the playhead, drag the blue flags to choose the loop.')}
+      ${wv('l','Loop waveform. Click to move the playhead, drag the blue flags to choose the loop.')}
       <div class="tmcols">${tcol('la','From')}${tcol('lb','To')}</div>
       <label>Where it goes</label><div class="bgst" id="tm-lm"><button type="button" class="chip" data-lk="m" data-v="only">Only this part</button><button type="button" class="chip" data-lk="m" data-v="in">Repeat in place</button><button type="button" class="chip" data-lk="m" data-v="end">Add at the end</button></div>
       <label id="tm-lnl">Extra repeats</label><div class="bgst" id="tm-ln">${lch('n',[['1\u00d7',1],['2\u00d7',2],['3\u00d7',3],['4\u00d7',4],['6\u00d7',6],['8\u00d7',8]])}</div>
@@ -843,7 +843,7 @@ function trimSheet(s){
   const cfApply=(k,i,c)=>{
     const S=cfSeams(k)[i];if(!S)return;
     cfStop();S.set(c.out,c.inn);if(k==='l')clampLoop();
-    delete CF.res[k][i];cfRes(k,i);paint();toast('Cut moved. Tap Hear this cut to check it');
+    delete CF.res[k][i];cfRes(k,i);paint();toast('Cut moved. Click Hear this cut to check it');
   };
   const cfClick=e=>{
     const t=e.target.closest('button');if(!t)return;
@@ -1306,7 +1306,7 @@ async function stoPaint(){
   const a=$('#stos'),b=$('#stov');if(!a||!navigator.storage||!navigator.storage.persisted){if(a)a.textContent='Not supported in this browser';return}
   try{const p=await navigator.storage.persisted(),q=navigator.storage.estimate?await navigator.storage.estimate():{};
     const u=q.quota?' ('+fmtSize(q.usage||0)+' used)':'';
-    a.textContent=p?'Protected from automatic clearing.'+u:'Not protected. Tap to protect your songs.'+u;
+    a.textContent=p?'Protected from automatic clearing.'+u:'Not protected. Click to protect your songs.'+u;
     b.textContent=p?'On':'Off'}catch(e){a.textContent='Could not check'}
 }
 async function stoAsk(){
@@ -1912,7 +1912,7 @@ function omReview(R,total){
   const row=(r,k)=>{
     const c=r.c[r.i],cv=c.cover?`<img src="${esc(c.cover)}" alt="" loading="lazy" style="width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:rgba(128,128,128,.2)">`:'<div style="width:56px;height:56px;border-radius:8px;flex:none;background:rgba(128,128,128,.2)"></div>';
     return `<div class="omr" data-k="${k}" style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">${cv}<div style="flex:1;min-width:0"><b style="display:block">${esc(c.name)}</b><small style="display:block;color:var(--mute)">${esc(c.artist)}${c.feat.length?' feat. '+esc(c.feat.join(', ')):''}${c.album?' \u00b7 '+esc(c.album):''}</small><small style="display:block;color:var(--mute);margin-top:2px">Now: ${esc(r.s.name)}${artOf(r.s)?' \u00b7 '+esc(artOf(r.s)):''}</small><div class="bgst" style="margin-top:8px">${r.f.length?r.f.map(x=>`<button type="button" class="chip${r.on.has(x)?' on':''}" data-f="${x}">${OM_LAB[x]}</button>`).join(''):'<small style="color:var(--mute)">Nothing new to add</small>'}${r.c.length>1?`<button type="button" class="pill" data-nx="1">Other match ${r.i+1}/${r.c.length}</button>`:''}</div></div></div>`};
-  openOv(`<h3>Found online</h3><p class="dupn">${R.length} of ${total} songs matched. Switched-on items will be saved. Tap an item to switch it on or off. Existing names, artists and covers stay unless you switch them on.</p><div class="pl" id="oml">${R.map(row).join('')||'<p class="dupn">No confident matches found.</p>'}</div><div class="bt"><button type="button" class="pill" id="omc">Cancel</button>${R.length?'<button type="button" class="pill acc" id="oma"></button>':''}</div>`);
+  openOv(`<h3>Found online</h3><p class="dupn">${R.length} of ${total} songs matched. Switched-on items will be saved. Click an item to switch it on or off. Existing names, artists and covers stay unless you switch them on.</p><div class="pl" id="oml">${R.map(row).join('')||'<p class="dupn">No confident matches found.</p>'}</div><div class="bt"><button type="button" class="pill" id="omc">Cancel</button>${R.length?'<button type="button" class="pill acc" id="oma"></button>':''}</div>`);
   const lab=()=>{const b=$('#oma');if(b){const n=act();b.textContent=n?'Apply ('+n+')':'Apply';b.disabled=!n}};lab();
   $('#omc').onclick=()=>{closeOv();setTimeout(missSheet,300)};
   $('#oml').onclick=e=>{
@@ -2188,7 +2188,7 @@ function covMaker(o){return new Promise(res=>{
     </div>
     <div class="cmsec"><div class="cml">Finish</div>
       <div class="fop"><span>Grain</span><input type="range" class="rng" id="cmg" min="0" max="100" aria-label="Grain"><b></b></div>
-      <div class="cml sub">Image effect</div>${chips('cmie',CM_IFX)}<div class="cmh" style="margin-top:8px">Tap more than one to combine them.</div>
+      <div class="cml sub">Image effect</div>${chips('cmie',CM_IFX)}<div class="cmh" style="margin-top:8px">Click more than one to combine them.</div>
       <div id="cmio" hidden>
         <div class="fop" style="margin-top:12px"><span>Strength</span><input type="range" class="rng" id="cmia" min="0" max="100" aria-label="Image effect strength"><b></b></div>
         <div class="cml sub" id="cmil">Glow color</div><div class="cmw" id="cmic"><button type="button" class="chip" data-v="auto">Auto</button>${swatches}<button type="button" class="cmsw" data-sw="w" aria-label="White" style="background:#fff"></button><label class="cmcl" aria-label="Custom effect color"><input type="color" id="cmici"></label></div>
@@ -2196,7 +2196,7 @@ function covMaker(o){return new Promise(res=>{
     </div>
   </div>
   <div id="cmtx" hidden>
-    <div class="cmsec"><div class="cml">Layers</div><div class="cmh">The top of the list is the front. Tap a layer to edit it, tap the eye to hide it, drag the handle to reorder. You can also tap a layer on the preview, drag it, or drag its round corner handle to resize.</div>
+    <div class="cmsec"><div class="cml">Layers</div><div class="cmh">The top of the list is the front. Click a layer to edit it, click the eye to hide it, drag the handle to reorder. You can also click a layer on the preview, drag it, or drag its round corner handle to resize.</div>
       <div id="cmll" role="list"></div>
       <div class="cmw" style="margin-top:10px"><button type="button" class="pill" data-add="1">${ic('plus',14)}Add text</button><button type="button" class="pill" data-addimg="1">${ic('image',16)}Add image</button></div>
       <div class="cmw" id="cmod" style="margin-top:8px"><button type="button" class="pill" id="cmfw">${ic('up',16)}Bring forward</button><button type="button" class="pill" id="cmbk">${ic('down',16)}Send backward</button></div>
@@ -2216,7 +2216,7 @@ function covMaker(o){return new Promise(res=>{
         <div class="cmw" style="margin-top:6px"><button type="button" class="pill" id="cmgsw">Swap colors</button></div>
       </div>
       <div class="cmw" id="cmtc"><button type="button" class="chip" data-v="auto">Auto</button><button type="button" class="chip" data-v="white">White</button><button type="button" class="chip" data-v="black">Black</button>${swatches}<label class="cmcl" aria-label="Custom text color"><input type="color" id="cmtci"></label></div></div>
-    <div class="cmsec"><div class="cml">Effect</div>${chips('cme',CM_FX)}<div class="cmh" style="margin-top:8px">Tap more than one to combine them. They share one strength and one color.</div>
+    <div class="cmsec"><div class="cml">Effect</div>${chips('cme',CM_FX)}<div class="cmh" style="margin-top:8px">Click more than one to combine them. They share one strength and one color.</div>
       <div id="cmfo">
         <div class="fop" style="margin-top:12px"><span>Strength</span><input type="range" class="rng" id="cmfa" min="0" max="100" aria-label="Effect strength"><b></b></div>
         <div class="cml sub" id="cmgl">Effect color</div><div class="cmw" id="cmgc"><button type="button" class="chip" data-v="auto">Auto</button>${swatches}<button type="button" class="cmsw" data-sw="w" aria-label="White" style="background:#fff"></button><label class="cmcl" aria-label="Custom effect color"><input type="color" id="cmgci"></label></div>
@@ -2602,15 +2602,11 @@ if(OUT.id)outApply().then(ok=>{if(!ok){outSave('','')}});
 /* ===== Reset buttons next to sliders =====
    Every adjustment slider gets the round reset arrow; volume, seek, scroll and preview sliders never do.
    A reset sets the default and fires the slider's own input and change events, so each sheet reacts as if you dragged there. */
-const RST_DEF={cpz:100,cpx:500,cpy:500,fcr:160,fco:100,icsz:44,icgp:8,tbd:55,tbb:0,tpt:22,tpb:18,npwr:360,cmd2:35,cmg:18,cmia:50,cmga:90,cmfa:50,cmsr:0,cmmx:50,cmmy:50,cmmr:0,cmmo:100,cmmc:0};
+const RST_DEF={cpz:100,cpx:500,cpy:500,fcr:160,fco:100,icsz:44,icgp:8,tbd:55,tbb:0,npwr:360,cmd2:35,cmg:18,cmia:50,cmga:90,cmfa:50,cmsr:0,cmmx:50,cmmy:50,cmmr:0,cmmo:100,cmmc:0};
 const RST_NAME={cpz:'Zoom',cpx:'X',cpy:'Y'};
 function rstClick(btn){
   const f=btn.closest('.fop'),i=f&&f.querySelector('input.rng');if(!i)return;
   const id=i.id;
-  if(id==='tpt'||id==='tpb'){/* top bar: back to untouched, not to a stored number */
-    TPB[id==='tpt'?'t':'b']=null;tpbSave();tpbApply();
-    const v=RST_DEF[id],mx=id==='tpt'?100:40;i.value=v;i.style.setProperty('--p',(v/mx*100)+'%');const b=f.querySelector('b');if(b)b.textContent=v+(id==='tpt'?'%':'px');return;
-  }
   let d=i.dataset.def!=null&&i.dataset.def!==''?+i.dataset.def:RST_DEF[id];
   if(d==null||!isFinite(d))return;
   d=Math.min(+i.max,Math.max(+i.min,d));

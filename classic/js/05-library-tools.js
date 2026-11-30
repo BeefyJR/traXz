@@ -1057,10 +1057,6 @@ async function rfBulk(files){
   show();
 }
 function dlBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
-function exportBackup(){
-  const cut=o=>{const c=Object.assign({},o);delete c.blob;delete c.orig;delete c.cover;delete c.cmedia;return c};
-  dlBlob(new Blob([JSON.stringify({app:'traXz',v:1,date:new Date().toISOString(),songs:songs.map(cut),albums:albums.map(cut),playlists:playlists.map(cut),stats:ST})],{type:'application/json'}),'traXz-backup.json');
-  toast('Backup saved (details only, not the audio files)')}
 function exportSong(s){
   if(!s.blob)return toast('Download this song from Drive first');
   const t=s.blob.type||'audio/mpeg',ext=(t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3';
@@ -2606,15 +2602,11 @@ if(OUT.id)outApply().then(ok=>{if(!ok){outSave('','')}});
 /* ===== Reset buttons next to sliders =====
    Every adjustment slider gets the round reset arrow; volume, seek, scroll and preview sliders never do.
    A reset sets the default and fires the slider's own input and change events, so each sheet reacts as if you dragged there. */
-const RST_DEF={cpz:100,cpx:500,cpy:500,fcr:160,fco:100,icsz:44,icgp:8,tbd:55,tbb:0,tpt:22,tpb:18,npwr:360,cmd2:35,cmg:18,cmia:50,cmga:90,cmfa:50,cmsr:0,cmmx:50,cmmy:50,cmmr:0,cmmo:100,cmmc:0};
+const RST_DEF={cpz:100,cpx:500,cpy:500,fcr:160,fco:100,icsz:44,icgp:8,tbd:55,tbb:0,npwr:360,cmd2:35,cmg:18,cmia:50,cmga:90,cmfa:50,cmsr:0,cmmx:50,cmmy:50,cmmr:0,cmmo:100,cmmc:0};
 const RST_NAME={cpz:'Zoom',cpx:'X',cpy:'Y'};
 function rstClick(btn){
   const f=btn.closest('.fop'),i=f&&f.querySelector('input.rng');if(!i)return;
   const id=i.id;
-  if(id==='tpt'||id==='tpb'){/* top bar: back to untouched, not to a stored number */
-    TPB[id==='tpt'?'t':'b']=null;tpbSave();tpbApply();
-    const v=RST_DEF[id],mx=id==='tpt'?100:40;i.value=v;i.style.setProperty('--p',(v/mx*100)+'%');const b=f.querySelector('b');if(b)b.textContent=v+(id==='tpt'?'%':'px');return;
-  }
   let d=i.dataset.def!=null&&i.dataset.def!==''?+i.dataset.def:RST_DEF[id];
   if(d==null||!isFinite(d))return;
   d=Math.min(+i.max,Math.max(+i.min,d));
