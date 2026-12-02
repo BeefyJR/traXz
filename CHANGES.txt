@@ -1,3 +1,13 @@
+FIX - "Sync failed: offline" while online
+
+- Signing in to Google tested only accounts.google.com first, and any failure of that one request (ad blocker, privacy shield, network filter) was reported as offline. If that test fails, the app now checks its own site too and goes on to sign in when that answers. It reports offline only when both fail.
+
+UPDATE - set up your own accounts (Google Drive, share links, Spotify)
+
+- The Google API key for share links is no longer built into the app. Paste your own in Settings > Backup > Google Drive sync, or when Share asks for it (the dialog now has a field and a Save key button). It is stored on this device only. Advanced: you can still paste it into GKEY0 in the code.
+- Spotify no longer falls back to another person's address when the page is not https. It now explains that Spotify needs a secure address.
+- New SETUP.md: step-by-step guide for the Google OAuth client, the API key and the Spotify app.
+
 traXz 2.5 V3 - polish pass
 
 BUGS

@@ -963,7 +963,8 @@ const del=(st,id)=>{const t=tomb();t[st+':'+id]=Date.now();LS('tracks-tomb',JSON
 
 /* google drive sync */
 const GCID=''; /* optional: paste your OAuth client ID here instead of in the app */
-const GKEY='AIzaSyCeTST7GKZuNgFZjJb3KVpBOqRS8DU5E-Y'; /* needed for share links: a Google API key limited to the Drive API (see Share song > setup). It is public by design, so restrict it to your site addresses */
+const GKEY0=''; /* optional: paste your own Google API key here instead of in the app (needed for share links: limited to the Drive API and your site address) */
+const gkey=()=>GKEY0||LS('tracks-gkey')||'';
 ICON.cloud='M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z';
 const CL={tok:null,exp:0,fid:null,idx:{},busy:false,again:false,tc:null,st:'',t:null};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -988,7 +989,9 @@ async function token(inter){
   if(!inter)throw new Error('reconnect');
   /* signing in leaves the page for accounts.google.com: without a connection that ends on the browser's error page, so check first */
   if(navigator.onLine===false)throw new Error('offline');
-  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);await fetch('https://accounts.google.com/favicon.ico',{mode:'no-cors',cache:'no-store',signal:c.signal});clearTimeout(t)}catch(_){throw new Error('offline')}
+  const ping=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{await fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal})}finally{clearTimeout(t)}};
+  /* if Google's test address is blocked (ad blocker, privacy shield, network filter) but this site answers, the device is online: go on to sign in */
+  try{await ping('https://accounts.google.com/favicon.ico')}catch(_){try{await ping('./manifest.webmanifest?nosw=1')}catch(__){throw new Error('offline')}}
   const gst=b64u(crypto.getRandomValues(new Uint8Array(18)));try{sessionStorage.setItem('tracks-gstate',gst)}catch(_){throw new Error('Cannot sign in: browser storage is blocked')}
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:cid(),redirect_uri:redir(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.file',state:gst});
   return new Promise(()=>{});
@@ -1082,8 +1085,8 @@ async function cloudDownloadAll(){
 }
 function cloudSheet(){
   const on=LS('tracks-cloud'),miss=songs.filter(s=>!s.blob).length;
-  openOv(`<h3>Google Drive</h3><p id="cst" style="margin:0 0 12px;color:var(--mute);font-size:14px">${esc(CL.st||(on?'Connected':'Not connected'))}</p>${on?`<p id="cdl" style="margin:0 0 12px;color:var(--mute);font-size:14px">${songs.length-miss} of ${songs.length} songs saved on this device</p>`:''}${GCID?'':`<input type="text" id="cidi" placeholder="Google OAuth client ID" value="${esc(cid())}" style="margin-bottom:8px"><p style="margin:0 0 12px;color:var(--mute);font-size:12px">Add this address as an authorized redirect URI (and JavaScript origin) on your Google OAuth client: <b style="word-break:break-all">${esc(redir())}</b></p>`}<div style="margin:0 0 12px"><p style="margin:0 0 8px;color:var(--mute);font-size:13px">Inside a wrapper app Google blocks sign-in. Sign in at your site in a browser, tap Copy token, and paste it here.</p><input type="text" id="ctk" placeholder="Paste access token" style="margin-bottom:8px"><button class="pill" id="cuse">Use token</button></div><div class="bt">${CL.tok&&Date.now()<CL.exp-60000?'<button class="pill" id="cct">Copy token</button>':''}${on?'<button class="pill" id="cx">Disconnect</button>':''}${on&&miss?`<button class="pill" id="cdb">Download all (${miss})</button>`:''}<button class="pill acc" id="cg">${on?'Sync now':'Connect'}</button></div>`);
-  $('#cg').onclick=()=>{const i=$('#cidi');if(i)LS('tracks-cid',i.value.trim());cloudSync(true)};
+  openOv(`<h3>Google Drive</h3><p id="cst" style="margin:0 0 12px;color:var(--mute);font-size:14px">${esc(CL.st||(on?'Connected':'Not connected'))}</p>${on?`<p id="cdl" style="margin:0 0 12px;color:var(--mute);font-size:14px">${songs.length-miss} of ${songs.length} songs saved on this device</p>`:''}${GCID?'':`<input type="text" id="cidi" placeholder="Google OAuth client ID" value="${esc(cid())}" style="margin-bottom:8px"><p style="margin:0 0 12px;color:var(--mute);font-size:12px">Add this address as an authorized redirect URI (and JavaScript origin) on your Google OAuth client: <b style="word-break:break-all">${esc(redir())}</b></p>`}${GKEY0?'':`<input type="text" id="gki" placeholder="Google API key (for share links, optional)" value="${esc(gkey())}" style="margin-bottom:8px"><p style="margin:0 0 12px;color:var(--mute);font-size:12px">Only needed to share songs, albums and playlists with a link. Create it in the same Google Cloud project: Drive API only, restricted to your site address.</p>`}<div style="margin:0 0 12px"><p style="margin:0 0 8px;color:var(--mute);font-size:13px">Inside a wrapper app Google blocks sign-in. Sign in at your site in a browser, tap Copy token, and paste it here.</p><input type="text" id="ctk" placeholder="Paste access token" style="margin-bottom:8px"><button class="pill" id="cuse">Use token</button></div><div class="bt">${CL.tok&&Date.now()<CL.exp-60000?'<button class="pill" id="cct">Copy token</button>':''}${on?'<button class="pill" id="cx">Disconnect</button>':''}${on&&miss?`<button class="pill" id="cdb">Download all (${miss})</button>`:''}<button class="pill acc" id="cg">${on?'Sync now':'Connect'}</button></div>`);
+  $('#cg').onclick=()=>{const i=$('#cidi');if(i)LS('tracks-cid',i.value.trim());const k=$('#gki');if(k)LS('tracks-gkey',k.value.trim());cloudSync(true)};
   const d=$('#cdb');if(d)d.onclick=cloudDownloadAll;
   const cc=$('#cct');if(cc)cc.onclick=()=>navigator.clipboard.writeText(CL.tok).then(()=>cloudSt('Token copied, valid for about 1 hour'),()=>cloudSt('Could not copy'));
   $('#cuse').onclick=()=>{const v=$('#ctk').value.trim().replace(/^Bearer\s+/i,'');if(v.length<20)return cloudSt('Paste the token first');CL.tok=v;CL.exp=Date.now()+55*60000;LS('tracks-tok',JSON.stringify({t:v,e:CL.exp}));cloudSync(false)};
@@ -3250,9 +3253,8 @@ const zBase=n=>n.split('/').pop();
 /* ---- Spotify connection (PKCE, no secret; token stays in this browser) ---- */
 const SP_ID='';/* optional: paste your Client ID here, otherwise the app asks once */
 const SP_SCOPE='playlist-read-private playlist-read-collaborative';
-const SP_HOME='https://beefyjr.github.io/traXz/';/* used when this page is not served over https (Spotify refuses those) */
 /* the address of this page is the Redirect URI to add in your Spotify dashboard (the Connect dialog shows it). Works on any https host, or http://127.0.0.1 */
-const spRedirect=()=>{const u=location.origin+location.pathname.replace(/index\.html$/,'');return(/^https:\/\//.test(u)||/^http:\/\/127\.0\.0\.1(:|\/)/.test(u))?u:SP_HOME};
+const spRedirect=()=>{const u=location.origin+location.pathname.replace(/index\.html$/,'');return(/^https:\/\//.test(u)||/^http:\/\/127\.0\.0\.1(:|\/)/.test(u))?u:''};
 const spLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
 const spCid=()=>SP_ID||spLS('sp-id');
 const spConnected=()=>!!(spLS('sp-ref')||(Number(spLS('sp-exp'))>Date.now()&&spLS('sp-tok')));
@@ -3270,6 +3272,7 @@ function spAskId(){return new Promise(res=>{
   $('#ov').onclick=ev=>{if(ev.target.id==='ov')close(null)};
 })}
 async function spConnect(){
+  if(!spRedirect()){openOv(`<h3>Spotify needs a secure address</h3><p class="dupn">Spotify only accepts https addresses (or 127.0.0.1) as a redirect. Open traXz from your own https site, for example GitHub Pages or Netlify, and connect there.</p><div class="bt"><button type="button" class="pill acc" id="spx2">OK</button></div>`);$('#spx2').onclick=closeOv;return}
   let id=spCid();if(!id){id=await spAskId();if(!id)return;spLS('sp-id',id)}
   const ver=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(12)));
   const chal=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
@@ -6845,7 +6848,7 @@ async function shareIntake(){
    Sender: the audio (and a small cover) go to the sender's Drive as "anyone with the link can view". The link is
    <app>/?play=<audioId>[.<coverId>]&t=<title>&a=<artist>&f=<feat|feat>.
    Receiver: the app opens on a play card that streams the file straight from Drive (nothing is saved or downloaded),
-   with Add song / Export song / decline (X). Reading a public Drive file needs GKEY, a Google API key limited to the Drive API. */
+   with Add song / Export song / decline (X). Reading a public Drive file needs gkey(), a Google API key limited to the Drive API. */
 const SH_API='https://www.googleapis.com/drive/v3/files/',SH_KEY='tracks-shared';
 const shMap=()=>{try{return JSON.parse(LS(SH_KEY)||'{}')||{}}catch(e){return{}}};
 const shSave=m=>LS(SH_KEY,JSON.stringify(m));
@@ -6881,12 +6884,13 @@ function shCoverBlob(src){return new Promise(res=>{
   i.onerror=()=>res(null);i.src=src})}
 
 function shSetup(){
-  openOv(`<h3>Share links need one setup step</h3><p class="dupn">People who open your link are not signed in to your Google account, so the app reads the shared song with a Google API key.</p><p class="dupn">1. In Google Cloud Console, open the project that has your OAuth client ID and make sure the Google Drive API is enabled.<br>2. Credentials, Create credentials, API key. Under API restrictions pick Google Drive API, and under Website restrictions add your app address.<br>3. Paste the key into index.html at <b>const GKEY=''</b> and deploy again.</p><div class="bt"><button type="button" class="pill acc" id="shx">Close</button></div>`);
+  openOv(`<h3>Share links need one setup step</h3><p class="dupn">People who open your link are not signed in to your Google account, so the app reads the shared song with a Google API key of your own.</p><p class="dupn">1. In Google Cloud Console, open the project that has your OAuth client ID and make sure the Google Drive API is enabled.<br>2. Credentials, Create credentials, API key. Under API restrictions pick Google Drive API, and under Website restrictions add <b style="word-break:break-all">${esc(location.origin)}/*</b><br>3. Paste the key here.</p><input type="text" id="gki2" placeholder="Google API key" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:8px"><div class="bt"><button type="button" class="pill" id="shx">Close</button><button type="button" class="pill acc" id="shs">Save key</button></div>`);
   $('#shx').onclick=closeOv;
+  $('#shs').onclick=()=>{const v=$('#gki2').value.trim();if(v.length<20)return toast('Paste the API key first');LS('tracks-gkey',v);closeOv();toast('API key saved. Try sharing again.')};
 }
 async function shareSong(s){
   if(!s.blob)return toast('Download this song from Drive first');
-  if(!GKEY)return shSetup();
+  if(!gkey())return shSetup();
   if(!LS('tracks-cloud')){toast('Connect Google Drive first');return cloudSheet()}
   const r=shMap()[s.id];
   if(r&&r.sz===s.blob.size)return shareSheet(s,r);
@@ -6935,7 +6939,7 @@ function shareOpen(){
   const p=q.get('play');if(p===null)return;
   const m=/^([\w-]{10,100})(?:\.([\w-]{10,100}))?$/.exec(p);
   const I={t:(q.get('t')||'').trim().slice(0,120)||'Shared song',a:(q.get('a')||'').trim().slice(0,120),f:(q.get('f')||'').split('|').map(x=>x.trim()).filter(Boolean).slice(0,6)};
-  const url=(id,x)=>SH_API+id+'?'+(x||'')+'key='+encodeURIComponent(GKEY);
+  const url=(id,x)=>SH_API+id+'?'+(x||'')+'key='+encodeURIComponent(gkey());
   try{au.pause()}catch(e){}
   const root=document.createElement('div');root.id='shc';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Shared song');
   const a=new Audio();a.preload='metadata';
@@ -6953,7 +6957,7 @@ function shareOpen(){
   };
   document.body.appendChild(root);document.addEventListener('keydown',key,true);
   if(!m)return bad('Link not valid','This share link looks incomplete. Ask for a new one.');
-  if(!GKEY)return bad('Cannot open this song','This copy of the app is not set up to open shared songs yet.');
+  if(!gkey())return bad('Cannot open this song','This copy of the app is not set up to open shared songs yet.');
   const who=I.a+(I.f.length?(I.a?' ':'')+'feat. '+I.f.join(', '):'');
   root.innerHTML=`<div class="shk">
     <button type="button" class="ib shx" aria-label="Decline and close">${ic('close',22)}</button>
@@ -7033,7 +7037,7 @@ const saDel=async ids=>{for(const i of ids.filter(Boolean)){try{await gapi(DV+'/
 async function shareColl(kind,a){
   const K=saKind(kind),list=K.list(a);
   if(!list.length)return toast('This '+K.w+' is empty');
-  if(!GKEY)return shSetup();
+  if(!gkey())return shSetup();
   if(!LS('tracks-cloud')){toast('Connect Google Drive first');return cloudSheet()}
   const r=saMap()[a.id];
   if(r)return saSheet(a,r);
@@ -7156,7 +7160,7 @@ function albumOpen(){
   const isP=q.get('playlist')!==null,p=isP?q.get('playlist'):q.get('album');if(p===null)return;
   let W=isP?'playlist':'album';
   const ID=/^[\w-]{10,100}$/,clip=(v,n)=>String(v==null?'':v).trim().slice(0,n);
-  const url=(id,x)=>SH_API+id+'?'+(x||'')+'key='+encodeURIComponent(GKEY);
+  const url=(id,x)=>SH_API+id+'?'+(x||'')+'key='+encodeURIComponent(gkey());
   try{au.pause()}catch(e){}
   const root=document.createElement('div');root.id='shc';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Shared '+W);
   const a=new Audio();a.preload='none';
@@ -7174,7 +7178,7 @@ function albumOpen(){
   };
   document.body.appendChild(root);document.addEventListener('keydown',key,true);
   if(!ID.test(p))return bad('Link not valid','This share link looks incomplete. Ask for a new one.');
-  if(!GKEY)return bad('Cannot open this '+W,'This copy of the app is not set up to open shared '+W+'s yet.');
+  if(!gkey())return bad('Cannot open this '+W,'This copy of the app is not set up to open shared '+W+'s yet.');
   root.innerHTML=`<div class="sak bad"><button type="button" class="ib shx" aria-label="Close">${ic('close',22)}</button><h3>Opening ${W}\u2026</h3></div>`;
   root.querySelector('.shx').onclick=done;
   fetch(url(p,'alt=media&')).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{
