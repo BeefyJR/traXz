@@ -6,7 +6,7 @@
 const VERSION=new URL(self.location).searchParams.get('v')||'0';
 const PFX='trax-',C=PFX+VERSION,SHARE=PFX+'share';
 const SHELL='./index.html';
-const CORE=['./ui.js','./style.css','./classic/style.css','./splash.js','./js/06-modern.js','./js/01-foundation.js','./js/02-media-ui.js','./js/03-player-actions.js','./js/04-layout-controls.js','./js/05-library-tools.js','./classic/js/00-oldlogo.js','./classic/js/01-foundation.js','./classic/js/02-media-ui.js','./classic/js/03-player-actions.js','./classic/js/04-layout-controls.js','./classic/js/05-library-tools.js'];/* the page's own code: required, cached together with the page */
+const CORE=['./ui.js','./modern.css','./classic.css','./modern.js','./classic.js'];/* the page's own code: required, cached together with the page */
 const ASSETS=['./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const RT_MAX=40;                  /* other same-origin files kept at most */
 const SHARE_TTL=24*3600*1000;     /* shared songs nobody imported are dropped after a day */

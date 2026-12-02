@@ -35,3 +35,53 @@ SETTINGS (Modern and Classic)
 - Playback: Sound, Buttons and menus (playlist buttons + right-click + hints).
 - Library: library tools + lyrics in one card.
 - Backup: sync, backup file and protection in one card.
+
+
+UPDATE - automatic interface, sync button, top bar look
+
+INTERFACE
+- Removed Settings > Interface style. The interface is automatic: Modern on computers (mouse/trackpad, window 640px or wider), Classic on phones, tablets and narrow windows. The ?ui= address option is gone.
+- Layout mode (Auto / Phone / PC) removed from Settings; Auto is the only behavior. Old saved values (tracks-ui, tracks-layout) are cleared on start.
+
+CLOUD SYNC
+- Settings now has a Sync button (Google Drive) at the bottom, right next to Undo, visible on every tab. The header sync button stays.
+
+TOP BAR
+- New Settings > Look > Top bar: Transparency and Blur sliders, each with its own reset button. Applies to the top bar and the navigation bar. Untouched = original look.
+
+
+UPDATE - cleanup and reliability pass
+
+UNDO
+- Undo now survives closing the app: the last 10 steps are kept on this device for 30 days (local "trash" store, DB version 5; never synced, never in backups). Deleted songs keep their audio and custom covers.
+- If an undo fails, the step stays in the list instead of being lost.
+
+LOADER (ui.js)
+- Scripts are added in order with async=false instead of document.write.
+- Computer test is stricter: phones, tablets and iPads with a mouse (or asking for the desktop site) stay on Classic.
+- Resizing across 640px keeps your place (tab, open folder / album / playlist, scroll). It waits while a dialog is open instead of reloading it away.
+
+CLEANUP
+- Removed the LAY object, setLayout and the old tracks-ui / tracks-layout / tracks-topbar cleanup code from the app files (the loader clears those keys once).
+
+TOP BAR
+- Sliders now drive the same gradient as the default look (default = 34% transparency, 18px blur), so the first touch causes no jump.
+
+LOGIN
+- Spotify redirect address is now this page's own https address (the Connect dialog shows it); falls back to the GitHub Pages address only when the page is not on https / 127.0.0.1.
+- Google Drive sheet shows the exact redirect URI to add to your OAuth client.
+
+
+UPDATE - not downloaded songs
+
+- Playing a song that is only in Drive while offline (or when Drive cannot be reached) now opens a "Song not downloaded" popup that says so and points to Download all, instead of a raw network error. If the connection merely failed, the popup has Try again.
+- Signing in to Google first checks that the connection works, so an expired sign-in no longer sends the page to the browser's error screen when offline.
+
+
+UPDATE - fewer files (22 -> 11)
+
+- Each interface is now one script and one stylesheet: modern.js + modern.css (computers), classic.js + classic.css (phones, tablets, narrow windows). Only the one that is needed is downloaded, as before.
+- The former files are kept inside the bundles in the same order, each under a ">>>>>>>>>> js/0X-name.js" banner, so the code organization is unchanged.
+- splash.js moved into ui.js (new data-part="splash"). The loader now adds one script instead of six or seven.
+- Updated to the new file names: service worker precache list (sw.js) and the update-check hash list (swuHash, in the foundation section of both bundles).
+- Not changed: Content-Security-Policy (no inline scripts, so the loader stays a separate file), storage keys, behavior.
