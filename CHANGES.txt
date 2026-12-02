@@ -1,3 +1,14 @@
+FIX - phone sliders and Songs list
+
+SLIDERS (phone / touch)
+- Every slider (seek, volume, settings, effects, trim, cover editor) now follows the finger directly: touch anywhere on it and drag. Before, the pull-to-refresh guard and the screen-edge back swipe could cancel the drag, so the slider felt stuck or only jumped.
+- The edge back-swipe and the pull-to-refresh guard now ignore touches that start on a slider.
+
+SONGS LIST (phone)
+- Song numbers are gone from the Songs section (the select checkbox still shows in select mode).
+- The artist / feat. / album line can use two lines instead of being cut off after a few letters.
+- Tighter row end (like, lyrics mic, time, 3 dots) so the title gets more width.
+
 FIX - "Sync failed: offline" while online
 
 - Signing in to Google tested only accounts.google.com first, and any failure of that one request (ad blocker, privacy shield, network filter) was reported as offline. If that test fails, the app now checks its own site too and goes on to sign in when that answers. It reports offline only when both fail.

@@ -1658,8 +1658,8 @@ function ask(title,val,ok){return new Promise(res=>{
 })}
 
 /* rendering */
-function rowHtml(s,i,withCover){
-  return `<div class="row${withCover?' hc':''} ${cur===s.id?'on':''}" data-act="${selMode?'selrow':'play'}" data-id="${s.id}"><div class="n">${selMode?`<span class="ck ${selSet.has(s.id)?'on':''}">${selSet.has(s.id)?ic('check',14):''}</span>`:i+1}</div>${withCover?`<div class="th">${cover(songCover(s),s.name)}</div>`:''}<div class="t"><b>${esc(s.name)}</b><span>${view.album&&!withCover?fmtDate(s.added):subHtml(s,!(selMode))||'No album'}</span></div><span class="d">${likeBadgeHtml(s)}${lyBadgeHtml(s.id)}<span class="tm">${fmt(effDur(s))}</span></span><button class="k" data-act="menu" data-id="${s.id}" aria-label="More options">${ic('dots',22)}</button></div>`;
+function rowHtml(s,i,withCover,noNum){
+  return `<div class="row${withCover?' hc':''}${noNum?' sg':''} ${cur===s.id?'on':''}" data-act="${selMode?'selrow':'play'}" data-id="${s.id}">${noNum&&!selMode?'':`<div class="n">${selMode?`<span class="ck ${selSet.has(s.id)?'on':''}">${selSet.has(s.id)?ic('check',14):''}</span>`:i+1}</div>`}${withCover?`<div class="th">${cover(songCover(s),s.name)}</div>`:''}<div class="t"><b>${esc(s.name)}</b><span>${view.album&&!withCover?fmtDate(s.added):subHtml(s,!(selMode))||'No album'}</span></div><span class="d">${likeBadgeHtml(s)}${lyBadgeHtml(s.id)}<span class="tm">${fmt(effDur(s))}</span></span><button class="k" data-act="menu" data-id="${s.id}" aria-label="More options">${ic('dots',22)}</button></div>`;
 }
 function songsList(){
   const q=fold(view.q.trim());
@@ -1703,7 +1703,7 @@ let _rsTok=0,_rsPend=null,sqT=0;
 function flushRows(){if(_rsPend){const f=_rsPend;_rsPend=null;f()}}
 function renderSongs(m){
   const l=songsList(),A=view.artist,nf=A?l.filter(s=>!isMainArt(s,A)).length:0,keep=m.scrollTop;
-  const mk=(s,i)=>(A&&nf&&i===0&&isMainArt(s,A)?'<div class="qs">Songs</div>':'')+(A&&nf&&!isMainArt(s,A)&&(i===0||isMainArt(l[i-1],A))?'<div class="qs">Featured on</div>':'')+rowHtml(s,i,true);
+  const mk=(s,i)=>(A&&nf&&i===0&&isMainArt(s,A)?'<div class="qs">Songs</div>':'')+(A&&nf&&!isMainArt(s,A)&&(i===0||isMainArt(l[i-1],A))?'<div class="qs">Featured on</div>':'')+rowHtml(s,i,true,true);
   if(view.rec)$('#fb').innerHTML=fbar('Songs',view.rec,`${l.length} ${l.length===1?'song':'songs'}`,'');
   if(view.artist)$('#fb').innerHTML=fbar('Songs',view.artist,`${l.length} ${l.length===1?'song':'songs'}${nf?' \u00b7 '+nf+' featured':''}`,'');
   if(!l.length){m.innerHTML=`<div class="empty">${view.artist||view.rec?'No songs found.':songs.length?'No matches.':'No songs yet.<br>Tap the + button to import mp3, wav, flac, m4a and more from your phone.'}</div>`;return}
@@ -4024,11 +4024,42 @@ document.addEventListener('touchmove',e=>{if((drag||ad)&&e.cancelable)e.preventD
 const scroller=el=>{for(;el&&el!==document.documentElement;el=el.parentElement){
   if(el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==='auto'||o==='scroll')return el}}
   return null};
-document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;y0=e.touches[0].clientY;sc=scroller(e.target)},{passive:true});
+let rg=false;
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;rg=!!(e.target.closest&&e.target.closest('input[type=range]'));y0=e.touches[0].clientY;sc=scroller(e.target)},{passive:true});
 document.addEventListener('touchmove',e=>{
+  if(rg)return;/* a slider is being dragged: never cancel its touch */
   const dy=e.touches[0].clientY-y0;
   if(dy>0&&(!sc||sc.scrollTop<=0)&&e.cancelable)e.preventDefault();
 },{passive:false});})();
+
+/* touch sliders: the finger drives every range input directly (press anywhere on it, drag, release). The browser's own
+   thumb drag is switched off for touch, because pull-to-refresh guards, sheet scrolling and edge gestures kept stealing it. */
+(()=>{
+  const isR=el=>el&&el.tagName==='INPUT'&&el.type==='range';
+  let cur=null,id=-1;
+  const put=(r,x)=>{
+    const b=r.getBoundingClientRect(),mn=+r.min||0,mx=r.max===''?100:+r.max,sp=+r.step>0?+r.step:1,th=Math.min(12,b.width/4);
+    let f=(x-b.left-th)/Math.max(1,b.width-2*th);f=f<0?0:f>1?1:f;
+    let v=mn+f*(mx-mn);v=Math.round((v-mn)/sp)*sp+mn;v=v<mn?mn:v>mx?mx:v;
+    v=+v.toFixed(6);
+    if(String(v)===r.value)return;
+    r.value=v;r.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  document.addEventListener('touchstart',e=>{if(isR(e.target)&&!e.target.disabled&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+  document.addEventListener('touchmove',e=>{if(cur&&e.cancelable)e.preventDefault()},{passive:false,capture:true});
+  document.addEventListener('pointerdown',e=>{
+    const r=e.target;if(!isR(r)||r.disabled||e.pointerType==='mouse'||e.button>0)return;
+    cur=r;id=e.pointerId;try{r.setPointerCapture(id)}catch(_){}
+    r.classList.add('sdrag');put(r,e.clientX);
+  },true);
+  document.addEventListener('pointermove',e=>{if(cur&&e.pointerId===id)put(cur,e.clientX)},true);
+  const end=e=>{
+    if(!cur||e.pointerId!==id)return;
+    const r=cur;cur=null;id=-1;r.classList.remove('sdrag');
+    try{r.dispatchEvent(new Event('change',{bubbles:true}))}catch(_){}
+  };
+  document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+})();
 
 /* swipe and hold to select many songs: hold a row (or drag from its checkbox), then slide up or down */
 let ds=null;
@@ -7969,6 +8000,7 @@ function ui(){
   addEventListener('touchstart',e=>{
     st=null;
     if(!GEST.on||e.touches.length!==1)return;
+    if(e.target.closest&&e.target.closest('input[type=range]'))return;/* sliders keep their own drag, even at the screen edge */
     const t=e.touches[0],x=t.clientX,w=MAXW();
     const near=e.target.closest&&e.target.closest('.row[data-act="play"],input[type=range],canvas,.chips');
     const z=near?ZONE:ZONE2;
