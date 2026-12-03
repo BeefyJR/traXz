@@ -2286,3 +2286,24 @@ html:not([data-layout=pc]) #main .row.sg .k{width:32px;height:32px;margin-right:
 @keyframes clind{0%{left:-40%}100%{left:100%}}
 @media(prefers-reduced-motion:reduce){.cl-bar.ind i{animation:none;width:100%;opacity:.4}.cdot.busy,#cb.csp .ic{animation:none}}
 .cld [hidden]{display:none !important}
+
+/* ---- bigger cover in Song details ---- */
+/* only the screens with the Import / Make / Remove cover row (Song details, New / Customize playlist) */
+.sheet .cvrow>.thumb{width:clamp(112px,36vw,170px);height:auto;aspect-ratio:1;flex:none}
+.sheet .cvrow>.thumb .cov{font-size:clamp(34px,11vw,52px);border-radius:14px}
+
+/* ---- lyrics: sync button (shows after the lyrics were scrolled away from the song) ---- */
+.lyp .lysync{position:absolute;right:14px;bottom:14px;z-index:3;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.28);opacity:0;transform:translateY(8px) scale(.85);pointer-events:none;transition:opacity .25s ease,transform .3s cubic-bezier(.22,.8,.24,1),background-color .2s}
+.lyp.free .lysync{opacity:1;transform:none;pointer-events:auto}
+.lyp.free .lysync:hover{background:rgba(255,255,255,.32)}
+.lyp.free .lysync:active{transform:scale(.9)}
+.lyp .lysync:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.lyp .lysync{transition:none}}
+
+/* ---- Settings > Change history ---- */
+.uhr{cursor:default}
+.uhr .st{min-width:0;flex:1}
+.uhr .st b{white-space:normal;overflow-wrap:anywhere}
+.uhr .pill{flex:none;white-space:nowrap}
+#uhl{max-height:min(52vh,420px);overflow-y:auto}
+#uhl .srow:last-child{border-bottom:0}

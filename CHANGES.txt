@@ -1,3 +1,12 @@
+CHANGE HISTORY, ALBUMS FROM FILES, LYRICS SYNC
+- The cover is much bigger (about 170px on desktop, 140px on phones) on the two screens with the Import / Make / Remove cover buttons: Song details and New / Customize playlist. Nowhere else.
+- Settings > Library > Change history: lists recent changes (newest first) with the time. "Go back here" undoes that step and every change made after it (it asks first when that is more than one step). Clear history removes it. Kept small on purpose: last 10 changes, 30 days, on this device only.
+- History now also records song edits (name, artist, cover, album...) and moves into an album, not only deletions. The Undo button in Settings still undoes the newest step.
+- Albums from song files: the album tag of MP3, FLAC, M4A and Ogg files is read on import (files, folders and the Spotify zip). Songs join the album with the same name or a new one is created. Album artist is used when the file has one. Folder-as-album import still wins over the tag.
+- Settings > Library > Add albums from song files: does the same for songs already in the library that have no album (can be undone from the history).
+- Long song name (desktop): the slide now loops by itself (slide, rest, slide...) without the pointer; hovering still plays it at once.
+- Lyrics: scrolling the lyrics now keeps them where you left them. A small sync button appears in the lyrics; tap it (or a line, or change song) and the lyrics follow the song again.
+
 CLOUD SYNC WINDOW RESTYLE
 - The Google Drive window and its setup guide now use the same look as the Settings menu: large title with close button, padded body, rounded cards with small uppercase headings (Status, Connection setup, Sign in with a token), and the same row style for Disconnect.
 - The info (i) and Back buttons sit in the header next to the close button.
