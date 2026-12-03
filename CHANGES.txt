@@ -1,3 +1,15 @@
+CLOUD SYNC WINDOW RESTYLE
+- The Google Drive window and its setup guide now use the same look as the Settings menu: large title with close button, padded body, rounded cards with small uppercase headings (Status, Connection setup, Sign in with a token), and the same row style for Disconnect.
+- The info (i) and Back buttons sit in the header next to the close button.
+
+CLOUD SYNC SCREEN (phone and desktop)
+- New layout: status card with a coloured dot (green connected, red error, grey off), full-width Sync / Download buttons, and collapsible "Connection setup" and "Sign in with a token" sections.
+- Visual progress: a progress bar shows "Uploading 3 of 12" or "Downloading 3 of 12", the song name and a live percentage (real byte progress per file). Other steps (connecting, reading Drive, merging, saving library) show a moving bar. The cloud button in the top bar pulses while syncing.
+- A second bar shows how many songs are saved on this device.
+- Copy token is now always visible (it was pushed off screen by the button row on phones); it is greyed out until you are signed in, and also works where the clipboard API is blocked.
+- Redirect URI has its own Copy button.
+- Info (i) button in the title, and next to the client ID and API key fields, opens a step-by-step guide for the Google Cloud project, Drive API, OAuth client ID, API key and common errors, with copy buttons for the exact origin and redirect URI.
+
 FIX - phone sliders and Songs list
 
 SLIDERS (phone / touch)

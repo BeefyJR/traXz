@@ -971,7 +971,7 @@ const cid=()=>GCID||LS('tracks-cid')||'';
 const tomb=()=>{try{return JSON.parse(LS('tracks-tomb')||'{}')}catch(e){return{}}};
 const DV='https://www.googleapis.com/drive/v3/files',DU='https://www.googleapis.com/upload/drive/v3/files';
 function cloudDirty(){LS('tracks-dirty','1');if(LS('tracks-cloud')){clearTimeout(CL.t);CL.t=setTimeout(()=>cloudSync(false),4000)}}
-function cloudSt(m){CL.st=m;const b=$('#cb');if(b)b.style.color=LS('tracks-cloud')?(/^(Sync failed|Click|Tap)/.test(m)?'#e5484d':'rgb(var(--ac))'):'';const e=$('#cst');if(e)e.textContent=m}
+function cloudSt(m){CL.st=m;const b=$('#cb');if(b)b.style.color=LS('tracks-cloud')?(cloudBad(m)?'#e5484d':'rgb(var(--ac))'):'';if($('#cld'))cloudPaint()}
 const redir=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 function parseTok(){
   const m=/access_token=([^&]+)/.exec(location.hash),e=/expires_in=(\d+)/.exec(location.hash),st=/[#&]state=([^&]+)/.exec(location.hash);
@@ -995,11 +995,10 @@ async function token(inter){
   return new Promise(()=>{});
 }
 async function gapi(url,o={}){const t=await token(false);const r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+t}});if(r.status===401){CL.tok=null;LS('tracks-tok',null);throw new Error('Token expired. Paste a new one')}if(!r.ok)throw new Error('Drive '+r.status);return r}
-async function dUp(name,blob,type,id){
+async function dUp(name,blob,type,id,onp){
   type=type||'application/octet-stream';
   const r=await gapi(DU+(id?'/'+id:'')+'?uploadType=resumable&fields=id',{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':type},body:JSON.stringify(id?{}:{name,parents:[CL.fid]})});
-  const p=await fetch(r.headers.get('Location'),{method:'PUT',headers:{'Content-Type':type},body:blob});
-  if(!p.ok)throw new Error('Upload '+p.status);return (await p.json()).id;
+  return shPut(r.headers.get('Location'),blob,type,onp);
 }
 async function dIdx(){
   CL.fid=CL.fid||LS('tracks-fid');
@@ -1020,11 +1019,12 @@ async function cloudSync(inter){
   if(CL.busy){CL.again=true;return}
   CL.busy=true;
   try{
-    cloudSt('Syncing…');await token(inter);await dIdx();
+    cloudSt('Syncing…');cloudPg({ind:1,label:'Connecting to Google…'});cloudPaint();await token(inter);cloudPg({ind:1,label:'Reading your Drive library…'});await dIdx();
     let rem={};
     if(CL.idx['library.json'])rem=await (await gapi(DV+'/'+CL.idx['library.json']+'?alt=media')).json();
     const tb=tomb();for(const k in rem.tomb||{})tb[k]=Math.max(tb[k]||0,rem.tomb[k]);
     LS('tracks-tomb',JSON.stringify(tb));
+    cloudPg({ind:1,label:'Merging changes…'});
     const L={songs,albums,folders,playlists,pfolders},nx={};let ch=false;
     for(const st of ['songs','albums','folders','playlists','pfolders']){
       const lm=new Map(L[st].map(o=>[o.id,o])),m=new Map(lm);
@@ -1046,49 +1046,151 @@ async function cloudSync(inter){
      for(const l of LYM.values()){if(!l.m)continue;const r=rl.get(l.id);if(!r||(l.mod||0)>(r.mod||0))ch=true}}
     {
       let ru=[];try{ru=JSON.parse(LS('tracks-reup')||'[]')}catch(e){}
-      for(const s of songs){
-        if(!s.blob)continue;const n='a_'+s.id;
-        if(!CL.idx[n]){cloudSt('Uploading '+s.name);CL.idx[n]=await dUp(n,s.blob,s.blob.type);ch=true;ru=ru.filter(x=>x!==s.id)}
-        else if(ru.includes(s.id)){cloudSt('Uploading '+s.name);await dUp(n,s.blob,s.blob.type,CL.idx[n]);ch=true;ru=ru.filter(x=>x!==s.id);LS('tracks-reup',JSON.stringify(ru))}   /* replaced file: overwrite the copy in Drive */
+      const up=songs.filter(s=>s.blob&&(!CL.idx['a_'+s.id]||ru.includes(s.id)));let k=0;
+      for(const s of up){
+        const n='a_'+s.id,o={i:++k,n:up.length,name:s.name,f:0,label:'Uploading '+k+' of '+up.length},pr=f=>cloudPg({...o,f});
+        cloudPg(o);
+        if(!CL.idx[n]){CL.idx[n]=await dUp(n,s.blob,s.blob.type,null,pr);ch=true;ru=ru.filter(x=>x!==s.id)}
+        else{await dUp(n,s.blob,s.blob.type,CL.idx[n],pr);ch=true;ru=ru.filter(x=>x!==s.id);LS('tracks-reup',JSON.stringify(ru))}   /* replaced file: overwrite the copy in Drive */
       }
       LS('tracks-reup',JSON.stringify(ru));
     }
     for(const k in tb)if(k.startsWith('songs:')){const n='a_'+k.slice(6);if(CL.idx[n]){await gapi(DV+'/'+CL.idx[n],{method:'DELETE'});delete CL.idx[n]}}
     if(LS('tracks-dirty')||ch||!CL.idx['library.json']){
-      LS('tracks-dirty',null);
+      LS('tracks-dirty',null);cloudPg({ind:1,label:'Saving library…'});
       const lib=JSON.stringify({v:1,songs:songs.map(strip),albums,folders,playlists,pfolders,lyrics:[...LYM.values()].filter(x=>x.m),tomb:tb});
       CL.idx['library.json']=await dUp('library.json',new Blob([lib],{type:'application/json'}),'application/json',CL.idx['library.json']);
     }
-    LS('tracks-cloud','1');render();
+    LS('tracks-cloud','1');render();cloudPg(null);
     cloudSt('Synced '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
-  }catch(e){cloudSt(inter||CL.tok?'Sync failed: '+e.message:'Click to reconnect')}
-  CL.busy=false;if(CL.again){CL.again=false;setTimeout(()=>cloudSync(false),500)}
+  }catch(e){cloudPg(null);cloudSt(inter||CL.tok?'Sync failed: '+e.message:'Click to reconnect')}
+  CL.busy=false;cloudPaint();if(CL.again){CL.again=false;setTimeout(()=>cloudSync(false),500)}
 }
-async function cloudFetch(s,inter=true){
+ICON.cinfo='M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z';
+ICON.ccopy='M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z';
+ICON.cdl='M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z';
+ICON.cul='M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z';
+ICON.csync='M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z';
+/* copy to the clipboard, also where navigator.clipboard is blocked (wrapper apps, plain http) */
+async function cpTxt(t){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(_){}
+  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;left:-999px;top:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}
+}
+/* progress of the running sync or download: {i,n,name,f,label,ind} (i of n files, f = 0..1 of the current file, ind = no measurable progress) */
+function cloudPg(o){CL.pg=o||null;if(CL.pr)return;CL.pr=requestAnimationFrame(()=>{CL.pr=0;cloudPaint()})}
+const cloudBad=m=>/^(Sync failed|Tap|Click|Download stopped|Session expired|Done, )/.test(m||'');
+function cloudPaint(){
+  const b=$('#cb');if(b)b.classList.toggle('csp',!!CL.pg);
+  const w=$('#cld');if(!w)return;
+  const on=!!LS('tracks-cloud'),bad=cloudBad(CL.st),p=CL.pg;
+  $('#cdot').className='cdot '+(p?'busy':bad?'bad':on?'ok':'off');
+  $('#cst').textContent=CL.st||(on?'Connected':'Not connected');
+  const miss=songs.filter(s=>!s.blob).length,have=songs.length-miss;
+  $('#cdv').textContent=on?(songs.length?have+' of '+songs.length+' songs saved on this device':'No songs yet'):'Sign in to back up and sync your library';
+  $('#cdvb').hidden=!on||!songs.length;$('#cdvb').firstElementChild.style.transform='scaleX('+(songs.length?have/songs.length:0)+')';
+  const pw=$('#cpg');pw.hidden=!p;
+  if(p){
+    const frac=p.n?Math.min(1,((p.i-1)+(p.f||0))/p.n):(p.f||0),bar=$('#cpb');
+    $('#cpl').textContent=p.label||'Working…';$('#cpn').textContent=p.name||'';
+    $('#cpp').textContent=p.ind?'':Math.round(frac*100)+'%';
+    bar.classList.toggle('ind',!!p.ind);bar.firstElementChild.style.transform=p.ind?'':'scaleX('+frac+')';
+    bar.setAttribute('aria-valuenow',p.ind?'':String(Math.round(frac*100)));
+  }
+  const g=$('#cg');g.disabled=!!(CL.busy||CL.dl);g.lastChild.textContent=CL.busy?'Syncing…':on?'Sync now':'Connect';
+  const d=$('#cdb');if(d){d.disabled=!!(CL.busy||CL.dl);d.lastChild.textContent=CL.dl?'Downloading…':'Download all ('+miss+')';d.hidden=!miss}
+  const t=$('#cct');if(t){const ok=!!(CL.tok&&Date.now()<CL.exp-60000);t.disabled=!ok;t.title=ok?'':'Sign in first to get a token'}
+}
+async function cloudFetch(s,inter=true,onp){
   await token(inter);
   if(!CL.idx['a_'+s.id])await dIdx();
   if(!CL.idx['a_'+s.id])throw new Error('Song not found in Drive');
-  s.blob=await (await gapi(DV+'/'+CL.idx['a_'+s.id]+'?alt=media')).blob();
+  const r=await gapi(DV+'/'+CL.idx['a_'+s.id]+'?alt=media'),tot=+r.headers.get('Content-Length')||0;
+  if(onp&&tot&&r.body&&r.body.getReader){
+    const rd=r.body.getReader(),ch=[];let got=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp(Math.min(1,got/tot))}
+    s.blob=new Blob(ch,{type:r.headers.get('Content-Type')||'audio/mpeg'});
+  }else s.blob=await r.blob();
   await tx('songs','readwrite',x=>x.put(s));
 }
 async function cloudDownloadAll(){
-  if(CL.dl)return;CL.dl=true;const set=m=>{const e=$('#cdl');if(e)e.textContent=m};
+  if(CL.dl||CL.busy)return;CL.dl=true;
   try{
+    cloudSt('Checking Drive…');cloudPg({ind:1,label:'Checking Drive…'});cloudPaint();
     await token(false);await dIdx();
     const todo=songs.filter(s=>!s.blob);let n=0,bad=0;
-    for(const s of todo){set('Downloading '+(++n)+' of '+todo.length+'…');try{await cloudFetch(s,false)}catch(e){if(e.message==='reconnect')throw e;bad++}}
-    set(bad?'Done, '+bad+' song(s) could not be downloaded':'All songs are saved for offline play');
-  }catch(e){set(e.message==='reconnect'?'Session expired. Press Sync now, then try again':'Download stopped: '+e.message)}
-  CL.dl=false;
+    for(const s of todo){
+      n++;const o={i:n,n:todo.length,name:s.name,f:0,label:'Downloading '+n+' of '+todo.length};cloudSt('Downloading…');cloudPg(o);
+      try{await cloudFetch(s,false,f=>cloudPg({...o,f}))}catch(e){if(e.message==='reconnect')throw e;bad++}
+    }
+    cloudPg(null);cloudSt(bad?'Done, '+bad+' song(s) could not be downloaded':'All songs are saved for offline play');
+  }catch(e){cloudPg(null);cloudSt(e.message==='reconnect'?'Session expired. Press Sync now, then try again':'Download stopped: '+e.message)}
+  CL.dl=false;cloudPaint();
 }
 function cloudSheet(){
-  const on=LS('tracks-cloud'),miss=songs.filter(s=>!s.blob).length;
-  openOv(`<h3>Google Drive</h3><p id="cst" style="margin:0 0 12px;color:var(--mute);font-size:14px">${esc(CL.st||(on?'Connected':'Not connected'))}</p>${on?`<p id="cdl" style="margin:0 0 12px;color:var(--mute);font-size:14px">${songs.length-miss} of ${songs.length} songs saved on this device</p>`:''}${GCID?'':`<input type="text" id="cidi" placeholder="Google OAuth client ID" value="${esc(cid())}" style="margin-bottom:8px"><p style="margin:0 0 12px;color:var(--mute);font-size:12px">Add this address as an authorized redirect URI (and JavaScript origin) on your Google OAuth client: <b style="word-break:break-all">${esc(redir())}</b></p>`}${GKEY0?'':`<input type="text" id="gki" placeholder="Google API key (for share links, optional)" value="${esc(gkey())}" style="margin-bottom:8px"><p style="margin:0 0 12px;color:var(--mute);font-size:12px">Only needed to share songs, albums and playlists with a link. Create it in the same Google Cloud project: Drive API only, restricted to your site address.</p>`}<div style="margin:0 0 12px"><p style="margin:0 0 8px;color:var(--mute);font-size:13px">Inside a wrapper app Google blocks sign-in. Sign in at your site in a browser, click Copy token, and paste it here.</p><input type="text" id="ctk" placeholder="Paste access token" style="margin-bottom:8px"><button class="pill" id="cuse">Use token</button></div><div class="bt">${CL.tok&&Date.now()<CL.exp-60000?'<button class="pill" id="cct">Copy token</button>':''}${on?'<button class="pill" id="cx">Disconnect</button>':''}${on&&miss?`<button class="pill" id="cdb">Download all (${miss})</button>`:''}<button class="pill acc" id="cg">${on?'Sync now':'Connect'}</button></div>`);
+  const on=!!LS('tracks-cloud');
+  openOv(`<h3>Google Drive</h3><div id="cld" class="cld">
+  <div class="scd"><h4>Status</h4>
+    <div class="cl-r"><span class="cdot off" id="cdot"></span><div class="cl-t"><b id="cst" role="status" aria-live="polite"></b><span id="cdv"></span></div></div>
+    <div class="cl-bar" id="cdvb" hidden><i></i></div>
+    <div class="cl-pg" id="cpg" hidden><div class="cl-pr"><span id="cpl"></span><span id="cpp"></span></div><div class="cl-bar big" id="cpb" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="cl-pn" id="cpn"></div></div>
+    <div class="cl-act">
+      <button type="button" class="pill acc" id="cg">${ic('csync',18)}<span>Connect</span></button>
+      <button type="button" class="pill" id="cdb" hidden>${ic('cdl',18)}<span>Download all</span></button>
+      ${on?`<button type="button" class="pill" id="cct">${ic('ccopy',18)}<span>Copy token</span></button>`:''}
+    </div>
+  </div>
+  ${GCID&&GKEY0?'':`<div class="scd"><h4>Connection setup</h4>
+    ${GCID?'':`<label for="cidi">Google OAuth client ID <button type="button" class="cl-q" data-g="id" aria-label="How to get a client ID">${ic('cinfo',16)}</button></label><input type="text" id="cidi" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cid())}">
+    <label>Authorized redirect URI (add it in Google Cloud)</label><div class="cl-uri"><code id="curi">${esc(redir())}</code><button type="button" class="cl-cp" id="cur" aria-label="Copy redirect URI">${ic('ccopy',18)}</button></div>`}
+    ${GKEY0?'':`<label for="gki">Google API key (optional, for share links) <button type="button" class="cl-q" data-g="key" aria-label="How to get an API key">${ic('cinfo',16)}</button></label><input type="text" id="gki" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gkey())}">`}
+  </div>`}
+  <div class="scd"><h4>Sign in with a token</h4>
+    <p class="cl-n">Inside a wrapper app Google blocks sign-in. Sign in on your site in a normal browser, tap Copy token, and paste it here.</p>
+    <input type="text" id="ctk" placeholder="Paste access token" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="cl-act"><button type="button" class="pill" id="cuse">Use token</button></div>
+  </div>
+  ${on?'<div class="scd"><button type="button" class="srow cl-dg" id="cx"><span class="st"><b>Disconnect</b><small>Stop syncing with Google Drive on this device</small></span></button></div>':''}
+  </div>`);
+  const hx=document.querySelector('#ov .sth');
+  if(hx){const i=document.createElement('button');i.type='button';i.className='cl-i';i.id='cinf';i.title='Setup guide';i.setAttribute('aria-label','Setup guide for the Google client ID and API key');i.innerHTML=ic('cinfo',24);hx.insertBefore(i,hx.querySelector('.ovx'));i.onclick=()=>cloudGuide()}
   $('#cg').onclick=()=>{const i=$('#cidi');if(i)LS('tracks-cid',i.value.trim());const k=$('#gki');if(k)LS('tracks-gkey',k.value.trim());cloudSync(true)};
-  const d=$('#cdb');if(d)d.onclick=cloudDownloadAll;
-  const cc=$('#cct');if(cc)cc.onclick=()=>navigator.clipboard.writeText(CL.tok).then(()=>cloudSt('Token copied, valid for about 1 hour'),()=>cloudSt('Could not copy'));
-  $('#cuse').onclick=()=>{const v=$('#ctk').value.trim().replace(/^Bearer\s+/i,'');if(v.length<20)return cloudSt('Paste the token first');CL.tok=v;CL.exp=Date.now()+55*60000;LS('tracks-tok',JSON.stringify({t:v,e:CL.exp}));cloudSync(false)};
+  $('#cdb').onclick=cloudDownloadAll;
+  document.querySelectorAll('#cld .cl-q').forEach(q=>q.onclick=e=>{e.preventDefault();cloudGuide(q.dataset.g)});
+  const cu=$('#cur');if(cu)cu.onclick=async()=>toast(await cpTxt(redir())?'Redirect URI copied':'Could not copy');
+  const cc=$('#cct');if(cc)cc.onclick=async()=>{if(!(CL.tok&&Date.now()<CL.exp-60000))return toast('Sign in first to get a token');if(await cpTxt(CL.tok)){toast('Token copied, valid for about 1 hour');cc.lastChild.textContent='Copied';setTimeout(()=>{if(cc.isConnected)cc.lastChild.textContent='Copy token'},1800)}else toast('Could not copy')};
+  $('#cuse').onclick=()=>{const v=$('#ctk').value.trim().replace(/^Bearer\s+/i,'');if(v.length<20)return toast('Paste the token first');CL.tok=v;CL.exp=Date.now()+55*60000;LS('tracks-tok',JSON.stringify({t:v,e:CL.exp}));cloudSync(false)};
   const x=$('#cx');if(x)x.onclick=()=>{LS('tracks-cloud',null);CL.tok=null;closeOv();cloudSt('Not connected')};
+  cloudPaint();
+}
+/* in-app setup guide (i button): Google Cloud project, OAuth client ID, API key */
+function cloudGuide(sec){
+  const cp=(t,l)=>`<div class="cl-uri"><code>${esc(t)}</code><button type="button" class="cl-cp" data-cp="${esc(t)}" aria-label="Copy ${l}">${ic('ccopy',18)}</button></div>`,
+    O=location.origin,R=redir();
+  openOv(`<h3>Setup guide</h3><div class="cld cg">
+  <p class="cl-n">traXz has no server. You create your own free Google credentials once (about 5 minutes) and they stay on this device. The app must be opened from an <b>https</b> address.</p>
+  <div class="scd" id="cg-id"><h4>1. Client ID (needed for sync)</h4><ol class="cl-ol">
+    <li>Open <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a> and create a project (any name).</li>
+    <li><b>APIs &amp; Services, Library</b>: search <b>Google Drive API</b> and press <b>Enable</b>.</li>
+    <li><b>OAuth consent screen</b>: choose <b>External</b>, fill in an app name and your email, save. Under <b>Test users</b> add your own Google account (and anyone else who will sign in).</li>
+    <li><b>Credentials, Create credentials, OAuth client ID</b>, type <b>Web application</b>.</li>
+    <li><b>Authorized JavaScript origins</b>, add:${cp(O,'origin')}</li>
+    <li><b>Authorized redirect URIs</b>, add (must match exactly, with the trailing slash):${cp(R,'redirect URI')}</li>
+    <li>Copy the <b>Client ID</b> (ends in <i>.apps.googleusercontent.com</i>), paste it into <b>Connection setup</b> and press <b>Connect</b>.</li>
+  </ol><p class="cl-n">Google shows an "unverified app" warning: choose Advanced, then Continue. That is normal for your own project. The sign-in lasts about an hour, then Sync reconnects.</p></div>
+  <div class="scd" id="cg-key"><h4>2. API key (optional, for share links)</h4><ol class="cl-ol">
+    <li>In the same project: <b>Credentials, Create credentials, API key</b>.</li>
+    <li>Open the key. <b>API restrictions</b>: Restrict key, tick <b>Google Drive API</b> only.</li>
+    <li><b>Website restrictions</b>: add${cp(O+'/*','website restriction')}</li>
+    <li>Paste the key into the <b>Google API key</b> field in Connection setup. Without a key everything works except share links.</li>
+  </ol></div>
+  <div class="scd"><h4>Common problems</h4><ul class="cl-ol cl-ul">
+    <li><b>redirect_uri_mismatch</b>: the redirect URI in Google Cloud is not exactly the one above.</li>
+    <li><b>Error 403: access_denied</b>: your account is not listed under Test users.</li>
+    <li><b>Share link fails</b>: the API key is missing, not limited to the Drive API, or does not allow your site address.</li>
+  </ul></div></div>`);
+  const hx=document.querySelector('#ov .sth');
+  if(hx){const b=document.createElement('button');b.type='button';b.className='pill';b.id='cgb';b.textContent='Back';hx.insertBefore(b,hx.querySelector('.ovx'));b.onclick=cloudSheet}
+  document.querySelectorAll('.cg [data-cp]').forEach(b=>b.onclick=async()=>toast(await cpTxt(b.dataset.cp)?'Copied':'Could not copy'));
+  const t=sec&&$('#cg-'+(sec==='key'?'key':'id'));if(t&&sec==='key')setTimeout(()=>t.scrollIntoView({block:'start',behavior:'smooth'}),80);
 }
 
 /* app updates: a new version waits until the person taps Install in Settings > Backup */
@@ -6736,7 +6838,7 @@ async function cloudQuota(){
   try{if(LS('tracks-cloud')&&CL.tok&&navigator.onLine){const r=await fetch('https://www.googleapis.com/drive/v3/about?fields=storageQuota',{headers:{Authorization:'Bearer '+CL.tok}});
     if(r.ok){const q=(await r.json()).storageQuota,l=+q.limit,u=+q.usage;h+=l?`Drive: ${(u/l*100).toFixed(1)}% used, ${B(l-u)} left of ${B(l)}`:`Drive: ${B(u)} used`}}}catch(e){}
   try{const q=await navigator.storage.estimate();if(q.quota)h+=(h?'<br>':'')+`This device: ${(q.usage/q.quota*100).toFixed(1)}% used, ${B(q.quota-q.usage)} left`}catch(e){}
-  const e=$('#cst');if(h&&e&&!$('#cqt'))e.insertAdjacentHTML('afterend',`<p id="cqt" style="margin:0 0 12px;color:var(--mute);font-size:14px">${h}</p>`)}
+  const e=$('#cdv');if(h&&e&&!$('#cqt'))e.insertAdjacentHTML('afterend',`<span id="cqt">${h}</span>`)}
 
 /* ===== backup file (.trax), storage protection, duplicate finder, shared files, app update ===== */
 {const st=document.createElement('style');st.textContent='#gear.swu{outline:2px solid rgb(var(--ac));outline-offset:-3px;border-radius:50%}';document.head.appendChild(st)}

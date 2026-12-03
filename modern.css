@@ -2708,3 +2708,42 @@ html:has(#ov.open:not(.ctx)) #dkhandle{visibility:hidden;pointer-events:none}
 #crop .cpn{margin:0;font-size:12px;line-height:1.35;color:var(--mute);text-align:center;max-width:34em}
 #crop .cpel.cqg,#crop .pvi.cqg{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:none;object-fit:fill}
 #crop .pvi:not(.cqg){position:absolute;left:0;top:0}
+
+/* ===== Google Drive sync sheet (uses the settings look: .scd cards, h4 headings, .srow) ===== */
+.sth .cl-i{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:rgb(var(--ac))}
+.sth .pill#cgb{flex:none}
+.cl-i:active,.cl-q:active{opacity:.6}
+.cld .scd{padding-bottom:14px}
+.cl-r{display:flex;gap:12px;align-items:center;padding:6px 0 10px}
+.cdot{flex:none;width:12px;height:12px;border-radius:50%;background:#8a8a8a}
+.cdot.ok{background:#2fb344}.cdot.bad{background:#e5484d}.cdot.busy{background:rgb(var(--ac));animation:clpulse 1.1s ease-in-out infinite}
+.cl-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cl-t b{font-size:16px;font-weight:600;overflow-wrap:anywhere}.cl-t span{font-size:13px;line-height:1.35;color:var(--mute)}
+.cl-bar{position:relative;height:6px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden}
+.cl-bar.big{height:10px}
+.cl-bar i{position:absolute;inset:0 auto 0 0;width:100%;transform-origin:left;transform:scaleX(0);background:rgb(var(--ac));border-radius:inherit;transition:transform .25s linear}
+.cl-bar.ind i{width:38%;transform:none;transition:none;animation:clind 1.1s ease-in-out infinite}
+.cl-pg{display:flex;flex-direction:column;gap:7px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.cl-pr{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.cl-pr #cpp{font-variant-numeric:tabular-nums;color:rgb(var(--ac))}
+.cl-pn{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.cl-act{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.cl-act .pill{flex:1 1 140px;justify-content:center;min-height:46px}
+.cl-act .pill:disabled{opacity:.5}
+.cld .scd label{display:flex;align-items:center;gap:4px;margin:12px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.cld .scd input[type=text]{border-radius:12px}
+.cl-q{display:inline-grid;place-items:center;width:28px;height:28px;margin:-6px 0;color:rgb(var(--ac))}
+.cl-n{margin:6px 2px 10px;font-size:13px;color:var(--mute);line-height:1.45}
+.cl-uri{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px;margin:4px 0 2px}
+.cl-uri code{flex:1;min-width:0;font:12.5px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all}
+.cl-cp{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:8px;color:rgb(var(--ac))}
+.cl-cp:active{background:var(--surf2)}
+.srow.cl-dg b{color:#e5484d}
+.cl-ol{margin:0;padding:0 4px 4px 22px;font-size:14px;line-height:1.5}
+.cl-ol li{margin:0 0 9px}.cl-ol a{color:rgb(var(--ac));text-decoration:underline}
+.cl-ul{list-style:disc}
+#cb.csp .ic{animation:clpulse 1.1s ease-in-out infinite}
+@keyframes clpulse{50%{opacity:.35}}
+@keyframes clind{0%{left:-40%}100%{left:100%}}
+@media(prefers-reduced-motion:reduce){.cl-bar.ind i{animation:none;width:100%;opacity:.4}.cdot.busy,#cb.csp .ic{animation:none}}
+.cld [hidden]{display:none !important}
