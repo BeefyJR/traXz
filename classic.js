@@ -3349,25 +3349,64 @@ async function dropEmptyTagAlbums(){
     albums=albums.filter(x=>x.id!==id);try{await del('albums',id)}catch(_){}
   }
 }
-/* Settings > Library: songs that are already in the library and have no album get the one stored in their file */
-async function albScan(){
-  const todo=songs.filter(s=>!s.album&&s.blob);
-  if(!todo.length)return toast('Every song already has an album');
-  const prev=[];let made=0;const had=new Set(albums.map(a=>a.id));
-  for(let i=0;i<todo.length;i++){
-    const s=todo[i];if(i&&i%10===0)toast('Checking '+i+' of '+todo.length+'\u2026');
-    try{const t=await readTags(s.blob);if(t&&t.album){albTmp.set(s.id,{n:t.album,a:t.aartist||''});if(tagAlbumApply(s)){await put('songs',s);prev.push([s.id,null])}}}catch(_){}
-  }
-  tagAlbNew.clear();made=albums.filter(a=>!had.has(a.id)).length;
-  if(!prev.length)return toast('No album names found in the song files');
-  uPush('Added '+prev.length+(prev.length===1?' song':' songs')+' to albums from file tags','alb',{prev});
-  toast(prev.length+(prev.length===1?' song':' songs')+' added to albums'+(made?' \u00b7 '+made+(made===1?' new album':' new albums'):''));render();
+/* Album name found in a file's tags goes where the setting says: Record, Album or nowhere (Settings > Library > Album name in song files) */
+const ALBTAG_LBL={off:'Ignored',record:'Record',album:'Album'};
+const albTagMode=()=>{const v=LS('tracks-albtag');return v==='off'||v==='album'||v==='record'?v:'record'};
+function tagAlbumSet(s,t){
+  if(!t||!t.album)return;const m=albTagMode();
+  if(m==='record'){const r=normRec(String(t.album).replace(/\0/g,''));if(r)s.rec=r}
+  else if(m==='album')albTmp.set(s.id,{n:t.album,a:t.aartist||''});
+}
+async function albTagSheet(){
+  const t=await choose('Album name in song files',[{label:'Save as record',value:'record',sel:albTagMode()==='record'},{label:'Create or join an album',value:'album',sel:albTagMode()==='album'},{label:'Ignore it',value:'off',sel:albTagMode()==='off'}]);
+  if(!t)return;LS('tracks-albtag',t);toast('Album name from files: '+ALBTAG_LBL[t].toLowerCase());
+}
+/* Settings > Library: read the tags inside the song files again */
+function tagRescan(){
+  if(!songs.some(s=>s.blob))return toast('No song files on this device to scan');
+  const m=albTagMode(),mt=m==='record'?'Goes into the record':m==='album'?'Songs join an album, or one is made':'Turned off in \u201cAlbum name in song files\u201d';
+  openOv(`<h3>Rescan song files for tags</h3><p class="dupn" style="margin:2px 6px 10px">Reads the tags stored inside your song files again.</p>
+  <label class="pk"><input type="checkbox" id="rs-n" checked><span class="t"><b>Name, artist and featuring</b></span></label>
+  <label class="pk"><input type="checkbox" id="rs-a" ${m==='off'?'':'checked'} ${m==='off'?'disabled':''}><span class="t"><b>Album name</b><small>${mt}</small></span></label>
+  <label class="pk"><input type="checkbox" id="rs-c"><span class="t"><b>Cover</b></span></label>
+  <label class="pk"><input type="checkbox" id="rs-o"><span class="t"><b>Replace what is already filled in</b><small>Off: only empty fields are filled and names stay. On: your own edits are overwritten.</small></span></label>
+  <div class="bt"><button type="button" class="pill" id="rs-x">Cancel</button><button type="button" class="pill acc" id="rs-go">Rescan</button></div>`);
+  $('#rs-x').onclick=closeOv;$('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
+  $('#rs-go').onclick=async()=>{
+    const o={n:$('#rs-n').checked,a:$('#rs-a').checked&&m!=='off',c:$('#rs-c').checked,r:$('#rs-o').checked};closeOv();
+    if(!(o.n||o.a||o.c))return;
+    const todo=songs.filter(s=>s.blob),list=[],had=albums.length;tagAlbNew.clear();
+    for(let i=0;i<todo.length;i++){
+      const s=todo[i];if(i&&i%10===0)toast('Rescanning '+i+' of '+todo.length+'\u2026');
+      try{
+        const t=await readTags(s.blob);if(!t)continue;
+        const prev=uSnapSong(s),sig=()=>JSON.stringify(UE_KEYS.map(k=>s[k]));const b0=sig();
+        if(o.n&&(t.title||t.artist||t.artists||t.aartist)){
+          const x=songMeta(s.name,t);
+          if(o.r){if(t.title&&x.title)s.name=x.title;if(x.artist)s.artist=x.artist;if(x.feat.length)s.feat=x.feat}
+          else{if(!s.artist&&x.artist)s.artist=x.artist;if(!featOf(s).length&&x.feat.length)s.feat=x.feat}
+          s.feat=featOf(s).filter(f=>!sameArt(f,s.artist||''));
+        }
+        if(o.a&&t.album){
+          if(m==='record'){const r=normRec(String(t.album).replace(/\0/g,''));if(r&&(o.r||!recOf(s)))s.rec=r}
+          else if(m==='album'&&(o.r||!s.album)){tagAlbumSet(s,t);if(o.r)s.album=null;tagAlbumApply(s)}
+        }
+        if(o.c&&t.img&&!s.keepcov&&(o.r||!s.cover)){const c=await makeCover(t.img);if(c){s.cover=c.data;s.ccol=c.color}}
+        if(sig()!==b0){await put('songs',s);list.push({id:s.id,prev})}
+      }catch(_){}
+    }
+    tagAlbNew.clear();
+    if(!list.length)return toast('Nothing to update');
+    uPush('Rescanned tags of '+list.length+(list.length===1?' song':' songs'),'songedits',{list});
+    const made=albums.length-had;
+    toast(list.length+(list.length===1?' song':' songs')+' updated'+(made>0?' \u00b7 '+made+(made===1?' new album':' new albums'):''));render();
+  };
 }
 async function applyTags(s,f){
   try{
     const t=await readTags(f);
     lyTmp.set(s.id,(t&&t.lyr)||0);
-    if(t&&t.album)albTmp.set(s.id,{n:t.album,a:t.aartist||''});
+    tagAlbumSet(s,t);
     if(!t||!(t.title||t.artist||t.artists||t.aartist||t.img))return;
     const m=songMeta(s.name,t);
     if(m.title)s.name=m.title;
@@ -3378,15 +3417,45 @@ async function applyTags(s,f){
 }
 /* tags first, file name ("Artist, Artist - Title") as fallback, "(feat. X)" moved out of the title into featuring */
 const FEAT_RE=/\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\)\]]+?)\s*[\)\]]|\s+(?:-\s*)?(?:feat\.?|ft\.?|featuring)\s+(.+)$/i;
+/* artist names that contain a comma and must NOT be split into artist + featuring. Built-in list plus your own (Settings > Library > Artist names with a comma) */
+const NS_BUILTIN=['Tyler, The Creator','Earth, Wind & Fire','Crosby, Stills, Nash & Young','Crosby, Stills & Nash','Blood, Sweat & Tears','Emerson, Lake & Palmer','Peter, Paul and Mary','Peter, Paul & Mary'];
+let nsUser=[];try{const j=JSON.parse(localStorage.getItem('tracks-nosplit')||'[]');if(Array.isArray(j))nsUser=j.filter(x=>typeof x==='string'&&x.trim())}catch(e){}
+const nsAll=()=>NS_BUILTIN.concat(nsUser).filter(x=>x.includes(',')).sort((a,b)=>b.length-a.length);
+const nsSave=()=>{try{localStorage.setItem('tracks-nosplit',JSON.stringify(nsUser))}catch(e){}};
+/* "A feat. B" and "A, B" -> [A, B], except names on the exception list or already known in the library */
+function nsSplit(a){
+  const KN=new Set();try{knownArts().forEach(x=>KN.add(x.toLowerCase()))}catch(_){}
+  const NS=nsAll();
+  return String(a||'').split(/\s+(?:feat\.?|ft\.?|featuring)\s+/i).flatMap(p=>{
+    if(KN.has(p.trim().toLowerCase()))return [p];
+    const tk=[];let q=p;
+    for(const n of NS){let i;while((i=q.toLowerCase().indexOf(n.toLowerCase()))>=0){tk.push(q.slice(i,i+n.length));q=q.slice(0,i)+'\u0001'+(tk.length-1)+'\u0002'+q.slice(i+n.length)}}
+    return q.split(/\s*,\s*/).map(x=>x.replace(/\u0001(\d+)\u0002/g,(m,k)=>tk[+k]));
+  });
+}
+async function nsSheet(){
+  const draw=()=>{
+    openOv(`<h3>Artist names with a comma</h3><p class="hint" style="margin:0 0 10px">These names are kept as one artist when you add songs (for example Tyler, The Creator). Any other comma in an artist tag moves the names after it into Featuring.</p>
+    <div id="nsch" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${nsUser.length?nsUser.map((x,i)=>`<button type="button" class="chip on fx" data-r="${i}" aria-label="Remove ${esc(x)}">${esc(x)}${ic('close',12)}</button>`).join(''):'<small>No names of your own yet.</small>'}</div>
+    <input type="text" id="nsi" maxlength="80" placeholder="Artist name with a comma">
+    <div class="bt"><button class="pill" id="nsc">Close</button><button class="pill acc" id="nsa">Add</button></div>`);
+    const i=$('#nsi'),add=()=>{const v=i.value.replace(/\s+/g,' ').trim();if(!v)return;if(!v.includes(','))return toast('That name has no comma, so it is never split');if(!nsAll().some(x=>x.toLowerCase()===v.toLowerCase())){nsUser.push(v);nsSave()}draw()};
+    $('#nsa').onclick=add;i.onkeydown=e=>{if(e.key==='Enter')add()};$('#nsc').onclick=closeOv;
+    $('#nsch').onclick=e=>{const c=e.target.closest('[data-r]');if(!c)return;nsUser.splice(+c.dataset.r,1);nsSave();draw()};
+    $('#ov').onclick=e=>{if(e.target.id==='ov')closeOv()};
+  };
+  draw();
+}
 function songMeta(base,t){
   const clean=a=>a.map(x=>x.trim()).filter(Boolean);
   let title=(t.title||'').trim(),arts=t.artists?clean(t.artists):clean((t.artist||'').split(/\0|;|(?<!AC)\/(?!DC)/));
   if(!title||!arts.length){
     const i=base.indexOf(' - ');
-    if(i>0){if(!arts.length)arts=clean(base.slice(0,i).split(','));if(!title)title=base.slice(i+3).trim()}
+    if(i>0){if(!arts.length)arts=clean([base.slice(0,i)]);if(!title)title=base.slice(i+3).trim()}
     else if(!title)title=base.trim();
   }
   if(!arts.length&&t.aartist)arts=[t.aartist.trim()];
+  arts=clean(arts.flatMap(nsSplit));
   const feat=arts.slice(1);
   title=title.replace(FEAT_RE,(m,a,b)=>{feat.push(...clean((a||b).split(/,|&|\band\b/i)));return ''}).trim()||base;
   const artist=arts[0]||'';
@@ -3556,7 +3625,7 @@ async function importZip(file){
       if(t.img)c=await makeCover(t.img);
       if(!c&&tr&&tr.img)c=await spImg(tr.img);
       if(c){s.cover=c.data;s.ccol=c.color}
-      if(t.album)albTmp.set(s.id,{n:t.album,a:t.aartist||''});tagAlbumApply(s);
+      tagAlbumSet(s,t);tagAlbumApply(s);
       songs.push(s);await put('songs',s);lySet(s.id,t.lyr||0);items.push({id:s.id,k});added++;
     }catch(e){failed++}
   }
@@ -4038,6 +4107,7 @@ const UKIND={
     if(p.cmedia){if(MED.get(p.cmedia.id))x.cmedia=p.cmedia}else delete x.cmedia;
     await put('songs',x);try{if(cur===x.id)setSession(x)}catch(_){}
   },
+  songedits:async d=>{for(const e of d.list)await UKIND.songedit(e)},
   plset:async d=>{const p=playlists.find(x=>x.id===d.pid);if(p){p.songs=d.old;await put('playlists',p)}},
   alb:async d=>{for(const [id,a] of d.prev){const x=songById(id);if(x){x.album=a;await put('songs',x)}}},
   pldel:async d=>{untomb('playlists',d.pc.id);if(!playlists.some(x=>x.id===d.pc.id))playlists.push(d.pc);await put('playlists',d.pc);if(d.sn)await restoreSongs(d.sn)},
@@ -5096,7 +5166,7 @@ function openSettings(){
     <div class="scd"><h4>Buttons and menus</h4><button type="button" class="srow" data-lk="1" role="switch" aria-checked="true"><span class="st"><b>Liked Songs playlist</b><small>Heart button and a Liked Songs playlist. Likes are kept if you turn it off.</small></span><span class="stog"></span></button><button type="button" class="srow" data-sp="1" role="switch" aria-checked="false"><span class="st"><b>Rotation playlist</b><small>Your recent favorites, updated automatically.</small></span><span class="stog"></span></button><button type="button" class="srow" data-onebtn="1" role="switch" aria-checked="false"><span class="st"><b>One add button</b><small>A single + in the players for Like, Album and Playlist.</small></span><span class="stog"></span></button><h5 class="ssub">Right-click (PC)</h5><button type="button" class="srow" data-rca="1" role="switch" aria-checked="true"><span class="st"><b>Right-click to add</b><small>PC only. Opens the Add menu on empty space.</small></span><span class="stog"></span></button><button type="button" class="srow" data-rci="1" role="switch" aria-checked="true"><span class="st"><b>Right-click songs, albums and playlists</b><small>PC only. Same menu as the 3 dots.</small></span><span class="stog"></span></button><button type="button" class="srow" data-gest="1" role="switch" aria-checked="true"><span class="st"><b>Swipe from edge to go back</b><small>Also makes the phone's back gesture work in the app.</small></span><span class="stog"></span></button><h5 class="ssub">Hints</h5><button type="button" class="srow" data-hint="1" role="switch" aria-checked="true"><span class="st"><b>Show empty-page hints</b><small>Tips on empty pages.</small></span><span class="stog"></span></button></div>
   </section>
   <section class="stp" data-p="lib">
-    <div class="scd"><h4>Library</h4>${row('uhist','Change history','See what changed and go back to any step',uHist.length?String(uHist.length):'')}${row('stats','Listening stats','Most played and time listened')}${row('dups','Find duplicate songs','Review and remove extra copies')}${row('miss','Missing info finder','Songs missing artist, album, cover or lyrics')}${row('albscan','Add albums from song files','Read the album name stored inside your songs')}${row('rfbulk','Replace audio in bulk','Swap many files at once')}<h5 class="ssub">Lyrics</h5><button type="button" class="srow" data-lrl="1" role="switch" aria-checked="true"><span class="st"><b>Find lyrics online (LRCLIB)</b><small>Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.</small></span><span class="stog"></span></button>${row('lyfind','Find lyrics online now','For every song without synced lyrics')}${row('lyscan','Scan lyrics','Look inside your song files')}${row('lymass','Add lyric files','Pick several .lrc files')}</div>
+    <div class="scd"><h4>Library</h4>${row('uhist','Change history','See what changed and go back to any step',uHist.length?String(uHist.length):'')}${row('stats','Listening stats','Most played and time listened')}${row('dups','Find duplicate songs','Review and remove extra copies')}${row('miss','Missing info finder','Songs missing artist, album, cover or lyrics')}${row('nssplit','Artist names with a comma','Names that must not be split into artist and featuring')}${row('albtag','Album name in song files','Where the album tag goes when you import songs',ALBTAG_LBL[albTagMode()])}${row('tagscan','Rescan song files for tags','Read the tags inside your files again')}${row('rfbulk','Replace audio in bulk','Swap many files at once')}<h5 class="ssub">Lyrics</h5><button type="button" class="srow" data-lrl="1" role="switch" aria-checked="true"><span class="st"><b>Find lyrics online (LRCLIB)</b><small>Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.</small></span><span class="stog"></span></button>${row('lyfind','Find lyrics online now','For every song without synced lyrics')}${row('lyscan','Scan lyrics','Look inside your song files')}${row('lymass','Add lyric files','Pick several .lrc files')}</div>
   </section>
   <section class="stp" data-p="data">
     ${SWU.w?appCard:''}
@@ -5169,7 +5239,9 @@ function openSettings(){
       else if(k==='persist')stoAsk();
       else if(k==='dups'){closeOv();setTimeout(dupSheet,380)}
       else if(k==='uhist'){closeOv();setTimeout(uHistSheet,380)}
-      else if(k==='albscan'){closeOv();setTimeout(albScan,380)}
+      else if(k==='albtag'){closeOv();setTimeout(albTagSheet,380)}
+      else if(k==='tagscan'){closeOv();setTimeout(tagRescan,380)}
+      else if(k==='nssplit'){closeOv();setTimeout(nsSheet,380)}
       else if(k==='miss'){closeOv();setTimeout(()=>missSheet('all'),380)}
       else if(k==='swu')swuAct();
       else if(k==='lyscan')lyScanAll(true);

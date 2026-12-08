@@ -1,3 +1,14 @@
+ALBUM NAME OPTION AND TAG RESCAN
+- Settings > Library > Album name in song files: choose where the album tag of an imported file goes: Record (default), Album (join or create an album with that name) or Ignore it. Applies to files, folders and the Spotify zip.
+- Settings > Library > Rescan song files for tags: reads the tags in your files again. Pick what to read (name/artist/featuring, album name, cover). By default only empty fields are filled; "Replace what is already filled in" overwrites. One Undo / Change history step covers the whole rescan.
+- Replaces the old "Add albums from song files".
+
+FIX - FEATURING AND NO AUTO ALBUMS
+- Importing songs: the Artist field now holds only the main artist. Names after a comma or "feat./ft./featuring" in the artist tag go to Featuring only, never in both.
+- The album tag in song files is ignored: no album is created or joined automatically (files, folders, Spotify zip). Importing a folder as an album still works.
+- Removed Settings > Library > "Add albums from song files".
+- Exception list for artist names that contain a comma (Tyler, The Creator; Earth, Wind & Fire; Crosby, Stills & Nash...). These stay as one artist. Add your own in Settings > Library > Artist names with a comma. Artists already in your library are also never split.
+
 CHANGE HISTORY, ALBUMS FROM FILES, LYRICS SYNC
 - The cover is much bigger (about 170px on desktop, 140px on phones) on the two screens with the Import / Make / Remove cover buttons: Song details and New / Customize playlist. Nowhere else.
 - Settings > Library > Change history: lists recent changes (newest first) with the time. "Go back here" undoes that step and every change made after it (it asks first when that is more than one step). Clear history removes it. Kept small on purpose: last 10 changes, 30 days, on this device only.
