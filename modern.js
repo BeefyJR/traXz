@@ -4861,9 +4861,13 @@ async function bulkColor(ids){
   toast('Color updated');return true;
 }
 function bulkTag(ids){return new Promise(res=>{
-  openOv(`<h3>Tag ${ids.length} ${ids.length===1?'song':'songs'}</h3><label for="ta">Artist</label><input type="text" id="ta" maxlength="120" placeholder="Keep current"><label for="tf">Featuring artist (added to each song)</label><input type="text" id="tf" maxlength="120" placeholder="None"><label>Cover art (optional)</label><button type="button" class="pill" id="tcb">Choose image</button><span id="tcn" style="margin-left:10px;color:var(--mute);font-size:13px"></span><label for="tl">Album</label><input type="text" id="tl" maxlength="80" placeholder="Keep current"><div class="chips" id="tch">${albums.map(a=>`<button type="button" class="chip" data-n="${esc(a.name)}">${esc(a.name)}</button>`).join('')}</div><label for="trc">Record</label><input type="text" id="trc" maxlength="80" placeholder="Keep current"><div class="chips" id="trch">${knownRecs().map(r=>`<button type="button" class="chip" data-n="${esc(r)}">${esc(r)}</button>`).join('')}</div><div class="bt"><button class="pill" id="tx">Cancel</button><button class="pill acc" id="to">Apply</button></div>`);
+  openOv(`<h3>Tag ${ids.length} ${ids.length===1?'song':'songs'}</h3><label for="ta">Artist</label><input type="text" id="ta" maxlength="120" placeholder="Keep current"><label for="tf">Featuring artist (added to each song)</label><input type="text" id="tf" maxlength="120" placeholder="None"><label>Cover art (optional)</label><button type="button" class="pill" id="tcb">Choose image</button><span id="tcn" style="margin-left:10px;color:var(--mute);font-size:13px"></span><label for="tl">Album</label><input type="text" id="tl" maxlength="80" placeholder="Keep current"><div class="chips" id="tch">${albums.map(a=>`<button type="button" class="chip" data-n="${esc(a.name)}">${esc(a.name)}</button>`).join('')}</div><label for="trc">Record</label><input type="text" id="trc" maxlength="80" placeholder="Keep current"><div class="chips" id="trch">${knownRecs().map(r=>`<button type="button" class="chip" data-n="${esc(r)}">${esc(r)}</button>`).join('')}</div><label>Remove from these songs</label><div class="chips wrap" id="trm"><button type="button" class="chip" data-r="artist">Artist</button><button type="button" class="chip" data-r="feat">Featuring</button><button type="button" class="chip" data-r="album">Album</button><button type="button" class="chip" data-r="rec">Record</button><button type="button" class="chip" data-r="cover">Cover</button></div><div class="bt"><button class="pill" id="tx">Cancel</button><button class="pill acc" id="to">Apply</button></div>`);
   $('#tch').onclick=e=>{const c=e.target.closest('.chip');if(c)$('#tl').value=c.dataset.n};
   $('#trch').onclick=e=>{const c=e.target.closest('.chip');if(c)$('#trc').value=c.dataset.n};
+  const RM=new Set(),RMF={artist:['#ta'],feat:['#tf'],album:['#tl','#tch'],rec:['#trc','#trch']};
+  const rmSync=()=>{for(const k in RMF)RMF[k].forEach(q=>{const e=$(q);if(!e)return;if(e.tagName==='INPUT'){e.disabled=RM.has(k);if(RM.has(k))e.value=''}else{e.style.opacity=RM.has(k)?.4:'';e.style.pointerEvents=RM.has(k)?'none':''}});
+    const cb=$('#tcb');cb.disabled=RM.has('cover');cb.style.opacity=RM.has('cover')?.4:'';if(RM.has('cover')){cvr=null;$('#tcn').textContent=''}};
+  $('#trm').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const k=c.dataset.r;RM.has(k)?RM.delete(k):RM.add(k);c.classList.toggle('on',RM.has(k));c.setAttribute('aria-pressed',RM.has(k));rmSync()};
   let cvr=null;const fi=document.createElement('input');fi.type='file';fi.accept='image/*,video/*';
   $('#tcb').onclick=()=>fi.click();
   fi.onchange=async()=>{const x=fi.files[0];if(!x)return;cvr=await makeCoverX(x);$('#tcn').textContent=cvr?x.name:(MEDERR==='cancel'?'':(MEDERR||'Could not read that image'))};
@@ -4873,12 +4877,14 @@ function bulkTag(ids){return new Promise(res=>{
   $('#to').onclick=async()=>{
     const ar=$('#ta').value.trim(),al=$('#tl').value.trim(),ft=$('#tf').value.replace(/\s+/g,' ').trim();
     const rc=normRec($('#trc').value);
-    if(!ar&&!al&&!ft&&!cvr&&!rc)return close(false);
+    if(!ar&&!al&&!ft&&!cvr&&!rc&&!RM.size)return close(false);
     let aid=null;if(al){const ex=albums.find(a=>a.name.toLowerCase()===al.toLowerCase());aid=ex?ex.id:newAlbum(al).id}
     const cref=cvr&&cvr.media?await medSave(cvr.media):null,oldm=[];
     if(cvr&&aid){const A=albums.find(a=>a.id===aid);if(A){oldm.push(A.cmedia&&A.cmedia.id);A.cover=cvr.data;A.ccol=cvr.color;if(cref)A.cmedia=Object.assign({},cref);else delete A.cmedia;await put('albums',A)}}let p=Date.now();
-    for(const id of ids){const s=songById(id);if(!s)continue;if(ar)s.artist=ar;if(ft){const f=featOf(s).slice();if(!f.some(x=>sameArt(x,ft)))f.push(ft);s.feat=f}if(ar||ft)s.feat=featOf(s).filter(x=>!sameArt(x,s.artist||''));if(aid){s.album=aid;s.pos=p++}if(rc)s.rec=rc;if(cvr){oldm.push(s.cmedia&&s.cmedia.id);s.cover=cvr.data;s.ccol=cvr.color;if(cref)s.cmedia=Object.assign({},cref);else delete s.cmedia}await put('songs',s)}
-    toast('Tags updated');close(true);medGC(oldm);
+    const ulist=[];
+    for(const id of ids){const s=songById(id);if(!s)continue;const prev=uSnapSong(s),b0=JSON.stringify(UE_KEYS.map(k=>s[k]));if(RM.has('artist'))delete s.artist;if(RM.has('feat'))s.feat=[];if(RM.has('album')){s.album=null;delete s.pos}if(RM.has('rec'))delete s.rec;if(RM.has('cover')){oldm.push(s.cmedia&&s.cmedia.id);delete s.cover;delete s.ccol;delete s.cmedia;delete s.keepcov}if(ar)s.artist=ar;if(ft){const f=featOf(s).slice();if(!f.some(x=>sameArt(x,ft)))f.push(ft);s.feat=f}if(ar||ft)s.feat=featOf(s).filter(x=>!sameArt(x,s.artist||''));if(aid){s.album=aid;s.pos=p++}if(rc)s.rec=rc;if(cvr){oldm.push(s.cmedia&&s.cmedia.id);s.cover=cvr.data;s.ccol=cvr.color;if(cref)s.cmedia=Object.assign({},cref);else delete s.cmedia}await put('songs',s);if(b0!==JSON.stringify(UE_KEYS.map(k=>s[k])))ulist.push({id:s.id,prev})}
+    if(RM.size&&ulist.length)uPush('Removed tags from '+ulist.length+(ulist.length===1?' song':' songs'),'songedits',{list:ulist});
+    toast(RM.size?'Tags removed. Undo is in Settings':'Tags updated');close(true);medGC(oldm);
   };
   $('#ov').onclick=e=>{if(e.target.id==='ov')close(false)};
 })}

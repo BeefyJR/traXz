@@ -1,3 +1,7 @@
+REMOVE TAGS IN MULTI-SELECT
+- Select songs > Tag: new "Remove from these songs" row (Artist, Featuring, Album, Record, Cover). Tap one or more to switch them on, then Apply. The matching field is greyed out and cleared from every selected song.
+- Removing tags is recorded in Settings > Library > Change history, so Undo brings them back.
+
 ALBUM NAME OPTION AND TAG RESCAN
 - Settings > Library > Album name in song files: choose where the album tag of an imported file goes: Record (default), Album (join or create an album with that name) or Ignore it. Applies to files, folders and the Spotify zip.
 - Settings > Library > Rescan song files for tags: reads the tags in your files again. Pick what to read (name/artist/featuring, album name, cover). By default only empty fields are filled; "Replace what is already filled in" overwrites. One Undo / Change history step covers the whole rescan.
