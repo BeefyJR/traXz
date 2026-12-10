@@ -2886,3 +2886,9 @@ html[data-one=off] #full.mp .mpnow{visibility:hidden}
 #full.mpx .bl,#full.mpmv .bl{animation-play-state:paused!important}
 html:has(#ov.open) #fbg .bl,html:has(#qp.open) #fbg .bl{animation-play-state:paused}
 html[data-pbg=on] .bl{transition:none}
+
+/* v70b: once the big player is fully open, the page underneath is not drawn at all (its frosted bars, list and mini player stop costing frames) */
+#app.fo>:is(#top,#main,#dock,#mini,#logo){visibility:hidden}
+/* smaller drifting blobs on touch screens: about 40% fewer pixels to blend every frame */
+@media (pointer:coarse){html:not([data-layout=pc]) .bl{width:calc(min(76vmax,720px)*var(--bz,1));height:calc(min(76vmax,720px)*var(--bz,1))}}
+#fbg{contain:paint}

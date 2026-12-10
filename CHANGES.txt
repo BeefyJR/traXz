@@ -1,3 +1,9 @@
+UPDATE - phone player, second performance pass
+
+- Once the big player is open, the page underneath (top bar, list, bottom bar, mini player with their frosted blur) is no longer drawn. It comes back the moment the player starts to close.
+- The controls rising in no longer also scale (opacity and slide only).
+- Drifting blobs are about 40% smaller on touch screens.
+
 UPDATE - lighter phone player (Classic interface)
 
 - Drifting background blobs no longer use a CSS mask (three large off-screen surfaces less); the colour fade is built into the blob itself.
