@@ -15,7 +15,9 @@ const $=s=>document.querySelector(s),au=$('#au');
 /* Performance mode: Off / Auto / On. Auto switches on for weak devices, Data Saver and low battery. It only lightens the look (no frosted glass, no animated media, shorter animations); nothing is removed. */
 /* Each feature can be lightened on its own: PF lists them. Off / Auto / On set all of them together; Custom lets you pick (checked = animated). PERF.f[key] is true when that feature runs in its light form. */
 const PF=[['glass','Frosted glass','Blurred bars and sheets'],['ui','Interface animations','Sheets and list fades'],['bg','Moving background','Drifting color blobs'],['media','GIF and video covers','Animated instead of still'],['trans','Song change transitions','Slide, cube and flip in the big player']];
-const PERF={m:'off',on:false,bat:false,slow:false,f:{},c:{},sig:''};
+const PERF={m:'off',on:false,bat:false,slow:false,gpu:false,f:{},c:{},sig:''};
+/* Firefox on Android composites blur, masks and big moving layers slowly: Auto starts it in the light-GPU look (no frosted glass, no moving blobs, still covers, no cover fade mask) */
+try{PERF.gpu=/Android/i.test(navigator.userAgent)&&/Firefox\//i.test(navigator.userAgent)}catch(e){}
 try{const v=localStorage.getItem('tracks-perf');if(v==='on'||v==='auto'||v==='off'||v==='custom')PERF.m=v;else if(matchMedia('(pointer:coarse)').matches)PERF.m='auto'/* touch devices start in Auto */}catch(e){}
 try{PERF.slow=(Number(localStorage.getItem('tracks-slow'))||0)>=2}catch(e){}
 try{const c=JSON.parse(localStorage.getItem('tracks-perf-c')||'null');if(c&&typeof c==='object')PF.forEach(k=>{PERF.c[k[0]]=!!c[k[0]]});else PF.forEach(k=>{PERF.c[k[0]]=false})}catch(e){PF.forEach(k=>{PERF.c[k[0]]=false})}
@@ -27,6 +29,7 @@ function perfCalc(){
 function perfApply(){
   PERF.on=perfCalc();
   PF.forEach(k=>{PERF.f[k[0]]=PERF.m==='custom'?!!PERF.c[k[0]]:PERF.on});
+  if(PERF.m==='auto'&&PERF.gpu)['glass','bg','media','trans'].forEach(k=>{PERF.f[k]=true});
   const d=document.documentElement.dataset,F=PERF.f;
   d.perf=PERF.on?'on':'off';d.pgl=F.glass?'on':'off';d.pui=F.ui?'on':'off';d.pbg=F.bg?'on':'off';d.ptr=F.trans?'on':'off';
   PERF.sig=PF.map(k=>F[k[0]]?1:0).join('');
@@ -1716,6 +1719,13 @@ function updateBg(s){
 const MP_IDLE=5000;
 let mpImm=false,mpHold=false,mpT=0,mpRO=null,mpMvT=0;
 /* while the cover moves, the drifting background rests (see .mpmv in the CSS) */
+/* light look: the cover's box changes at once and a transform glides it (no per-frame layout / mask repaint) */
+function mpFlip(c,a){
+  if(!c||!a||!a.width)return;
+  c.getAnimations().forEach(x=>x.cancel());
+  const b=c.getBoundingClientRect();if(!b.width||!b.height)return;
+  an(c,[{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},{transformOrigin:'0 0',transform:'none'}],{duration:620,easing:MP_EASE});
+}
 function mpMoving(){const f=$('#full');f.classList.add('mpmv');clearTimeout(mpMvT);mpMvT=setTimeout(()=>f.classList.remove('mpmv'),820)}
 const mpFits=()=>document.documentElement.dataset.layout!=='pc'&&innerWidth<640&&innerHeight>innerWidth;
 const mpOn=()=>$('#full').classList.contains('mp');
@@ -1736,7 +1746,9 @@ function mpArm(){
   },MP_IDLE);
 }
 function mpSet(on){
-  mpImm=!!on;const f=$('#full');mpMoving();f.classList.toggle('imm',mpImm&&!lyOn);
+  mpImm=!!on;const f=$('#full');mpMoving();
+  const fc_=PERF.f.glass&&!RM.matches&&f.classList.contains('open')?$('#fc .fcv>.cov'):null,fa_=fc_&&fc_.getBoundingClientRect();
+  f.classList.toggle('imm',mpImm&&!lyOn);mpFlip(fc_,fa_);
   const c=$('#fc .fcv>.cov');if(c)c.setAttribute('aria-label',mpImm?'Show the smaller cover':'Show the cover up close');
   mpArm();
 }
@@ -1780,7 +1792,7 @@ function mpFrom(){
 const mpParts=()=>[...document.querySelectorAll('#fc .ftop>*,#fc .fti>*,#fc>.fsk,#fc .ctl>*,#fc .fbot>div>*')];
 function mpEnter(){
   const f=$('#full'),from=mpFrom();
-  const bga=an(f.querySelector('#fbg'),[{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
+  const bga=PERF.f.bg?null:an(f.querySelector('#fbg'),[{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
   const cover=()=>{f.classList.remove('mpx');if(f.classList.contains('open')&&!f.classList.contains('closing'))$('#app').classList.add('fo')};
   if(bga){f.classList.add('mpx');bga.onfinish=bga.oncancel=cover}else cover();
   perfProbe(1500);
@@ -1792,7 +1804,7 @@ function mpEnter(){
 function mpLeave(done){
   const f=$('#full'),c=$('#fc .fcv>.cov'),to=!lyOn&&mpFrom(),o={duration:360,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'},all=[];
   f.classList.add('mpx');$('#app').classList.remove('fo');
-  all.push(an(f.querySelector('#fbg'),[{opacity:1},{opacity:0}],o));
+  all.push(PERF.f.bg?an(f,[{opacity:1},{opacity:0}],{duration:240,easing:'ease-in',fill:'forwards'}):an(f.querySelector('#fbg'),[{opacity:1},{opacity:0}],o));
   all.push(an(c,[{transformOrigin:'0 0',transform:'none',opacity:1},to?Object.assign({opacity:1},to):{opacity:0,transform:'translateY(60px)'}],o));
   mpParts().forEach(e=>all.push(an(e,[{transform:'none'},{opacity:0,transform:'translateY(20px)'}],{duration:200,easing:'ease-in',fill:'forwards'})));
   const m=$('#mc');if(to)m.style.visibility='hidden';
@@ -2165,9 +2177,9 @@ function lyToggle(want,instant){
     const add=a=>{if(a)lyAnims.push(a);return a};
     const T=620;
     /* cover: slides and scales from its old box to its new one */
-    if(cv&&c0&&c0.width&&!mpOn()){
+    if(cv&&c0&&c0.width&&(!mpOn()||PERF.f.glass)){
       const c1=cv.getBoundingClientRect();
-      if(c1.width)add(an(cv,[{transformOrigin:'0 0',transform:`translate(${c0.left-c1.left}px,${c0.top-c1.top}px) scale(${c0.width/c1.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:EASE_OUT}));
+      if(c1.width)add(an(cv,[{transformOrigin:'0 0',transform:`translate(${c0.left-c1.left}px,${c0.top-c1.top}px) scale(${c0.width/c1.width},${c0.height/(c1.height||c0.height)})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:EASE_OUT}));
     }
     /* title, seek bar and buttons: slide to wherever the new layout puts them */
     mv.forEach((e,i)=>{

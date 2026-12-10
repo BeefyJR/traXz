@@ -1,3 +1,9 @@
+UPDATE - phone player, third performance pass (Firefox on Android)
+
+- Auto performance mode now starts Firefox on Android in the light-GPU look: no frosted glass, no moving blobs, still covers, simpler song transitions. Interface animations keep their normal length.
+- In that look the cover grows / shrinks (and moves for lyrics) with a transform instead of animating its size, and its bottom fade is a plain dark gradient instead of a mask. The lyrics list has no edge-fade mask.
+- Opening / closing the player no longer fades the blurred background as one big layer.
+
 UPDATE - phone player, second performance pass
 
 - Once the big player is open, the page underneath (top bar, list, bottom bar, mini player with their frosted blur) is no longer drawn. It comes back the moment the player starts to close.

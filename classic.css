@@ -2892,3 +2892,8 @@ html[data-pbg=on] .bl{transition:none}
 /* smaller drifting blobs on touch screens: about 40% fewer pixels to blend every frame */
 @media (pointer:coarse){html:not([data-layout=pc]) .bl{width:calc(min(76vmax,720px)*var(--bz,1));height:calc(min(76vmax,720px)*var(--bz,1))}}
 #fbg{contain:paint}
+
+/* v70c: light-GPU look for the phone player (frosted glass off = Performance On / Custom, or Auto on Firefox for Android) */
+html[data-pgl=on] #full.mp .fcv>.cov,html[data-pgl=on] #full.mp .fcv:not(.ly)>.cov{transition:none;-webkit-mask-image:none;mask-image:none}
+html[data-pgl=on] #full.mp.imm .fcv:not(.ly)>.cov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 50%,#0b0b0c 97%)}
+html[data-pgl=on] .lys{-webkit-mask-image:none;mask-image:none}
