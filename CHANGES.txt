@@ -1,3 +1,12 @@
+UPDATE - lighter phone player (Classic interface)
+
+- Drifting background blobs no longer use a CSS mask (three large off-screen surfaces less); the colour fade is built into the blob itself.
+- The blobs rest while the cover moves, while the player opens / closes, and while a sheet or the queue covers the player.
+- Opening / closing the player: the fade is carried by the background layer, no full-screen colour animation any more.
+- Phone player cover: removed a large blurred shadow that the cover mask was clipping away anyway (it was still being drawn every frame of the move).
+- Close / like buttons in the close-up cover state use a plain dark tint instead of a live backdrop blur over the moving background. Same for the lyrics Resync pill.
+- Performance mode starts in Auto on touch devices (if you never chose one). While the player opens, Auto counts slow frames; after two stuttering openings in a row it switches to the light look on its own. Choosing Auto again in Settings re-tests the device.
+
 UPDATE - PC: Resync button in the Now playing panel
 
 - After you scroll the panel's lyrics, they stay where you put them and a "Resync" button appears. It brings back the line being sung (clicking a line also does).

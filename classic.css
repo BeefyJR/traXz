@@ -90,7 +90,8 @@ header{padding:14px 20px 6px;display:flex;align-items:center;justify-content:spa
 #full{position:absolute;inset:0;background:#0b0b0c;color:#fff;z-index:10;display:none;overflow-y:auto;overscroll-behavior:contain}
 #full.open{display:block}
 #fbg{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
-.bl{position:absolute;width:min(95vmax,900px);height:min(95vmax,900px);border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 0,transparent 68%);mask-image:radial-gradient(circle,#000 0,transparent 68%);opacity:.9;transition:background-color .6s ease;will-change:transform;background:#444}
+@property --bc{syntax:'<color>';inherits:false;initial-value:#444}
+.bl{position:absolute;width:min(95vmax,900px);height:min(95vmax,900px);border-radius:50%;opacity:.9;transition:--bc .6s ease;will-change:transform;background:radial-gradient(circle,var(--bc) 0,transparent 68%)}
 .b1{left:-45%;top:-25%;animation:d1 17s ease-in-out infinite alternate}
 .b2{right:-55%;top:15%;animation:d2 21s ease-in-out infinite alternate}
 .b3{left:-35%;bottom:-45%;animation:d3 24s ease-in-out infinite alternate}
@@ -2798,14 +2799,14 @@ html:has(#qp.qset.open) :is(#dkhandle,#vsb){pointer-events:none}
 #full.mp .mpnow{grid-area:1/2;font-size:13px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.8);transition:opacity .4s}
 #full.mp .ftop>.fg{grid-area:1/3;justify-self:end;display:flex;gap:6px}
 #full.mp .ftop>[data-act=closefull],#full.mp .ftop>.fg .ib{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,0);color:#fff;transition:background-color .5s,transform .15s}
-#full.mp.imm .ftop>[data-act=closefull],#full.mp.imm .ftop>.fg .ib{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#full.mp.imm .ftop>[data-act=closefull],#full.mp.imm .ftop>.fg .ib{background:rgba(0,0,0,.4)}
 #full.mp.imm .mpnow{opacity:0}
 
 /* cover */
 #full.mp #fc>.fcv{z-index:1;flex:1 1 0;min-height:200px;padding:0;display:block}
 #full.mp .fcv>.cov,#full.mp .fcv:not(.ly)>.cov{position:absolute;left:var(--cx);top:var(--cy);width:var(--cs);height:var(--cs);max-width:none;aspect-ratio:auto;margin:0;border-radius:22px;overflow:hidden;cursor:pointer;--mpf:100%;
-  box-shadow:0 24px 60px -12px rgba(0,0,0,.55);-webkit-mask-image:linear-gradient(#000 var(--mpf),transparent);mask-image:linear-gradient(#000 var(--mpf),transparent);
-  transition:left .75s cubic-bezier(.65,0,.2,1),top .75s cubic-bezier(.65,0,.2,1),width .75s cubic-bezier(.65,0,.2,1),height .75s cubic-bezier(.65,0,.2,1),border-radius .6s,--mpf .75s,box-shadow .4s}
+  -webkit-mask-image:linear-gradient(#000 var(--mpf),transparent);mask-image:linear-gradient(#000 var(--mpf),transparent);
+  transition:left .75s cubic-bezier(.65,0,.2,1),top .75s cubic-bezier(.65,0,.2,1),width .75s cubic-bezier(.65,0,.2,1),height .75s cubic-bezier(.65,0,.2,1),border-radius .6s,--mpf .75s}
 #full.mp.imm .fcv:not(.ly)>.cov{left:var(--ix);top:var(--iy);width:var(--iw);height:var(--ih);border-radius:0;box-shadow:none;--mpf:66%}
 #full.mp .fcv>.cov:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
@@ -2861,7 +2862,7 @@ html:has(#qp.qset.open) :is(#dkhandle,#vsb){pointer-events:none}
 html[data-one=off] #full.mp .mpnow{visibility:hidden}
 
 /* lyrics: the Resync button is a labelled pill, easy to spot after scrolling away */
-.lyp .lysync{right:auto;left:50%;translate:-50% 0;bottom:10px;width:auto;height:38px;padding:0 16px 0 13px;gap:6px;border-radius:19px;background:#fff;color:#000;font-size:14px;font-weight:700;white-space:nowrap}
+.lyp .lysync{right:auto;left:50%;translate:-50% 0;bottom:10px;width:auto;height:38px;padding:0 16px 0 13px;gap:6px;border-radius:19px;background:#fff;color:#000;font-size:14px;font-weight:700;white-space:nowrap;-webkit-backdrop-filter:none;backdrop-filter:none}
 .lyp.free .lysync:hover{background:#fff}
 
 /* phone player: options open to the left of the button, level with it */
@@ -2876,3 +2877,12 @@ html[data-one=off] #full.mp .mpnow{visibility:hidden}
 #full.mp #fc>.ctl{justify-content:center;gap:2px}
 #full.mp .ctl [data-act=shuffle]{margin-right:auto}
 #full.mp .ctl [data-act=repeat]{margin-left:auto}
+
+/* ===== v70: lighter phone player ===== */
+/* the page behind fades with the background layer itself while the player opens / closes (no full-screen colour animation) */
+#full.mp.mpx{background:transparent}
+#full.mp.mpx #fbg{background:#0b0b0c}
+/* the drifting blobs rest while something else is moving or covering them */
+#full.mpx .bl,#full.mpmv .bl{animation-play-state:paused!important}
+html:has(#ov.open) #fbg .bl,html:has(#qp.open) #fbg .bl{animation-play-state:paused}
+html[data-pbg=on] .bl{transition:none}

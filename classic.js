@@ -15,13 +15,14 @@ const $=s=>document.querySelector(s),au=$('#au');
 /* Performance mode: Off / Auto / On. Auto switches on for weak devices, Data Saver and low battery. It only lightens the look (no frosted glass, no animated media, shorter animations); nothing is removed. */
 /* Each feature can be lightened on its own: PF lists them. Off / Auto / On set all of them together; Custom lets you pick (checked = animated). PERF.f[key] is true when that feature runs in its light form. */
 const PF=[['glass','Frosted glass','Blurred bars and sheets'],['ui','Interface animations','Sheets and list fades'],['bg','Moving background','Drifting color blobs'],['media','GIF and video covers','Animated instead of still'],['trans','Song change transitions','Slide, cube and flip in the big player']];
-const PERF={m:'off',on:false,bat:false,f:{},c:{},sig:''};
-try{const v=localStorage.getItem('tracks-perf');if(v==='on'||v==='auto'||v==='off'||v==='custom')PERF.m=v}catch(e){}
+const PERF={m:'off',on:false,bat:false,slow:false,f:{},c:{},sig:''};
+try{const v=localStorage.getItem('tracks-perf');if(v==='on'||v==='auto'||v==='off'||v==='custom')PERF.m=v;else if(matchMedia('(pointer:coarse)').matches)PERF.m='auto'/* touch devices start in Auto */}catch(e){}
+try{PERF.slow=(Number(localStorage.getItem('tracks-slow'))||0)>=2}catch(e){}
 try{const c=JSON.parse(localStorage.getItem('tracks-perf-c')||'null');if(c&&typeof c==='object')PF.forEach(k=>{PERF.c[k[0]]=!!c[k[0]]});else PF.forEach(k=>{PERF.c[k[0]]=false})}catch(e){PF.forEach(k=>{PERF.c[k[0]]=false})}
 function perfCalc(){
   if(PERF.m==='custom')return false;
   if(PERF.m==='on')return true;if(PERF.m==='off')return false;
-  try{const n=navigator;return !!((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.connection&&n.connection.saveData)||PERF.bat)}catch(e){return false}
+  try{const n=navigator;return !!((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.connection&&n.connection.saveData)||PERF.bat||PERF.slow)}catch(e){return false}
 }
 function perfApply(){
   PERF.on=perfCalc();
@@ -44,10 +45,28 @@ function perfSaveC(){try{localStorage.setItem('tracks-perf-c',JSON.stringify(PER
 function setPerf(m){
   m=(m==='on'||m==='auto'||m==='custom')?m:'off';
   if(m==='custom'&&PERF.m!=='custom'){PF.forEach(k=>{PERF.c[k[0]]=!!PERF.f[k[0]]});perfSaveC()}/* Custom starts from whatever is active right now */
+  if(m==='auto'){PERF.slow=false;try{localStorage.removeItem('tracks-slow')}catch(e){}}/* choosing Auto again lets it re-test this device */
   PERF.m=m;try{localStorage.setItem('tracks-perf',PERF.m)}catch(e){}perfRefresh()}
+/* Auto: while the big player opens, count slow frames. Two stuttering openings in a row make Auto lighten the look for good on this device. */
+function perfProbe(ms){
+  if(PERF.m!=='auto'||PERF.slow||document.hidden||RM.matches)return;
+  let last=0,t0=0,n=0,bad=0;
+  const step=t=>{
+    if(!t0)t0=t;
+    if(last){const d=t-last;if(d<250){n++;if(d>28)bad++}}
+    last=t;
+    if(t-t0<ms&&!document.hidden)return requestAnimationFrame(step);
+    if(n<25)return;
+    if(bad/n>.35){
+      let k=0;try{k=(Number(localStorage.getItem('tracks-slow'))||0)+1;localStorage.setItem('tracks-slow',String(k))}catch(e){}
+      if(k>=2){PERF.slow=true;perfApply();try{toast('Animations lightened for smoother playback (Settings > Performance)')}catch(e){}}
+    }else{try{localStorage.removeItem('tracks-slow')}catch(e){}}
+  };
+  requestAnimationFrame(step);
+}
 function setPerfF(key,lite){PERF.c[key]=!!lite;perfSaveC();if(PERF.m==='custom')perfRefresh()}
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{PERF.bat=!b.charging&&b.level<=.2;if(PERF.m==='auto')perfRefresh()};b.addEventListener('levelchange',f);b.addEventListener('chargingchange',f);f()}).catch(()=>{})}catch(e){}
-const PERF_NOTE={off:'Full looks and animations.',auto:'Lightens things on slow devices, Data Saver or low battery.',on:'Solid bars, still covers and short animations. Playback is not affected.',custom:'Pick which features stay fancy.'};
+const PERF_NOTE={off:'Full looks and animations.',auto:'Lightens things on slow devices, Data Saver, low battery or when the player stutters.',on:'Solid bars, still covers and short animations. Playback is not affected.',custom:'Pick which features stay fancy.'};
 let lyOn=false;/* lyrics mode of the big player  */
 const ICON={lysync:'M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z',cut:'M9.64 7.64c.23-.5.36-1.05.36-1.64 0-2.21-1.79-4-4-4S2 3.79 2 6s1.79 4 4 4c.59 0 1.14-.13 1.64-.36L10 12l-2.36 2.36C7.14 14.13 6.59 14 6 14c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4c0-.59-.13-1.14-.36-1.64L12 14l7 7h3v-1L9.64 7.64zM6 8c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm0 12c-1.1 0-2-.89-2-2s.9-2 2-2 2 .89 2 2-.9 2-2 2zm6-7.5c-.28 0-.5-.22-.5-.5s.22-.5.5-.5.5.22.5.5-.22.5-.5.5zM19 3l-6 6 2 2 7-7V3z',norm:'M7 3.5h10L12 9.5zM7 20.5h10L12 14.5zM3.5 11h17v2h-17z',rst:'M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6 0 2.97-2.17 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93 0-4.42-3.58-8-8-8zm-6 8c0-1.65.67-3.15 1.76-4.24L6.34 7.34C4.9 8.79 4 10.79 4 13c0 4.08 3.05 7.44 7 7.93v-2.02c-2.83-.48-5-2.94-5-5.91z',fxi:'M10.5 4.5a1.5 1.5 0 013 0v15a1.5 1.5 0 01-3 0zM6 8a1.5 1.5 0 013 0v8a1.5 1.5 0 01-3 0zM15 8a1.5 1.5 0 013 0v8a1.5 1.5 0 01-3 0zM1.5 10.5a1.5 1.5 0 013 0v3a1.5 1.5 0 01-3 0zM19.5 10.5a1.5 1.5 0 013 0v3a1.5 1.5 0 01-3 0z',plist:'M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z',tune:'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',edit:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',szs:'M3 3h5v5H3zM9.5 3h5v5h-5zM16 3h5v5h-5zM3 9.5h5v5H3zM9.5 9.5h5v5h-5zM16 9.5h5v5h-5zM3 16h5v5H3zM9.5 16h5v5h-5zM16 16h5v5h-5z',szm:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',szl:'M5 5h14v14H5z',play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',next:'M6 6l9 6-9 6zM17 6h2v12h-2z',prev:'M18 6l-9 6 9 6zM5 6h2v12H5z',
 more:'M12 8a2 2 0 100-4 2 2 0 000 4zm0 6a2 2 0 100-4 2 2 0 000 4zm0 6a2 2 0 100-4 2 2 0 000 4z',down:'M7 10l5 5 5-5z',
@@ -1686,7 +1705,7 @@ function renderMini(){
 function updateBg(s){
   if(bgKey!==bgKeyOf(s))loadBg(s);
   const [r,g,b]=bgS.col?hexRgb(bgS.col).split(',').map(Number):accent(s),[h,sat]=rgb2hsl(r,g,b),c=[[r,g,b],hsl2rgb(h+38,sat,.46),hsl2rgb(h-32,sat*.9,.36)];
-  ['.b1','.b2','.b3'].forEach((q,i)=>{$('#fbg '+q).style.backgroundColor='rgb('+c[i].join(',')+')'});
+  ['.b1','.b2','.b3'].forEach((q,i)=>{$('#fbg '+q).style.setProperty('--bc','rgb('+c[i].join(',')+')')});
   {const f=$('#fbg').style;f.setProperty('--c0',c[0].join(','));f.setProperty('--c1',c[1].join(','));f.setProperty('--c2',c[2].join(','));f.setProperty('--c3',hsl2rgb(h,Math.min(sat,.8),.24).join(','))}
   {const bi=$('#fbg .bimg'),c=songCover(s),cv=c.cover||'',gm=c.cmedia&&cv&&animOn(true)?medSrc(c.cmedia):null,u=gm&&gm.t==='gif'?gm.url:cv;if(bi._cv!==u){bi._cv=u;bi.style.backgroundImage=u?'url("'+u+'")':'none';bi.classList.toggle('on',!!u)}$('#fbg').classList.toggle('hascov',!!cv)}
   applyBg();
@@ -1695,7 +1714,9 @@ function updateBg(s){
    card (square) and close-up (full bleed, fades into the background). It moves in by itself after MP_IDLE; a tap on the cover switches.
    The cover is absolutely placed inside .fcv and its box is transitioned in CSS, so the picture re-crops smoothly instead of stretching. ===== */
 const MP_IDLE=5000;
-let mpImm=false,mpHold=false,mpT=0,mpRO=null;
+let mpImm=false,mpHold=false,mpT=0,mpRO=null,mpMvT=0;
+/* while the cover moves, the drifting background rests (see .mpmv in the CSS) */
+function mpMoving(){const f=$('#full');f.classList.add('mpmv');clearTimeout(mpMvT);mpMvT=setTimeout(()=>f.classList.remove('mpmv'),820)}
 const mpFits=()=>document.documentElement.dataset.layout!=='pc'&&innerWidth<640&&innerHeight>innerWidth;
 const mpOn=()=>$('#full').classList.contains('mp');
 function mpPlace(){
@@ -1715,7 +1736,7 @@ function mpArm(){
   },MP_IDLE);
 }
 function mpSet(on){
-  mpImm=!!on;const f=$('#full');f.classList.toggle('imm',mpImm&&!lyOn);
+  mpImm=!!on;const f=$('#full');mpMoving();f.classList.toggle('imm',mpImm&&!lyOn);
   const c=$('#fc .fcv>.cov');if(c)c.setAttribute('aria-label',mpImm?'Show the smaller cover':'Show the cover up close');
   mpArm();
 }
@@ -1759,8 +1780,9 @@ function mpFrom(){
 const mpParts=()=>[...document.querySelectorAll('#fc .ftop>*,#fc .fti>*,#fc>.fsk,#fc .ctl>*,#fc .fbot>div>*')];
 function mpEnter(){
   const f=$('#full'),from=mpFrom();
-  an(f.querySelector('#fbg'),[{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
-  an(f,[{backgroundColor:'rgba(11,11,12,0)'},{backgroundColor:'rgb(11,11,12)'}],{duration:300});
+  const bga=an(f.querySelector('#fbg'),[{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
+  if(bga){f.classList.add('mpx');bga.onfinish=bga.oncancel=()=>f.classList.remove('mpx')}
+  perfProbe(1500);
   const c=$('#fc .fcv>.cov');
   const grow=an(c,[from||{opacity:0,transform:'scale(.9)'},{transformOrigin:'0 0',opacity:1,transform:'none'}],{duration:560,easing:MP_EASE});
   if(from&&grow){const m=$('#mc');m.style.visibility='hidden';grow.onfinish=grow.oncancel=()=>{m.style.visibility=''}}/* one cover on screen, not two */
@@ -1768,11 +1790,12 @@ function mpEnter(){
 }
 function mpLeave(done){
   const f=$('#full'),c=$('#fc .fcv>.cov'),to=!lyOn&&mpFrom(),o={duration:360,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'},all=[];
-  all.push(an(f.querySelector('#fbg'),[{opacity:1},{opacity:0}],o),an(f,[{backgroundColor:'rgb(11,11,12)'},{backgroundColor:'rgba(11,11,12,0)'}],o));
+  f.classList.add('mpx');
+  all.push(an(f.querySelector('#fbg'),[{opacity:1},{opacity:0}],o));
   all.push(an(c,[{transformOrigin:'0 0',transform:'none',opacity:1},to?Object.assign({opacity:1},to):{opacity:0,transform:'translateY(60px)'}],o));
   mpParts().forEach(e=>all.push(an(e,[{transform:'none'},{opacity:0,transform:'translateY(20px)'}],{duration:200,easing:'ease-in',fill:'forwards'})));
   const m=$('#mc');if(to)m.style.visibility='hidden';
-  const end=()=>{m.style.visibility='';done();all.forEach(a=>a&&a.cancel())};
+  const end=()=>{m.style.visibility='';f.classList.remove('mpx');done();all.forEach(a=>a&&a.cancel())};
   if(all[0])all[0].onfinish=end;else end();
 }
 
@@ -2132,7 +2155,7 @@ function lyToggle(want,instant){
   }
   lyOn=on;LS('tracks-lyrics',on?'1':'0');
   h.classList.toggle('ly',on);
-  if(mpOn()){$('#full').classList.toggle('imm',mpImm&&!on);if(!on)mpPlace();mpArm()}
+  if(mpOn()){mpMoving();$('#full').classList.toggle('imm',mpImm&&!on);if(!on)mpPlace();mpArm()}
   if(lp)lp.setAttribute('aria-hidden',on?'false':'true');
   const b=$('#fc .flyb');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   if(on){lyI=-1;lyUser=0;lyFreeSet(false);lySync(true);lyKick()}/* layout is already final, one sync is enough */
