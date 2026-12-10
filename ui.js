@@ -33,7 +33,13 @@
     /* resizing across the phone limit swaps the interface (a reload). Wait until the resizing stops, never while a dialog is open
        (it would lose what is being typed), and carry the song and the place in the library over */
     var rt=0;
+    /* the moment the window crosses the limit the old interface is hidden (it would sit squeezed in the wrong size until the reload) */
+    var st=document.createElement('style');st.textContent='html.swapui #app{visibility:hidden!important}'+
+      /* a black cover over EVERYTHING (some buttons live outside #app) that fades in, the same black as the splash that follows, so the switch is one smooth fade: old interface > black > splash > new interface */
+      'html::after{content:"";position:fixed;inset:0;z-index:2147483600;background:#000;opacity:0;pointer-events:none;transition:opacity .18s ease-out}'+
+      'html.swapui::after{opacity:1;pointer-events:auto}';document.head.appendChild(st);
     var check=function(){
+      document.documentElement.classList.toggle('swapui',want()!==ui);
       clearTimeout(rt);
       rt=setTimeout(function(){
         if(want()===ui)return;
@@ -41,7 +47,7 @@
         if(ov&&ov.classList.contains('open')){check();return}
         try{var a=document.getElementById('au');if(a&&!a.paused)sessionStorage.setItem('tracks-resume','1');if(typeof saveLast==='function')saveLast(true);if(window.__swapSave)window.__swapSave()}catch(e){}
         location.reload();
-      },350);
+      },200);
     };
     /* three triggers, because a hosted copy (installed app, snapped or maximised window) does not always fire a plain resize: resize, the width media query, and coming back from the back/forward cache */
     addEventListener('resize',check);

@@ -430,7 +430,7 @@ html[data-ic=on] .icoff{display:none!important}
 .icrm .ib{width:34px;height:34px}
 .icrm .ib:disabled{opacity:.3}
 .icrc{margin-top:8px}
-#main .grid.gc{grid-template-columns:repeat(auto-fill,minmax(var(--gcw,160px),1fr));gap:clamp(8px,calc(var(--gcw,160px)/9),30px)}
+#main .grid.gc{grid-template-columns:repeat(auto-fill,var(--gcw,160px));justify-content:center;gap:clamp(8px,calc(var(--gcw,160px)/9),30px)}
 #main .grid.gc .card b{font-size:clamp(11px,calc(var(--gcw,160px)/10.5),20px);margin-top:6px}
 #main .grid.gc .card span{font-size:clamp(10px,calc(var(--gcw,160px)/13),14px)}
 #main .grid.gc .cov{border-radius:clamp(8px,calc(var(--gcw,160px)/10),18px);font-size:calc(var(--gcw,160px)/3.2)}
@@ -617,9 +617,6 @@ html:not([data-layout=pc]) .fbot .fvol{max-width:150px}
 .rsb .ic{width:16px;height:16px}
 .rsb:active{transform:scale(.85)}
 .fop.dflt .rsb{opacity:.25;pointer-events:none}
-.fxcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:-1}
-.fxpv{position:relative;isolation:isolate;height:170px;margin:4px 0 8px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:rgba(128,128,128,.12)}
-.fxpv .cov{width:92px;height:92px;font-size:36px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .bgs .fop.fx span{width:88px}
 .chip.mt2{opacity:.55}.chip.mt2.on{opacity:1}
 /* v21: big player volume = one centred unit (icon + bar) that fills the space between the side buttons and never overlaps them */
@@ -646,14 +643,6 @@ html[data-layout=pc] #fc .ftop .fnm{order:4}
 .nmb.busy .ic{animation:nmp .9s ease-in-out infinite}
 @keyframes nmp{50%{opacity:.25}}
 /* v19: frequency picker (EQ style) */
-.fxeq{position:relative;border-radius:14px;overflow:hidden;background:rgba(128,128,128,.12);margin-top:4px;touch-action:none;-webkit-user-select:none;user-select:none}
-.fxeq canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair;color:var(--text)}
-.fxhint{margin:6px 2px 0;font-size:11px;line-height:1.35;color:var(--mute)}
-.fxtab{display:inline-flex;align-items:center;gap:7px}
-.fxtab i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.fxtab.mu{opacity:.55}.fxtab.mu i{opacity:.45}
-.fxhz{display:flex;gap:10px}.fxhz>div{flex:1;min-width:0}
-.fxhz label{margin-top:8px}
 .chip[disabled]{opacity:.35;pointer-events:none}
 
 /* settings button + sheet */
@@ -672,9 +661,10 @@ html[data-layout=pc] header{padding-left:var(--px);padding-right:var(--px)}
 html[data-layout=pc] #tb{padding-left:var(--px);padding-right:var(--px)}
 html[data-layout=pc] .qk{right:var(--px)}
 html[data-layout=pc] #main{padding-left:var(--px);padding-right:var(--px)}
-html[data-layout=pc] .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:28px}
-html[data-layout=pc] .grid.g3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
-html[data-layout=pc] .grid.g1{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:30px}
+/* card size is fixed per cover-size setting: a smaller window shows fewer columns, it never resizes the cards */
+html[data-layout=pc] .grid{grid-template-columns:repeat(auto-fill,200px);gap:28px;justify-content:center}
+html[data-layout=pc] .grid.g3{grid-template-columns:repeat(auto-fill,150px);gap:18px;justify-content:center}
+html[data-layout=pc] .grid.g1{grid-template-columns:repeat(auto-fill,340px);gap:30px;justify-content:center}
 html[data-layout=pc] .tab:hover{opacity:1}
 html[data-layout=pc] .card .cov{transition:transform .2s cubic-bezier(.22,.8,.24,1),box-shadow .2s}
 html[data-layout=pc] .card:hover .cov{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.3)}
@@ -685,7 +675,7 @@ html[data-layout=pc] .setg:hover{border-color:var(--mute)}
 html[data-layout=pc] .pill:hover{opacity:.85}
 html[data-layout=pc] #mini{left:max(16px,calc(50% - 250px));right:max(16px,calc(50% - 250px));bottom:18px}
 html[data-layout=pc] #selbar{left:max(16px,calc(50% - 320px));right:max(16px,calc(50% - 320px));bottom:18px}
-html[data-layout=pc] #ov{align-items:center}
+html[data-layout=pc] :is(#ov,.ovg){align-items:center}
 html[data-layout=pc] .sheet{max-width:520px}
 html[data-layout=pc] #qp{left:auto;width:min(480px,100%);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.25)}
 html[data-layout=pc] ::-webkit-scrollbar{width:10px}
@@ -789,7 +779,6 @@ input::placeholder{color:var(--mute);opacity:1}
 /* v11: clean beat effects, narrower symmetric content, tidy album/playlist header, compact symmetric full player */
 #fc{overflow:visible}
 .fti h2{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere;line-height:1.2}
-.fcv>.fxcv{position:fixed;left:0;top:0}
 .pcx{display:none}
 html[data-layout=pc]{--hx:max(clamp(28px,4vw,72px),calc((100% - 1640px)/2));--px:max(24px,calc((100% - 820px)/2))}
 html[data-layout=pc] header{padding-left:var(--hx);padding-right:var(--hx)}
@@ -797,7 +786,7 @@ html[data-layout=pc] .qk{right:calc(var(--hx) + 56px)}
 
 /* album + playlist page: cover on the left, header + track list in a column on the right */
 html[data-layout=pc] #app:has(#main>.acv) #fb .abar{padding-left:var(--hx);padding-right:var(--hx)}
-html[data-layout=pc] #main:has(>.acv){--cv:min(400px,36vw);display:grid;grid-template-columns:calc(var(--cv) + 48px) minmax(0,1fr) auto auto;grid-template-rows:auto auto auto auto;column-gap:0;align-content:start;align-items:start;padding-top:calc(var(--tp,130px) + 26px);padding-left:max(24px,calc((100% - 1010px)/2));padding-right:max(24px,calc((100% - 1010px)/2))}
+html[data-layout=pc] #main:has(>.acv){--cv:min(400px,36vw);display:grid;grid-template-columns:calc(var(--cv) + 48px) minmax(0,1fr) auto auto;grid-template-rows:auto auto auto auto;column-gap:0;align-content:start;align-items:start;padding-top:calc(var(--tp,130px) + 26px);padding-left:max(24px,calc((100% - 1440px)/2));padding-right:max(24px,calc((100% - 1440px)/2))}
 html[data-layout=pc] #main:has(>.acv)>*{grid-column:2}
 html[data-layout=pc] #main:has(>.acv)>.acv{grid-column:1;grid-row:1/span 400;align-self:start;width:var(--cv);max-width:none;margin:0;padding:0;position:sticky;top:0}
 html[data-layout=pc] #main:has(>.acv)>.at{display:contents}
@@ -824,7 +813,7 @@ html[data-layout=pc] #fc>.ftop{grid-column:2;grid-row:2;position:static;align-se
 html[data-layout=pc] #fc .ftop .ib{position:static;transform:none;width:48px;height:48px;margin:0}
 html[data-layout=pc] #fc .ftop .ib:active{transform:scale(.88)}
 html[data-layout=pc] #fc .ftop .fedit{display:none}
-html[data-layout=pc] #fc .ftop [data-act=closefull]{position:absolute;left:24px;top:20px;order:0}
+html[data-layout=pc] #fc .ftop [data-act=closefull]{position:absolute;left:24px;top:20px;order:0;z-index:5}
 html[data-layout=pc] #fc>.fti{grid-row:3;margin-top:0;min-height:112px;display:flex;flex-direction:column;justify-content:center}
 html[data-layout=pc] .fti h2{font-size:32px;line-height:1.2}
 html[data-layout=pc] #fc>.fsk{grid-row:4;margin-top:20px}
@@ -1162,10 +1151,10 @@ html[data-layout=pc] .msact:hover{filter:brightness(1.12)}
 #dz.one div[data-z=rep]{display:none}
 @media (max-width:640px){#dz{flex-direction:column}}
 /* settings: one large panel with sections */
-#ov .sheet.setsh{max-width:520px;width:min(520px,100%);max-height:92dvh;min-height:min(600px,82dvh);padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:rgba(var(--sfc),.94)}
+:is(#ov,.ovg) .sheet.setsh{max-width:520px;width:min(520px,100%);max-height:92dvh;min-height:min(600px,82dvh);padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:rgba(var(--sfc),.94)}
 .sthd{position:sticky;top:0;z-index:5;background:rgba(var(--sfc),.97);padding:6px 22px 12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .sth{display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px}
-#ov .sheet.setsh h3{margin:0;font-size:24px;font-weight:800;opacity:1;white-space:normal;letter-spacing:-.01em}
+:is(#ov,.ovg) .sheet.setsh h3{margin:0;font-size:24px;font-weight:800;opacity:1;white-space:normal;letter-spacing:-.01em}
 .stt{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(128,128,128,.14)}
 .stt button{flex:1;padding:10px 4px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mute);background:transparent;transition:background-color .2s,color .2s}
 .stt button.on{background:var(--text);color:var(--bg)}
@@ -1193,7 +1182,7 @@ html[data-layout=pc] .msact:hover{filter:brightness(1.12)}
 .srow[aria-checked=true] .stog::after{transform:translateX(19px)}
 
 /* settings in PC mode: centred window with a sidebar */
-html[data-layout=pc] #ov .sheet.setsh{max-width:900px;width:min(900px,92vw);height:min(660px,86dvh);min-height:0;max-height:86dvh;padding:0;border-radius:24px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+html[data-layout=pc] :is(#ov,.ovg) .sheet.setsh{max-width:900px;width:min(900px,92vw);height:min(660px,86dvh);min-height:0;max-height:86dvh;padding:0;border-radius:24px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
 html[data-layout=pc] .sthd{grid-column:1;grid-row:1;position:static;display:flex;flex-direction:column;padding:22px 14px;background:rgba(128,128,128,.08);border-right:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-layout=pc] .sth{padding:0 8px 18px}
 html[data-layout=pc] .stt{flex-direction:column;gap:2px;padding:0;background:none}
@@ -1589,7 +1578,7 @@ html[data-layout=pc] #qp #ql .scd .row:hover{background:rgba(128,128,128,.08)}
 #qp #ql>.empty{padding:28px 20px}
 
 /* ===== v65: transition curve editor ===== */
-#ov [hidden]{display:none!important}
+:is(#ov,.ovg) [hidden]{display:none!important}
 .xed{width:100%;height:176px;display:block;margin:10px 0 4px;color:rgb(var(--ac));touch-action:none;border-radius:14px;background:rgba(var(--bgc),.5);border:1px solid var(--line);cursor:crosshair}
 .xro{min-height:18px;margin:0 2px 2px;font-size:12px;color:var(--mute);white-space:pre;font-variant-numeric:tabular-nums}
 #xf-cu{margin-top:2px}
@@ -1724,30 +1713,12 @@ html body .ib.lk.on{color:var(--like)!important;opacity:1!important}
   /* content: more, smaller covers; tighter gaps */
   html[data-layout=pc]{--px:max(16px,calc((100% - 1640px)/2))}
   html[data-layout=pc] #main{padding-left:max(16px,var(--px));padding-right:max(16px,var(--px))}
-  html[data-layout=pc] .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 16px}
-  html[data-layout=pc] .grid.g3{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
-  html[data-layout=pc] .grid.g1{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-  html[data-layout=pc] .card b{font-size:14px;margin-top:6px}
-  html[data-layout=pc] .card span{font-size:12px}
-  html[data-layout=pc] .grid .cov{border-radius:10px;font-size:34px}
-  html[data-layout=pc] .fcard .card b{font-size:14px;margin-top:6px}
-  html[data-layout=pc] .fcard .card span{font-size:12px}
-  html[data-layout=pc] .alm,html[data-layout=pc] .fm{width:32px;height:30px}
   /* song rows: smaller, album column drops out when it would only be a sliver */
-  html[data-layout=pc] #main .row{padding:5px 10px;column-gap:12px}
-  html[data-layout=pc] #main .row .th,html[data-layout=pc] #main .row .th .cov{width:40px;height:40px}
-  html[data-layout=pc] #main .row{grid-template-columns:36px 40px minmax(0,2fr) minmax(0,1.2fr) 86px 40px}
-  html[data-layout=pc] #main .row:not(.hc){grid-template-columns:36px minmax(0,2fr) minmax(0,1.2fr) 86px 40px}
-  html[data-layout=pc] #main .row .t b{font-size:14.5px}
-  html[data-layout=pc] #main .row .t span{font-size:12.5px}
-  html[data-layout=pc] #main .row .k{width:34px;height:34px}
   /* album page: smaller cover column so the track list keeps its room */
   html[data-layout=pc] #main:has(>.acv){--cv:min(260px,34vw);padding-left:16px;padding-right:16px;padding-top:calc(var(--tp,100px) + 14px)}
   html[data-layout=pc] #main:has(>.acv)>.at>h2{font-size:24px}
   html[data-layout=pc] #main:has(>.acv)>.at>.sh{width:42px;height:42px;margin-left:10px}
   html[data-layout=pc] #main:has(>.acv)>.at>.pbig{width:48px;height:48px;border-radius:16px}
-  html[data-layout=pc] #main:has(>.acv) .row{grid-template-columns:32px minmax(0,1fr) 86px 38px;padding:5px 8px}
-  html[data-layout=pc] #main:has(>.acv) .row.hc{grid-template-columns:32px 40px minmax(0,1fr) 86px 38px}
   /* full player: the cover gives way before the controls do */
   html[data-layout=pc] #fc{padding-top:14px;padding-bottom:16px;column-gap:clamp(20px,4vw,48px);padding-left:clamp(16px,3vw,40px);padding-right:clamp(16px,3vw,40px)}
   html[data-layout=pc] .fcv .cov{width:min(100%,calc(100dvh - 120px),520px)}
@@ -1771,9 +1742,6 @@ html body .ib.lk.on{color:var(--like)!important;opacity:1!important}
     html[data-layout=pc][data-dock=top] .tab{font-size:clamp(15px,3.6vw,20px)}
     html[data-layout=pc][data-dock=top] .plus,html[data-layout=pc][data-dock=top] .gear,html[data-layout=pc][data-dock=top] #cb{width:38px;height:38px}
   }
-  html[data-layout=pc][data-np=on] .grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px}
-  html[data-layout=pc][data-np=on] .grid.g3{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
-  html[data-layout=pc][data-np=on] .grid.g1{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 }
 /* v71: in a small window the volume slider is a pop-up above the speaker button (hover it, or scroll the mouse wheel over it) instead of disappearing */
 @container (max-width:900px){
@@ -2391,6 +2359,7 @@ html[data-layout=pc][data-dock=bottom] #pins.has::-webkit-scrollbar{display:none
 /* the divider is the same thin grey line as in the player bar */
 #pins::before{content:"";position:absolute;top:0;left:16px;width:auto;right:16px;height:1px;margin:0;border-radius:0;background:var(--dkline,var(--rv-hair));color:inherit;opacity:1}
 html[data-layout=pc][data-dock=bottom] #pins::before{top:6px;bottom:6px;left:0;right:auto;width:1px;height:auto}
+
 html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #pins .pin{width:calc(var(--dwf,92px) - 14px - 32px);max-width:none;border-radius:12px}
 html[data-layout=pc][data-dock=bottom] #pins .pin{width:calc(var(--dbf,70px) - 22px);height:calc(var(--dbf,70px) - 22px);aspect-ratio:1;border-radius:11px}
 #pins .pin .cov,#pins .pin .cov img{width:100%;height:100%;object-fit:cover}
@@ -2513,7 +2482,7 @@ html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb .sb.open{width:m
 /* ---------- content column ---------- */
 html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main .row,
 html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main>.chr{max-width:var(--cw)}
-html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main>.grid{width:var(--cw);max-width:calc(100% - 8px);margin-inline:auto}
+html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #main>.grid{width:100%;max-width:var(--cw);margin-inline:auto}
 
 /* ---------- Now playing panel ---------- */
 html[data-layout=pc][data-np=on] #app.hm #np{top:6px;right:calc(var(--npr,0px) + 6px);width:calc(var(--npe,310px) - 12px);bottom:calc(var(--db) + var(--nbh) + 10px);border-radius:20px}
@@ -2543,7 +2512,6 @@ html[data-layout=pc]:is([data-dock=left],[data-dock=right]):root #app:not(:has(#
 html[data-layout=pc]:is([data-dock=left],[data-dock=right])[data-np=on]:root #app.hm:not(:has(#full.open:not(.closing)))>#logo{width:44px!important;height:27px!important;top:22px!important}
 /* compact windows (like the reference, 5 covers across the content column) */
 @media (max-width:899px),(max-height:759px){
-  html[data-layout=pc][data-np=on]:is([data-dock=left],[data-dock=right]) .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 14px}
 }
 /* light mode: dark logo on the light rail, soft lyrics box */
 html[data-mode=light][data-layout=pc]:is([data-dock=left],[data-dock=right]):root #app:not(:has(#full.open:not(.closing)))>#logo,
@@ -2596,7 +2564,7 @@ html[data-layout=pc]:is([data-dock=left],[data-dock=right]) #tb .sb.open{width:m
 /* extra columns: hidden in the compact table, shown when wide */
 html[data-layout=pc] #main .row :is(.xs,.xa,.xd){display:none}
 html[data-layout=pc][data-wide=on] #main>.row.hc,
-html[data-layout=pc][data-wide=on] #main>.chr{grid-template-columns:44px 48px minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,1.5fr) 112px 92px 44px;column-gap:16px}
+html[data-layout=pc][data-wide=on] #main>.chr{grid-template-columns:32px 48px minmax(110px,2.4fr) minmax(48px,1.5fr) minmax(48px,1.5fr) minmax(60px,.9fr) 88px 34px;column-gap:12px}
 html[data-layout=pc][data-wide=on] #main>.row.hc .t>span:not(.xs):not(.xa):not(.xd){display:none}
 html[data-layout=pc][data-wide=on] #main>.row.hc .t>:is(.xs,.xa,.xd){display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html[data-layout=pc][data-wide=on] #main>.row.hc.on .t>:is(.xs,.xa,.xd){color:var(--text);opacity:.8}
@@ -2768,3 +2736,484 @@ html:has(#ov.open:not(.ctx)) #dkhandle{visibility:hidden;pointer-events:none}
 .uhr .pill{flex:none;white-space:nowrap}
 #uhl{max-height:min(52vh,420px);overflow-y:auto}
 #uhl .srow:last-child{border-bottom:0}
+
+/* Song menu: section labels, side-by-side button rows (Share / Export, edit tools) */
+.sheet .mh{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 8px 2px}
+.sheet .mh.gap{border-top:1px solid var(--line);margin-top:4px}
+.sheet .it:has(+ .mh),.sheet .it:has(+ .ir){border-bottom:0}
+.sheet .ir{display:flex;gap:8px;padding:8px 0}
+.sheet .ir.gap{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
+.sheet .ir .it.ib{flex:1;width:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border:0;border-radius:10px;background:var(--surf2)}
+.sheet .ir .it.ib .lb{flex:none}
+.sheet .ir .it.ib .ic{color:var(--mute)}
+.sheet .ir .it.ib:hover{background:rgba(128,128,128,.22)}
+.sheet .ir .it.ib:hover .ic{color:inherit}
+.sheet .it.hi .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .ir:last-child{padding-bottom:0}
+
+/* full player: artist and album / record on their own lines */
+.fti p .fl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fti p .fl2{font-size:.88em;opacity:.8;margin-top:2px}
+/* PC full player: the normalize button keeps its own position (it was static, so its "on" dot sat at the bottom middle of the screen) */
+html[data-layout=pc] #fc .ftop .ib.nmb{position:relative;inset:auto;transform:none}
+html[data-layout=pc] #fc .ftop .ib.nmb:active{transform:scale(.88)}
+
+/* PC album / playlist page: the track list uses the whole column (rows were capped at 960px and centred, which left a gap on both sides) */
+html[data-layout=pc] #main:has(>.acv) .row{max-width:none;margin-inline:0}
+html[data-layout=pc] #main:has(>.acv) .row::after{left:10px;right:10px}
+
+/* PC: clean scrollbar for the main list. The native one ran under the header and the bottom player bar, so it is replaced by a slim one that sits between them (see #vsb in modern.js) */
+html[data-layout=pc] #main{scrollbar-width:none}
+html[data-layout=pc] #main::-webkit-scrollbar{display:none;width:0;height:0}
+#vsb{position:fixed;width:12px;z-index:30;display:none;opacity:0;transition:opacity .25s;touch-action:none}
+#vsb.on{opacity:1}
+#vsb i{position:absolute;left:3px;right:3px;top:0;border-radius:6px;background:rgba(128,128,128,.5);cursor:pointer;transition:left .12s,right .12s,background-color .12s}
+#vsb:hover i,#vsb.drag i{left:1px;right:1px;background:rgba(128,128,128,.85)}
+
+
+/* ---- Now playing panel gives way to the song list: hidden when there is no room left (see npApply) ---- */
+html[data-layout=pc][data-npfit=off]{--npe:0px!important}
+html[data-layout=pc][data-npfit=off] #np{display:none!important}
+
+/* ---- roomy list area: the song list grows and the album / record has its own column (never next to the artist) ---- */
+html[data-layout=pc][data-albc=on]{--cw:min(1360px,calc(100% - 64px));--px:24px}
+html[data-layout=pc][data-albc=on] #main>.row,
+html[data-layout=pc][data-albc=on] #main>.chr{max-width:var(--cw)}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc,
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.chr{grid-template-columns:24px 40px minmax(0,2.2fr) minmax(0,1.3fr) 92px 28px;column-gap:16px}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.chr>button[data-col=a]{display:flex}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .t{display:contents}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .n,
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .th{grid-row:1/3}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .n{grid-column:1}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .th{grid-column:2}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .t>b{grid-column:3;grid-row:1}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .t>span:not(.xs):not(.xa):not(.xd){grid-column:3;grid-row:2}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .t>.xa{display:block;grid-column:4;grid-row:1/3;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc.on .t>.xa{color:var(--text);opacity:.8}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .d{grid-column:5;grid-row:1/3}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .k{grid-column:6;grid-row:1/3}
+
+/* big window (album column): song name and artist sit tight together, centred on the cover (the two grid rows were stretching apart) */
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc{grid-template-rows:auto auto;align-content:center;row-gap:0}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .t>b{align-self:end}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc .t>span:not(.xs):not(.xa):not(.xd){align-self:start}
+html[data-layout=pc][data-albc=on][data-compact=on] #main>.row.hc :is(.n,.th,.t>.xa,.d,.k){align-self:center}
+
+/* ===== Settings v2: sidebar + compact cards (replaces the old settings sheet look) =====
+   Selected / active options are filled with the accent colour. The text on the fill is picked automatically
+   (black or white, whichever reads better on that accent) and a thin ring keeps the fill visible even when
+   the accent is close to the card colour. */
+html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx{
+  --txon:var(--text);
+  --txonc:var(--bg);
+  --txring:rgba(128,128,128,.55);
+  container-type:inline-size;container-name:txs;
+  display:block;width:min(600px,100%);max-width:600px;height:min(640px,92dvh);min-height:0;max-height:92dvh;
+  padding:0;overflow:hidden;border-radius:26px 26px 0 0;
+  background:rgba(var(--sfc),.97);color:var(--text);font-size:13px;line-height:1.3;
+}
+@supports (color:color-mix(in srgb,red,blue)){
+  html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx{--txring:color-mix(in srgb,var(--text) 28%,transparent)}
+}
+html[data-layout=pc][data-ui] :is(#ov,.ovg) .sheet.setsh.tx{width:min(760px,94vw);max-width:760px;height:min(560px,86dvh);max-height:86dvh;border-radius:22px}
+
+.tx-w{display:grid;grid-template-columns:150px minmax(0,1fr);height:100%;position:relative}
+.tx-w *{box-sizing:border-box;min-width:0}
+:where(.tx-w) button{font:inherit;color:inherit;background:none;border:0;box-shadow:none;outline:0;padding:0;margin:0;cursor:pointer;border-radius:0;text-align:left;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
+:where(.tx-w) button:active{transform:none;opacity:1}
+:where(.tx-w) button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+:where(.tx-w) button:disabled{pointer-events:none}
+
+/* sidebar */
+.tx-sb{background:rgba(128,128,128,.10);padding:0 10px 12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tx-sb h3{margin:0 8px;height:58px;display:flex;align-items:center;font-size:17px;font-weight:600;letter-spacing:0;opacity:1;white-space:nowrap;color:var(--text)}
+.tx-tabs{display:flex;flex-direction:column;gap:3px}
+.tx-tb{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border-radius:10px;font-size:13px;color:var(--mute)}
+.tx-tb .ic{width:16px;height:16px;flex:none}
+.tx-tb:hover:not(.on){background:rgba(128,128,128,.16);color:var(--text)}
+.tx-tb.on{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+.tx-tb .tdot{position:absolute;top:50%;right:10px;left:auto;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 1.5px rgba(var(--sfc),1)}
+.tx-tb.on .tdot{background:var(--txonc);box-shadow:none}
+.tx-ft{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.tx-fb{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;width:100%;border-radius:16px;background:rgba(128,128,128,.16);font-size:12px;color:var(--mute);text-align:center!important}
+.tx-fb .ic{width:14px;height:14px}
+.tx-fb:hover:not(:disabled){background:rgba(128,128,128,.26);color:var(--text)}
+.tx-fb:disabled{opacity:.45}
+.tx-fb.ac{background:rgba(128,128,128,.26);color:var(--text)}
+.tx-fb.ac:hover{background:rgba(128,128,128,.38);color:var(--text)}
+.tx-ul{margin:7px 0 0;font-size:11px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* main column */
+.tx-mn{display:flex;flex-direction:column;min-height:0;padding:0 18px 0}
+.tx-mh{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between}
+.tx-mh b{font-size:15px;font-weight:600}
+.tx-x{width:30px;height:30px;flex:none;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;background:rgba(128,128,128,.16)!important;color:var(--mute)}
+.tx-x .ic{width:16px;height:16px}
+.tx-x:hover{background:rgba(128,128,128,.28)!important;color:var(--text)}
+.tx-pgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 calc(16px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+.tx-pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.tx-pg[hidden]{display:none}
+
+/* cards */
+.tx-cd{background:rgba(128,128,128,.10);border-radius:14px;padding:0 8px 8px;display:flex;flex-direction:column;overflow:hidden}
+.tx-cd[hidden]{display:none}
+.tx-cd.wide{grid-column:1/-1}
+.tx-cd h4{margin:11px 6px 5px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.tx-bd{flex:1;display:flex;flex-direction:column;justify-content:center}
+.tx-note{margin:4px 6px 0;font-size:11px;line-height:1.35;color:var(--mute)}
+.tx-note:empty{display:none}
+.tx-tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px}
+
+/* rows (buttons and switches) */
+.tx-rw{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 8px;border-radius:9px}
+.tx-rw:hover{background:rgba(128,128,128,.16)}
+.tx-rw>.ic{width:15px;height:15px;flex:none;color:var(--mute)}
+.tx-rw .l{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-rw .l small{display:block;font-size:10.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.tx-rw.two{padding-top:4px;padding-bottom:4px}
+.tx-rw .v{flex:none;max-width:48%;font-size:11px;color:var(--mute);background:rgba(128,128,128,.18);padding:2px 8px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-rw .v:empty{display:none}
+.tx-rw .v.hot{background:var(--txon);color:var(--txonc);font-weight:600}
+.tx-rw .ch{width:14px;height:14px;flex:none;color:var(--mute);transition:transform .15s}
+.tx-rw:hover .ch{transform:translateX(2px)}
+.tx-tg{position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:rgba(128,128,128,.4);transition:background-color .2s}
+.tx-tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.tx-rw[aria-checked=true] .tx-tg{background:var(--txon);box-shadow:0 0 0 1px var(--txring)}
+.tx-rw[aria-checked=true] .tx-tg::after{transform:translateX(14px);background:var(--bg)}
+.tx-rw[aria-checked=true]>.ic{color:var(--text)}
+
+/* segmented controls: the chosen option is filled with the accent colour */
+.tx-sg{display:flex;gap:3px;padding:3px;border-radius:11px;background:rgba(128,128,128,.16);overflow:hidden;width:100%}
+.tx-sg>button{flex:1 1 0;width:0;height:30px;padding:0 2px;border-radius:8px;font-size:12px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tx-sg>button .ic{width:17px;height:17px;flex:none}
+.tx-sg>button:hover:not(.on){color:var(--text);background:rgba(128,128,128,.18)}
+html[data-ui] .tx-w .tx-sg>button.on{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+html[data-ui] .tx-w .tx-sg>button{border:0;margin:0;opacity:1;flex-direction:row;background-clip:padding-box}
+html[data-ui] .tx-w .tx-sg>button.setg{background:transparent;border:0}
+html[data-ui] .tx-w .tx-sg>button.setg.on{background:var(--txon)}
+.tx-sg>button.chip{max-width:none}
+
+/* sliders */
+.tx-sl{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 6px}
+.tx-sl>span{width:84px;flex:none;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sl .rng{flex:1;margin:0;--f:var(--text)}
+.tx-sl>b{width:38px;text-align:right;font-weight:400;color:var(--mute);font-size:12px;flex:none}
+.tx-sl .rsb{width:24px;height:24px;border-radius:50%!important;display:flex;align-items:center;justify-content:center;flex:none;color:var(--mute)}
+.tx-sl .rsb .ic{width:14px;height:14px}
+.tx-sl .rsb:hover{background:rgba(128,128,128,.2)}
+.tx-sl.dflt .rsb{opacity:.25;pointer-events:none}
+
+/* theme swatches */
+.tx-w .sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 3px 3px}
+.tx-w .sw .swb{width:100%;height:24px;border-radius:8px!important;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+.tx-w .sw .swb:hover:not(.on){transform:scale(1.06)}
+.tx-w .sw .swb.on{box-shadow:inset 0 0 0 1px rgba(128,128,128,.5),0 0 0 2px rgba(var(--sfc),1),0 0 0 4px var(--text)}
+.tx-w .sw .swc{width:100%;height:24px;border-radius:8px!important}
+.tx-w .sw .swc.on{box-shadow:0 0 0 2px rgba(var(--sfc),1),0 0 0 4px var(--text)}
+.tx-w .cset>label{display:none}
+.tx-w .cset{margin:0}
+
+/* background media */
+.tx-bg{display:flex;gap:10px;align-items:center;padding:4px 4px 2px}
+.tx-bg .thumb{width:56px;flex:none}
+.tx-bg .thumb .cov{font-size:22px;border-radius:9px}
+.tx-bgb{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1}
+.tx-bgb>span{font-size:11px;color:var(--mute)}
+.tx-bgr{display:flex;flex-wrap:wrap;gap:6px}
+.tx-ad{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;background:rgba(128,128,128,.16);color:var(--mute);font-size:12px;text-align:center!important}
+.tx-ad:hover{background:rgba(128,128,128,.26);color:var(--text)}
+.tx-ad .ic{width:14px;height:14px}
+.tx-ad.dng:hover{color:#e5484d}
+
+/* performance custom list */
+.tx-w .pfl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;margin:6px 0 0}
+.tx-w .pfl[hidden]{display:none}
+.tx-w .pfr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:0 8px;border-radius:9px}
+.tx-w .pfr:hover{background:rgba(128,128,128,.16)}
+.tx-w .pft b{font-size:13px;font-weight:400}
+.tx-w .pft small{font-size:10.5px;margin-top:0}
+.tx-w .pfs{width:32px;height:18px;border-radius:9px;background:rgba(128,128,128,.4)}
+.tx-w .pfs::after{top:2px;left:2px;width:14px;height:14px}
+.tx-w .pfr.on .pfs,.tx-w .pfr[aria-checked=true] .pfs{background:var(--txon);box-shadow:0 0 0 1px var(--txring)}
+.tx-w .pfr.on .pfs::after,.tx-w .pfr[aria-checked=true] .pfs::after{transform:translateX(14px);background:var(--bg)}
+
+/* narrow (phones, small windows): tabs sit in a row on top, one column of cards */
+@container txs (max-width:559px){
+  .tx-w{display:flex;flex-direction:column}
+  .tx-sb{padding:0 12px 10px;flex:none}
+  .tx-sb h3{height:48px;margin:0 4px}
+  .tx-tabs{flex-direction:row;gap:4px}
+  .tx-tb{justify-content:center;padding:0 2px;font-size:12px}
+  .tx-tb .ic{display:none}
+  .tx-tb .tdot{top:6px;right:6px;margin:0;width:6px;height:6px}
+  .tx-ft{flex-direction:row;margin-top:10px}
+  .tx-ul{display:none}
+  .tx-mn{position:static;padding:0 12px 0;flex:1}
+  .tx-mh{position:absolute;top:9px;right:12px;height:30px;z-index:3}
+  .tx-mh b{display:none}
+  .tx-pg{grid-template-columns:minmax(0,1fr)}
+  .tx-tri{grid-template-columns:minmax(0,1fr)}
+  .tx-sl>span{width:76px}
+  .tx-w .pfl{grid-template-columns:minmax(0,1fr)}
+  .tx-pgs{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.tx-tg,.tx-tg::after,.tx-w button{transition:none}}
+
+/* title: beat the old settings heading rule */
+html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx .tx-sb h3{margin:0 8px;height:58px;font-size:17px;font-weight:600;letter-spacing:0;white-space:nowrap}
+@container txs (max-width:559px){html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx .tx-sb h3{height:48px;margin:0 4px}}
+.tx-sl>span{width:96px}
+.tx-bd{justify-content:flex-start}
+.tx-cd>.tx-bd{padding-top:0}
+
+.tx-pg{align-items:start}
+
+/* paired cards (Background + Performance mode, Sync + Device) always share the same height */
+.tx-pg>.tx-cd.eq{align-self:stretch}
+
+/* ===== v69: every popup uses the compact settings look =====
+   Small title bar, 13px text, 10px section labels, soft grey cards, 9px-radius controls.
+   Selected / active things are filled with the theme text colour (never the song colour). */
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh){
+  --txon:var(--text);--txonc:var(--bg);--txring:rgba(128,128,128,.5);
+  width:min(420px,100%);max-width:420px;max-height:92dvh;min-height:0;
+  padding:0 0 calc(10px + env(safe-area-inset-bottom,0px));
+  border:1px solid rgba(128,128,128,.28);border-bottom:0;border-radius:18px 18px 0 0;
+  background:rgba(var(--sfc),.97);color:var(--text);font-size:13px;line-height:1.3;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);scrollbar-width:thin}
+html[data-ui=modern] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh),html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh){
+  width:min(360px,92vw);max-width:360px;max-height:86dvh;padding-bottom:10px;border:1px solid rgba(128,128,128,.28);border-radius:18px}
+html[data-ui=modern] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh):has(:is(.bgs,.cld,#msl,.xed)),
+html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh):has(:is(.bgs,.cld,#msl,.xed)){width:min(420px,92vw);max-width:420px}
+/* header */
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh) .sthd{position:sticky;top:0;z-index:2;display:block;padding:0 10px 0 16px;background:rgba(var(--sfc),.97);border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh) .sth{height:46px;padding:0;gap:8px}
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh) .sth h3{font-size:14px;font-weight:600;letter-spacing:0;opacity:1;margin:0}
+html .ovx{width:28px;height:28px;background:rgba(128,128,128,.16);color:var(--mute)}
+html .ovx .ic{width:14px;height:14px}
+html[data-layout=pc] .ovx:hover,html[data-ui=modern] .ovx:hover{background:rgba(128,128,128,.28);color:var(--text)}
+html .ovb{padding:0 10px}
+/* text, labels, fields */
+html :is(#ov,.ovg) .sheet .ovb .dupn{margin:0 6px 10px;font-size:12px;line-height:1.4;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb label:not(.pk):not(.swc):not(.msrow):not(.tmc *):not(.tmb *),html :is(#ov,.ovg) .sheet .ovb .dtag{display:block;margin:10px 6px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+html :is(#ov,.ovg) .sheet .ovb input[type=text]{height:32px;padding:0 10px;border:0;border-radius:9px;font-size:13px;background:rgba(128,128,128,.16);outline:0;transition:none}
+html :is(#ov,.ovg) .sheet .ovb input[type=text]:focus{border:0;box-shadow:inset 0 0 0 1px var(--txring)}
+html :is(#ov,.ovg) .sheet .ovb .ftrow{gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .ftrow input{flex:1}
+/* buttons and chips */
+html :is(#ov,.ovg) .sheet .ovb .pill{height:28px;min-height:0;padding:0 11px;border-radius:9px;background:rgba(128,128,128,.16);color:var(--mute);font-size:12px;font-weight:500;justify-content:center;gap:6px}
+html[data-layout=pc] :is(#ov,.ovg) .sheet .ovb .pill:hover,html[data-ui=modern] :is(#ov,.ovg) .sheet .ovb .pill:hover{background:rgba(128,128,128,.26);color:var(--text);opacity:1}
+html :is(#ov,.ovg) .sheet .ovb .bt{margin:10px 0 0;gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .bt .pill{height:30px;min-height:0;padding:0 16px;font-size:12px}
+html :is(#ov,.ovg) .sheet .ovb .pill.acc{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+html :is(#ov,.ovg) .sheet .ovb .pill:is(.dg,.dgr){background:#e5484d;color:#fff;font-weight:600;box-shadow:none}
+html :is(#ov,.ovg) .sheet .ovb .chip{height:24px;padding:0 10px;border-radius:8px;background:rgba(128,128,128,.16);color:var(--mute);font-size:12px;display:inline-flex;align-items:center;max-width:200px}
+html :is(#ov,.ovg) .sheet .ovb .chip.on{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+html :is(#ov,.ovg) .sheet .ovb .chips{gap:6px;padding:6px 2px 0}
+/* menu items: one soft card per group */
+html :is(#ov,.ovg) .sheet .scd.mnu{background:rgba(128,128,128,.10);border:0;border-radius:12px;padding:0 4px 4px;margin:0 0 8px}
+html :is(#ov,.ovg) .sheet .scd.mnu .mh{padding:0;margin:9px 8px 4px;border:0;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+html :is(#ov,.ovg) .sheet .scd.mnu .it:not(.ib){min-height:32px;padding:0 8px;border:0;border-radius:9px;font-size:13px;font-weight:400;display:flex;align-items:center;gap:8px}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.hi{gap:8px}
+html :is(#ov,.ovg) .sheet .scd.mnu .it .ic{width:15px;height:15px;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.dg,html :is(#ov,.ovg) .sheet .scd.mnu .it.dg .ic{color:#e5484d}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.sel{font-weight:600}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.sel::after{width:8px;height:8px;background:var(--text);margin-left:auto}
+html :is(#ov,.ovg) .sheet .scd.mnu .it:active{opacity:1;background:rgba(128,128,128,.22)}
+html[data-layout=pc] .sheet .scd.mnu .it:hover,html[data-ui=modern] .sheet .scd.mnu .it:hover{background:rgba(128,128,128,.16)}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.hc .mc,html :is(#ov,.ovg) .sheet .scd.mnu .it.hc .mc .cov{width:24px;height:24px}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.hc .mc .cov{border-radius:6px;font-size:11px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir{padding:2px 0 0;gap:4px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir.gap{border:0;margin:0;padding-top:2px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir .it.ib{min-height:32px;padding:0 8px;border-radius:9px;background:rgba(128,128,128,.16);font-size:12px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir .it.ib .ic{width:15px;height:15px}
+/* lists and result cards */
+html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist){background:rgba(128,128,128,.10);border:0;border-radius:12px;padding:0 4px;margin:4px 0 8px}
+html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist) .it{min-height:36px;padding:3px 8px;border:0;border-radius:9px;font-size:13px}
+html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist) .it.hc .mc,html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist) .it.hc .mc .cov{width:28px;height:28px}
+html :is(#ov,.ovg) .sheet .ovb .dupc{padding:6px 8px;border:0;border-radius:12px;background:rgba(128,128,128,.10);gap:8px}
+html :is(#ov,.ovg) .sheet .ovb .dupc .th,html :is(#ov,.ovg) .sheet .ovb .dupc .th .cov{width:34px;height:34px;border-radius:7px;font-size:14px}
+html :is(#ov,.ovg) .sheet .ovb .dupc .t b{font-size:13px}
+html :is(#ov,.ovg) .sheet .ovb .dupc .t span{font-size:11px}
+html :is(#ov,.ovg) .sheet .ovb .dsum{margin:8px 6px 2px;font-size:11px;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb .dact{gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .dact button{padding:8px;gap:8px;border:0;border-radius:10px;background:rgba(128,128,128,.10);font-size:12px}
+html :is(#ov,.ovg) .sheet .ovb .dact .dai{width:28px;height:28px;border-radius:8px}
+html :is(#ov,.ovg) .sheet .ovb .srow{padding:0 8px;min-height:32px;border:0;border-radius:9px;font-size:13px;gap:8px}
+html :is(#ov,.ovg) .sheet .ovb .scd{background:rgba(128,128,128,.10);border:0;border-radius:12px;padding:0 4px 4px;margin:0 0 8px}
+html :is(#ov,.ovg) .sheet .ovb .scd>h4{margin:9px 8px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+/* picker rows (multi select, duplicates, tags) */
+html :is(#ov,.ovg) .sheet .ovb .pk{padding:6px 8px;gap:8px;border:0;border-radius:9px;font-size:13px!important}
+html :is(#ov,.ovg) .sheet .ovb .pk input{width:15px;height:15px}
+html :is(#ov,.ovg) .sheet .ovb .pk small{font-size:11px}
+html :is(#ov,.ovg) .sheet .ovb .mschips{margin:4px -10px 0;padding:2px 10px 6px;gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .mschips .chip{padding:0 6px 0 10px;font-size:12px;font-weight:500;gap:6px}
+html :is(#ov,.ovg) .sheet .ovb #msl{padding:2px 4px;max-height:44dvh}
+html :is(#ov,.ovg) .sheet .ovb .msrow{padding:6px 8px;gap:8px;border:0;border-radius:9px;font-size:13px!important}
+html :is(#ov,.ovg) .sheet .ovb .msrow input{width:15px;height:15px;border-width:1.5px}
+/* cover row, swatches, sliders */
+html :is(#ov,.ovg) .sheet .cvrow{gap:10px;padding:2px 4px}
+html :is(#ov,.ovg) .sheet .cvrow>.thumb{width:52px;height:52px;aspect-ratio:auto}
+html :is(#ov,.ovg) .sheet .cvrow>.thumb .cov{font-size:20px;border-radius:9px}
+html :is(#ov,.ovg) .sheet .cvb{flex-direction:row;flex-wrap:wrap;gap:6px}
+html :is(#ov,.ovg) .sheet .fcrow{gap:10px}
+html :is(#ov,.ovg) .sheet .fpv{width:64px}
+html :is(#ov,.ovg) .sheet .ovb .sw{gap:7px;padding:2px 2px 0}
+html :is(#ov,.ovg) .sheet .ovb .swb,html :is(#ov,.ovg) .sheet .ovb .swc{width:22px;height:22px;border-radius:7px}
+html :is(#ov,.ovg) .sheet .ovb .swb.on,html :is(#ov,.ovg) .sheet .ovb .swc.on{box-shadow:0 0 0 2px rgba(var(--sfc),1),0 0 0 4px var(--text)}
+html :is(#ov,.ovg) .sheet .ovb .fop{gap:8px;font-size:12px;margin:3px 0}
+html :is(#ov,.ovg) .sheet .ovb .bgs .fop span{width:80px}
+html :is(#ov,.ovg) .sheet .ovb .bgst{gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .rsb{width:24px;height:24px}
+html :is(#ov,.ovg) .sheet .ovb .rsb .ic{width:14px;height:14px}
+html :is(#ov,.ovg) .sheet .ovb .xed{height:150px;border:0;border-radius:10px;background:rgba(128,128,128,.10)}
+/* crop and position, make cover */
+html #crop .crp,html #cmk .cmd{background:rgba(var(--sfc),.97);border:1px solid rgba(128,128,128,.28);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:13px}
+html #crop .crp{padding:14px 14px 12px;gap:8px}
+html #crop h3,html #cmk h3{font-size:14px;font-weight:600;letter-spacing:0}
+html #cmk h3{padding:14px 16px 0}
+html #crop .dupn{margin:-2px 0 0;font-size:12px}
+html #crop .bt,html #cmk .bt{gap:6px}
+html #crop .bt .pill,html #cmk .bt .pill{height:30px;min-height:0;padding:0 16px;font-size:12px;border-radius:9px;background:rgba(128,128,128,.16);color:var(--mute);font-weight:500}
+html #crop .bt .pill.acc,html #cmk .bt .pill.acc{background:var(--text);color:var(--bg);font-weight:600;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+html #crop .pill,html #cmk .pill{height:28px;padding:0 11px;border-radius:9px;font-size:12px}
+html #cmk .cmtabs{background:rgba(128,128,128,.10);border-radius:10px;padding:3px}
+html #cmk .cmtabs .chip{padding:0 10px;height:26px;border-radius:8px;font-size:12px;display:flex;align-items:center;justify-content:center}
+html #cmk .cmtabs .chip.on{box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+html #cmk .cmg .chip{height:26px;padding:0 6px;font-size:12px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.16)}
+html #cmk .cmg .chip.on{background:var(--text);color:var(--bg)}
+html #cmk .cml{font-size:12px}
+html #cmk .cmh{font-size:11px}
+/* toast */
+:root:root .toast{border-radius:12px;padding:8px 14px;font-size:12.5px;font-weight:500;background:rgba(var(--sfc),.97);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+
+html :is(#ov,.ovg) .sheet .ovb .bgs .fop span,html :is(#ov,.ovg) .sheet .ovb .fop span{width:88px;white-space:nowrap}
+html :is(#ov,.ovg) .sheet .ovb .dact .dtx b{display:block;font-size:13px;font-weight:500}
+html :is(#ov,.ovg) .sheet .ovb .dact .dtx small,html :is(#ov,.ovg) .sheet .ovb .dact .dtx span{display:block;font-size:10.5px;color:var(--mute);font-weight:400}
+html :is(#ov,.ovg) .sheet .ovb .dact .dai{background:rgba(128,128,128,.16);color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb .dact .dai .ic{width:15px;height:15px}
+html :is(#ov,.ovg) .sheet .ovb .bgs>label,html :is(#ov,.ovg) .sheet .ovb #bgcw>label{margin-top:10px}
+/* touch screens: 16px fields (iOS zooms into smaller ones) and roomier tap targets */
+@media (pointer:coarse){
+  html :is(#ov,.ovg) .sheet .ovb input[type=text]{height:38px;font-size:16px}
+  html :is(#ov,.ovg) .sheet .ovb .pill{height:34px}
+  html :is(#ov,.ovg) .sheet .ovb .bt .pill{height:38px;padding:0 20px;font-size:13px}
+  html :is(#ov,.ovg) .sheet .ovb .chip{height:30px;font-size:13px}
+  html :is(#ov,.ovg) .sheet .scd.mnu .it:not(.ib),html :is(#ov,.ovg) .sheet .scd.mnu .ir .it.ib{min-height:40px;font-size:14px}
+  html :is(#ov,.ovg) .sheet .ovb .swb,html :is(#ov,.ovg) .sheet .ovb .swc{width:26px;height:26px}
+  html .ovx{width:32px;height:32px}
+}
+/* tick rows and device rows */
+html :is(#ov,.ovg) .sheet .ovb .pk{display:flex;align-items:center}
+html :is(#ov,.ovg) .sheet .ovb .pk input[type=checkbox]{accent-color:var(--text);margin:0}
+html :is(#ov,.ovg) .sheet .ovb .pk b{font-size:13px;font-weight:500}
+html[data-layout=pc] :is(#ov,.ovg) .sheet .ovb .pk:hover,html[data-ui=modern] :is(#ov,.ovg) .sheet .ovb .pk:hover{background:rgba(128,128,128,.12)}
+html :is(#ov,.ovg) .sheet .ovb .srow .st b{display:block;font-size:13px;font-weight:500}
+html :is(#ov,.ovg) .sheet .ovb .srow .st small{display:block;font-size:10.5px;color:var(--mute);font-weight:400}
+html :is(#ov,.ovg) .sheet .ovb .srow .sv{font-size:11px;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb .srow{padding:5px 8px}
+/* Google Drive dialog */
+html :is(#ov,.ovg) .sheet .ovb .cld .scd{padding:0 8px 8px}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd label{margin:8px 0 4px}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd input[type=text]{border-radius:9px}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd :is(b,strong){font-size:13px;font-weight:600}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd :is(p,span,small,div){font-size:12px}
+/* Ongoing shares */
+html :is(#ov,.ovg) .sheet .sth>.pill{height:28px;padding:0 12px;border-radius:9px;background:var(--txon);color:var(--txonc);font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px var(--txring);flex:none}
+html :is(#ov,.ovg) .sheet .ovb .shl{padding:0 4px 4px;margin:4px 0 8px}
+html :is(#ov,.ovg) .sheet .ovb .shr{gap:6px;padding:4px 4px 4px 8px;border:0;border-radius:9px;min-height:40px}
+html[data-layout=pc] :is(#ov,.ovg) .sheet .ovb .shr:hover,html[data-ui=modern] :is(#ov,.ovg) .sheet .ovb .shr:hover{background:rgba(128,128,128,.12)}
+html :is(#ov,.ovg) .sheet .ovb .shr .shro b{font-size:13px;font-weight:500}
+html :is(#ov,.ovg) .sheet .ovb .shr .shro small{font-size:10.5px}
+html :is(#ov,.ovg) .sheet .ovb .shr .pill{height:26px;padding:0 10px;font-size:12px;background:rgba(128,128,128,.16)}
+html :is(#ov,.ovg) .sheet .ovb .shr .pill:last-child{color:#e5484d}
+html :is(#ov,.ovg) .sheet .ovb .empty{padding:18px 8px 14px;margin:0 0 4px;font-size:12px;line-height:1.5;border-radius:12px;background:rgba(128,128,128,.10)}
+html :is(#ov,.ovg) .sheet .ovb #shall{color:#e5484d}
+
+/* PC popups: narrower card (360px) by default; the busier ones (background, cover, lyrics etc.) keep their 420px rule above */
+html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh){width:min(360px,92vw);max-width:360px}
+
+
+/* ===== motion v2 ===== */
+/* Reveal on scroll: rows waiting to be revealed */
+.rvh{opacity:0}
+/* Ripple layer (sits on top of the pressed button, clipped to its shape) */
+.rph{position:fixed;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}
+.rph i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);will-change:transform,opacity}
+/* close button: springs when pressed */
+.ovx{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),background-color .12s}
+.ovx:active{transform:scale(.86) rotate(90deg)}
+/* Menu from anchor for the player options menu (200ms from its corner, items drop in one after another) */
+.tbmp{transform:scale(.85);transition:opacity .15s ease,transform .2s cubic-bezier(.2,.9,.3,1.1),visibility 0s linear .2s}
+.tbm.open .tbmp{transition:opacity .15s ease,transform .2s cubic-bezier(.2,.9,.3,1.1),visibility 0s}
+html[data-layout=pc] .tbmp{transform:scale(.85)}
+.tbmi{opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .25s,background-color .12s}
+html[data-layout=pc] .tbmi{transform:translateY(4px)}
+.tbm.open .tbmi{opacity:1;transform:none}
+.tbm.open .tbmi:nth-child(1){transition-delay:.04s}
+.tbm.open .tbmi:nth-child(2){transition-delay:.08s}
+.tbm.open .tbmi:nth-child(3){transition-delay:.12s}
+.tbm.open .tbmi:nth-child(4){transition-delay:.16s}
+.tbm.open .tbmi:nth-child(5){transition-delay:.2s}
+.tbm.open .tbmi:nth-child(n+6){transition-delay:.24s}
+.tbm.open .tbmi:active{transform:scale(.94);transition-delay:0s}
+/* Lyric focus */
+.lys.sync .ll{--d:4;opacity:calc(.62 - var(--d)*.07);transform:scale(calc(1 - var(--d)*.012));filter:blur(calc(var(--d)*.5px));transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .45s ease}
+.lys.sync .ll.on{opacity:1;transform:scale(1.04);filter:none}
+.lys.sync .ll:not(.on):hover{filter:none}
+.lyp.free .lys.sync .ll:not(.on){opacity:.5;transform:none;filter:none}
+html[data-pgl=on] .lys.sync .ll{filter:none}
+#np .npl.sync p{--d:4;opacity:calc(.6 - var(--d)*.07);transform-origin:0 50%;transform:scale(calc(1 - var(--d)*.01));transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+#np .npl.sync p.on{opacity:1;transform:scale(1.02)}
+#np .npl.sync p:hover{opacity:.75}
+#np .npl.sync p.on:hover{opacity:1}
+@media (prefers-reduced-motion:reduce){.ovx,.tbmi,.lys.sync .ll,#np .npl.sync p{transition:none}}
+
+/* ===== artist name: brighter and bolder, title dimmed =====
+   The main artist (class art) is full-strength and medium weight; in the players the song title steps back a little.
+   Featuring artists are not marked with class art, so they stay plain. */
+.art{font-weight:500}
+.row .art{color:color-mix(in srgb,var(--text) 80%,transparent)!important;font-weight:400}/* lists: the title leads, the main artist is a clear second step, featuring artists stay muted */
+/* selection mode: the main artist is a plain span.art (not a link), so it must stay inline or "feat. ..." drops to a new line */
+.row .t span.art{display:inline!important;overflow:visible;text-overflow:clip}
+#full .art{color:#fff!important}
+:is(#mini,#np,#npb) .art{color:var(--text)!important}
+#full .fti h2{color:rgba(255,255,255,.72)}
+:is(#mt,#npt,#nbt){color:color-mix(in srgb,var(--text) 72%,transparent)}
+
+/* pinned folder in the navigation bar: folder silhouette (outline + tab on the top left) in the folder's colour */
+html[data-layout=pc] #pins .pin.pf{overflow:visible;box-sizing:border-box;border:2px solid rgb(var(--fa,var(--ac)));background:transparent;box-shadow:none}
+html[data-layout=pc] #pins .pin.pf.on{box-shadow:none}
+html[data-layout=pc] #pins .pin.pf::before{content:"";position:absolute;left:8px;top:-8px;width:40%;height:8px;border-radius:6px 6px 0 0;background:rgb(var(--fa,var(--ac)));pointer-events:none}
+html[data-layout=pc] #pins .pin.pf .pft{overflow:hidden;border-radius:10px}
+/* the unfolded folder group in the navigation bar inherited the picker-row underline from the generic .pk rule: no line under the last pin */
+#pins .pk{border-bottom:0!important;padding:2px 0 0;margin:0!important;font-size:inherit!important}
+
+/* queue window (qset): a full-screen catcher behind it, so nothing on the page underneath can be hovered, pressed or scrolled while it is open. A press on it closes the window. */
+#qscrim{position:fixed;inset:0;z-index:19;display:none;background:transparent;cursor:default}
+#app:has(#qp.qset.open) #qscrim{display:block}
+html:has(#qp.qset.open) :is(#dkhandle,#vsb){pointer-events:none}
+
+/* expanded player: soft glow on the seek bar playhead (the times are untouched) */
+.fsk .seek::-webkit-slider-thumb{box-shadow:0 0 6px 1px rgba(255,255,255,.55),0 0 14px 3px rgba(255,255,255,.25)}
+.fsk .seek::-moz-range-thumb{box-shadow:0 0 6px 1px rgba(255,255,255,.55),0 0 14px 3px rgba(255,255,255,.25)}
+
+/* expanded player: soft glow along the part of the seek line that has already played */
+.fsk{position:relative}
+.fsk .skg{position:absolute;left:0;top:11.5px;height:3px;width:var(--p,0%);max-width:100%;border-radius:3px;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.6),0 0 14px 2px rgba(255,255,255,.3);pointer-events:none}
+@media (pointer:coarse){.fsk .skg{top:19px;height:6px}}
+
+/* player background: mirrored copies around a moved / zoomed-out picture */
+.bmc{position:absolute;width:100%;height:100%;background:inherit;pointer-events:none}
+.bgs .bgmr{padding:8px 2px;border-bottom:0;margin-top:4px}
+.bgs .bgmr b{font-size:13px;font-weight:600}
+.bgs .bgmr small{font-size:12px}
+
+/* Now playing panel: Resync pill over the bottom of the lyrics, shown after scrolling away */
+#np .npsync{position:absolute;left:50%;bottom:24px;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:6px;height:36px;padding:0 15px 0 12px;border-radius:18px;background:#fff;color:#000;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s ease,transform .25s cubic-bezier(.22,.8,.24,1),visibility 0s linear .25s}
+#np.free .npsync{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#np.nol .npsync{display:none}
+#np.free .npl p{opacity:.55;transform:none}
+#np.free .npl p.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#np .npsync{transition:none}}

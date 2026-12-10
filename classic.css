@@ -619,9 +619,6 @@ html:not([data-layout=pc]) .fbot .fvol{max-width:150px}
 .rsb .ic{width:16px;height:16px}
 .rsb:active{transform:scale(.85)}
 .fop.dflt .rsb{opacity:.25;pointer-events:none}
-.fxcv{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:-1}
-.fxpv{position:relative;isolation:isolate;height:170px;margin:4px 0 8px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:rgba(128,128,128,.12)}
-.fxpv .cov{width:92px;height:92px;font-size:36px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 .bgs .fop.fx span{width:88px}
 .chip.mt2{opacity:.55}.chip.mt2.on{opacity:1}
 /* v21: big player volume = one centred unit (icon + bar) that fills the space between the side buttons and never overlaps them */
@@ -648,14 +645,6 @@ html[data-layout=pc] #fc .ftop .fnm{order:4}
 .nmb.busy .ic{animation:nmp .9s ease-in-out infinite}
 @keyframes nmp{50%{opacity:.25}}
 /* v19: frequency picker (EQ style) */
-.fxeq{position:relative;border-radius:14px;overflow:hidden;background:rgba(128,128,128,.12);margin-top:4px;touch-action:none;-webkit-user-select:none;user-select:none}
-.fxeq canvas{display:block;width:100%;height:190px;touch-action:none;cursor:crosshair;color:var(--text)}
-.fxhint{margin:6px 2px 0;font-size:11px;line-height:1.35;color:var(--mute)}
-.fxtab{display:inline-flex;align-items:center;gap:7px}
-.fxtab i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.fxtab.mu{opacity:.55}.fxtab.mu i{opacity:.45}
-.fxhz{display:flex;gap:10px}.fxhz>div{flex:1;min-width:0}
-.fxhz label{margin-top:8px}
 .chip[disabled]{opacity:.35;pointer-events:none}
 
 /* settings button + sheet */
@@ -687,7 +676,7 @@ html[data-layout=pc] .setg:hover{border-color:var(--mute)}
 html[data-layout=pc] .pill:hover{opacity:.85}
 html[data-layout=pc] #mini{left:max(16px,calc(50% - 250px));right:max(16px,calc(50% - 250px));bottom:18px}
 html[data-layout=pc] #selbar{left:max(16px,calc(50% - 320px));right:max(16px,calc(50% - 320px));bottom:18px}
-html[data-layout=pc] #ov{align-items:center}
+html[data-layout=pc] :is(#ov,.ovg){align-items:center}
 html[data-layout=pc] .sheet{max-width:520px}
 html[data-layout=pc] #qp{left:auto;width:min(480px,100%);border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.25)}
 html[data-layout=pc] ::-webkit-scrollbar{width:10px}
@@ -791,7 +780,6 @@ input::placeholder{color:var(--mute);opacity:1}
 /* v11: clean beat effects, narrower symmetric content, tidy album/playlist header, compact symmetric full player */
 #fc{overflow:visible}
 .fti h2{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere;line-height:1.2}
-.fcv>.fxcv{position:fixed;left:0;top:0}
 .pcx{display:none}
 html[data-layout=pc]{--hx:max(clamp(28px,4vw,72px),calc((100% - 1640px)/2));--px:max(24px,calc((100% - 820px)/2))}
 html[data-layout=pc] header{padding-left:var(--hx);padding-right:var(--hx)}
@@ -1164,10 +1152,10 @@ html[data-layout=pc] .msact:hover{filter:brightness(1.12)}
 #dz.one div[data-z=rep]{display:none}
 @media (max-width:640px){#dz{flex-direction:column}}
 /* settings: one large panel with sections */
-#ov .sheet.setsh{max-width:520px;width:min(520px,100%);max-height:92dvh;min-height:min(600px,82dvh);padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:rgba(var(--sfc),.94)}
+:is(#ov,.ovg) .sheet.setsh{max-width:520px;width:min(520px,100%);max-height:92dvh;min-height:min(600px,82dvh);padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:rgba(var(--sfc),.94)}
 .sthd{position:sticky;top:0;z-index:5;background:rgba(var(--sfc),.97);padding:6px 22px 12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .sth{display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px}
-#ov .sheet.setsh h3{margin:0;font-size:24px;font-weight:800;opacity:1;white-space:normal;letter-spacing:-.01em}
+:is(#ov,.ovg) .sheet.setsh h3{margin:0;font-size:24px;font-weight:800;opacity:1;white-space:normal;letter-spacing:-.01em}
 .stt{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(128,128,128,.14)}
 .stt button{flex:1;padding:10px 4px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mute);background:transparent;transition:background-color .2s,color .2s}
 .stt button.on{background:var(--text);color:var(--bg)}
@@ -1195,7 +1183,7 @@ html[data-layout=pc] .msact:hover{filter:brightness(1.12)}
 .srow[aria-checked=true] .stog::after{transform:translateX(19px)}
 
 /* settings in PC mode: centred window with a sidebar */
-html[data-layout=pc] #ov .sheet.setsh{max-width:900px;width:min(900px,92vw);height:min(660px,86dvh);min-height:0;max-height:86dvh;padding:0;border-radius:24px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+html[data-layout=pc] :is(#ov,.ovg) .sheet.setsh{max-width:900px;width:min(900px,92vw);height:min(660px,86dvh);min-height:0;max-height:86dvh;padding:0;border-radius:24px;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
 html[data-layout=pc] .sthd{grid-column:1;grid-row:1;position:static;display:flex;flex-direction:column;padding:22px 14px;background:rgba(128,128,128,.08);border-right:1px solid var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-layout=pc] .sth{padding:0 8px 18px}
 html[data-layout=pc] .stt{flex-direction:column;gap:2px;padding:0;background:none}
@@ -1592,7 +1580,7 @@ html[data-layout=pc] #qp #ql .scd .row:hover{background:rgba(128,128,128,.08)}
 #qp #ql>.empty{padding:28px 20px}
 
 /* ===== v65: transition curve editor ===== */
-#ov [hidden]{display:none!important}
+:is(#ov,.ovg) [hidden]{display:none!important}
 .xed{width:100%;height:176px;display:block;margin:10px 0 4px;color:rgb(var(--ac));touch-action:none;border-radius:14px;background:rgba(var(--bgc),.5);border:1px solid var(--line);cursor:crosshair}
 .xro{min-height:18px;margin:0 2px 2px;font-size:12px;color:var(--mute);white-space:pre;font-variant-numeric:tabular-nums}
 #xf-cu{margin-top:2px}
@@ -2307,3 +2295,584 @@ html:not([data-layout=pc]) #main .row.sg .k{width:32px;height:32px;margin-right:
 .uhr .pill{flex:none;white-space:nowrap}
 #uhl{max-height:min(52vh,420px);overflow-y:auto}
 #uhl .srow:last-child{border-bottom:0}
+
+/* Song menu: section labels, side-by-side button rows (Share / Export, edit tools) */
+.sheet .mh{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:12px 8px 2px}
+.sheet .mh.gap{border-top:1px solid var(--line);margin-top:4px}
+.sheet .it:has(+ .mh),.sheet .it:has(+ .ir){border-bottom:0}
+.sheet .ir{display:flex;gap:8px;padding:8px 0}
+.sheet .ir.gap{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
+.sheet .ir .it.ib{flex:1;width:auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border:0;border-radius:10px;background:var(--surf2)}
+.sheet .ir .it.ib .lb{flex:none}
+.sheet .ir .it.ib .ic{color:var(--mute)}
+.sheet .ir .it.ib:hover{background:rgba(128,128,128,.22)}
+.sheet .ir .it.ib:hover .ic{color:inherit}
+.sheet .it.hi .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .ir:last-child{padding-bottom:0}
+
+
+/* ===== v3.36 NEW PHONE LAYOUT =====
+   Header: round translucent + / cloud / gear over a black gradient. Bottom: slim icon bar over a black gradient (playlists, songs, albums).
+   Mini player: narrower, with the combined heart button. Songs: a search bar above the list, revealed by scrolling fully up. */
+html[data-layout=phone]{--sbh:60px;--shd:0,0,0}
+html[data-layout=phone][data-theme=light]{--shd:var(--bgc)}
+@media (prefers-color-scheme:light){html[data-layout=phone]:not([data-theme=dark]):not([data-theme=custom]){--shd:var(--bgc)}}
+html[data-layout=phone] #logo{display:none}
+html[data-layout=phone] #top{background:linear-gradient(rgba(var(--shd),.95),rgba(var(--shd),.72) 55%,rgba(var(--shd),0));-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;padding-bottom:16px}
+html[data-layout=phone] header{padding:8px 12px 0}
+html[data-layout=phone][data-ic=on] :is(#ihl,#ihr)>:is(#plus,#cb,#gear){width:40px;height:40px;border-radius:50%;background:rgb(38,33,32)!important;color:#fff;border:0;box-shadow:none}
+html[data-layout=phone][data-ic=on] :is(#ihl,#ihr)>:is(#plus,#cb,#gear):active{background:rgb(52,45,44)!important}
+/* bottom bar */
+html[data-layout=phone][data-dock=bottom] #dock{position:absolute!important;left:0;right:0;bottom:0;height:var(--db)!important;padding:0 0 6px!important;border:0!important;background:linear-gradient(rgba(var(--shd),0),rgba(var(--shd),.8) 38%,rgb(var(--shd)))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:flex-end!important;justify-content:center!important}
+html[data-layout=phone][data-dock=bottom] #dock .tabs{flex:none!important;max-width:none!important;gap:34px!important;align-items:center!important}
+html[data-layout=phone][data-dock=bottom] #dock .tab{flex:none!important;width:56px!important;height:28px!important;min-height:0!important;padding:0!important;border-radius:10px!important}
+html[data-layout=phone][data-dock=bottom] #dock .tab .tic{width:18px;height:18px}
+html[data-layout=phone] #main{padding-bottom:calc(var(--db) + 28px)}
+html[data-layout=phone] #app.hm #main{padding-bottom:calc(var(--db) + 214px)}
+/* mini player */
+html[data-layout=phone] #mini{left:26px;right:26px;bottom:calc(var(--db) - 2px);border-radius:24px}
+html[data-layout=phone] #mshow{bottom:calc(var(--db) - 2px)}
+html[data-layout=phone] #mini .ib.one{display:flex}
+html[data-layout=phone] #mini .ib.lk,html[data-layout=phone] #mini [data-act=minialbum],html[data-layout=phone] #mini [data-act=miniplaylist]{display:none!important}
+/* search bar above the song list (scrolls with it) */
+html[data-layout=phone] :is(#tb,#tbx):not(.show){display:none}
+html[data-layout=phone] :is(#tb,#tbx).show{position:absolute;left:0;right:0;top:var(--tp,64px);height:var(--sbh);max-height:var(--sbh);padding:8px 14px;gap:10px;align-items:center;overflow:visible;opacity:1;visibility:visible;pointer-events:auto;z-index:3;transform:translateY(var(--y,0px));clip-path:inset(var(--c,0px) 0 0 0);transition:none}
+html[data-layout=phone] #app:has(:is(#tb,#tbx).show) #main{padding-top:calc(var(--tp,64px) + 6px + var(--sbh))}
+html[data-layout=phone] #app:has(:is(#tb,#tbx).show) #main::after{content:"";display:block;height:var(--sbsp,0px)}
+html[data-layout=phone] #tb .sb{flex:1;width:auto!important;min-width:0;height:44px;border-radius:12px;background:rgba(128,128,128,.2)}
+html[data-layout=phone] #tb .sb input{display:block}
+html[data-layout=phone] #tb .sb .sbi{pointer-events:none}
+html[data-layout=phone] #tb .sb:has(#sq:not(:placeholder-shown)) .sbx{display:flex}
+html[data-layout=phone] #tb #selbtn,html[data-layout=phone] #tb #flt{width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}
+/* same grey for the active section in the bottom bar */
+html[data-layout=phone][data-dock=bottom] #dock .tab.on{background:rgb(38,33,32)!important}
+/* artist name stands out in the song rows and the mini player */
+html[data-layout=phone] :is(#main .row,#mini) .t em.wh{font-style:normal;font-weight:600;color:var(--text)}
+html[data-layout=phone] :is(#main .row,#mini) .t em.wh .alink{color:inherit!important;font-weight:inherit!important;text-decoration:none!important}
+/* v3.36b: no song colour on the header buttons; grey artist; aligned like buttons; tools bar for Albums / Playlists */
+html[data-layout=phone][data-hdac=on] :is(#plus,#cb,#gear){color:#fff!important}
+html[data-layout=phone][data-ic=on] :is(#ihl,#ihr)>:is(#plus,#cb,#gear){color:#fff!important}
+html[data-layout=phone] :is(#main .row,#mini) .t em.wh{color:#b9b3b0}
+/* the like buttons sit in one straight column: the lyrics slot always keeps its width */
+html[data-layout=phone] #main .row.sg .d::before{width:12px!important}
+html[data-layout=phone] #main .row .d .lkb{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+html[data-layout=phone] #main .row .d .lyb{width:12px;justify-content:center;flex:none;margin:0}
+html[data-layout=phone] #main .row .d .tm{min-width:4.6ch}
+/* Albums / Playlists: three equal round buttons, centred, in the bar above the list */
+html[data-layout=phone] #tbx.show{justify-content:center}
+html[data-layout=phone] #tbx .abar{margin:0!important;padding:0!important;gap:18px;justify-content:center;flex:none;width:auto}
+html[data-layout=phone] #tbx .abar .ab{width:44px;height:44px;border-radius:50%;background:rgb(38,33,32);color:#fff;padding:0;display:flex;align-items:center;justify-content:center}
+html[data-layout=phone] #tbx .abar .ab.acc{background:var(--text);color:var(--bg)}
+/* same grey round buttons on album / playlist pages */
+html[data-layout=phone] #fb .abar .back,html[data-layout=phone] #fb .abar .ab{width:40px;height:40px;border-radius:50%;background:rgb(38,33,32);color:#fff}
+html[data-layout=phone] #fb .abar .ab.acc{background:var(--text);color:var(--bg)}
+html[data-layout=phone] #fb .abar .abtns{gap:10px}
+/* v3.36c: select button in the header (left of the cloud); no cover size / reorder buttons; old select buttons hidden */
+html[data-layout=phone] #hsel{width:40px;height:40px;border-radius:50%;background:rgb(38,33,32);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;padding:0;margin:0}
+html[data-layout=phone] #hsel:active{background:rgb(52,45,44)}
+html[data-layout=phone] #hsel.on{background:var(--text);color:var(--bg)}
+html[data-layout=phone] #tb #selbtn,html[data-layout=phone] #fb :is([data-act=select],[data-act=gselect],[data-act=fszmenu],[data-act=reorder]){display:none!important}
+
+/* ---- phone: no select / cloud buttons in the header (select = hold 2 fingers for 1 s on a list item; Google Drive sync is in Settings) ---- */
+html[data-layout=phone] :is(#hsel,#cb){display:none!important}
+/* album / playlist page: back and 3 dots match the header buttons (same size, same side margins), with room from the top */
+html[data-layout=phone] #fb .abar:not(.fbr){padding:14px 12px 8px}
+html[data-layout=phone] #fb .abar:not(.fbr) .back,html[data-layout=phone] #fb .abar:not(.fbr) .ab{width:44px;height:44px}
+
+/* full player: artist and album / record on their own lines */
+.fti p .fl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fti p .fl2{font-size:.88em;opacity:.8;margin-top:2px}
+/* PC full player: the normalize button keeps its own position (it was static, so its "on" dot sat at the bottom middle of the screen) */
+html[data-layout=pc] #fc .ftop .ib.nmb{position:relative}
+
+/* ===== Settings v2: sidebar + compact cards (replaces the old settings sheet look) =====
+   Selected / active options are filled with the accent colour. The text on the fill is picked automatically
+   (black or white, whichever reads better on that accent) and a thin ring keeps the fill visible even when
+   the accent is close to the card colour. */
+html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx{
+  --txon:var(--text);
+  --txonc:var(--bg);
+  --txring:rgba(128,128,128,.55);
+  container-type:inline-size;container-name:txs;
+  display:block;width:min(600px,100%);max-width:600px;height:min(640px,92dvh);min-height:0;max-height:92dvh;
+  padding:0;overflow:hidden;border-radius:26px 26px 0 0;
+  background:rgba(var(--sfc),.97);color:var(--text);font-size:13px;line-height:1.3;
+}
+@supports (color:color-mix(in srgb,red,blue)){
+  html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx{--txring:color-mix(in srgb,var(--text) 28%,transparent)}
+}
+html[data-layout=pc][data-ui] :is(#ov,.ovg) .sheet.setsh.tx{width:min(760px,94vw);max-width:760px;height:min(560px,86dvh);max-height:86dvh;border-radius:22px}
+
+.tx-w{display:grid;grid-template-columns:150px minmax(0,1fr);height:100%;position:relative}
+.tx-w *{box-sizing:border-box;min-width:0}
+:where(.tx-w) button{font:inherit;color:inherit;background:none;border:0;box-shadow:none;outline:0;padding:0;margin:0;cursor:pointer;border-radius:0;text-align:left;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
+:where(.tx-w) button:active{transform:none;opacity:1}
+:where(.tx-w) button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+:where(.tx-w) button:disabled{pointer-events:none}
+
+/* sidebar */
+.tx-sb{background:rgba(128,128,128,.10);padding:0 10px 12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tx-sb h3{margin:0 8px;height:58px;display:flex;align-items:center;font-size:17px;font-weight:600;letter-spacing:0;opacity:1;white-space:nowrap;color:var(--text)}
+.tx-tabs{display:flex;flex-direction:column;gap:3px}
+.tx-tb{position:relative;display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border-radius:10px;font-size:13px;color:var(--mute)}
+.tx-tb .ic{width:16px;height:16px;flex:none}
+.tx-tb:hover:not(.on){background:rgba(128,128,128,.16);color:var(--text)}
+.tx-tb.on{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+.tx-tb .tdot{position:absolute;top:50%;right:10px;left:auto;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 1.5px rgba(var(--sfc),1)}
+.tx-tb.on .tdot{background:var(--txonc);box-shadow:none}
+.tx-ft{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.tx-fb{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;width:100%;border-radius:16px;background:rgba(128,128,128,.16);font-size:12px;color:var(--mute);text-align:center!important}
+.tx-fb .ic{width:14px;height:14px}
+.tx-fb:hover:not(:disabled){background:rgba(128,128,128,.26);color:var(--text)}
+.tx-fb:disabled{opacity:.45}
+.tx-fb.ac{background:rgba(128,128,128,.26);color:var(--text)}
+.tx-fb.ac:hover{background:rgba(128,128,128,.38);color:var(--text)}
+.tx-ul{margin:7px 0 0;font-size:11px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* main column */
+.tx-mn{display:flex;flex-direction:column;min-height:0;padding:0 18px 0}
+.tx-mh{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between}
+.tx-mh b{font-size:15px;font-weight:600}
+.tx-x{width:30px;height:30px;flex:none;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;background:rgba(128,128,128,.16)!important;color:var(--mute)}
+.tx-x .ic{width:16px;height:16px}
+.tx-x:hover{background:rgba(128,128,128,.28)!important;color:var(--text)}
+.tx-pgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 calc(16px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+.tx-pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.tx-pg[hidden]{display:none}
+
+/* cards */
+.tx-cd{background:rgba(128,128,128,.10);border-radius:14px;padding:0 8px 8px;display:flex;flex-direction:column;overflow:hidden}
+.tx-cd[hidden]{display:none}
+.tx-cd.wide{grid-column:1/-1}
+.tx-cd h4{margin:11px 6px 5px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.tx-bd{flex:1;display:flex;flex-direction:column;justify-content:center}
+.tx-note{margin:4px 6px 0;font-size:11px;line-height:1.35;color:var(--mute)}
+.tx-note:empty{display:none}
+.tx-tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:4px}
+
+/* rows (buttons and switches) */
+.tx-rw{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 8px;border-radius:9px}
+.tx-rw:hover{background:rgba(128,128,128,.16)}
+.tx-rw>.ic{width:15px;height:15px;flex:none;color:var(--mute)}
+.tx-rw .l{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-rw .l small{display:block;font-size:10.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.tx-rw.two{padding-top:4px;padding-bottom:4px}
+.tx-rw .v{flex:none;max-width:48%;font-size:11px;color:var(--mute);background:rgba(128,128,128,.18);padding:2px 8px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-rw .v:empty{display:none}
+.tx-rw .v.hot{background:var(--txon);color:var(--txonc);font-weight:600}
+.tx-rw .ch{width:14px;height:14px;flex:none;color:var(--mute);transition:transform .15s}
+.tx-rw:hover .ch{transform:translateX(2px)}
+.tx-tg{position:relative;flex:none;width:32px;height:18px;border-radius:9px;background:rgba(128,128,128,.4);transition:background-color .2s}
+.tx-tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.tx-rw[aria-checked=true] .tx-tg{background:var(--txon);box-shadow:0 0 0 1px var(--txring)}
+.tx-rw[aria-checked=true] .tx-tg::after{transform:translateX(14px);background:var(--bg)}
+.tx-rw[aria-checked=true]>.ic{color:var(--text)}
+
+/* segmented controls: the chosen option is filled with the accent colour */
+.tx-sg{display:flex;gap:3px;padding:3px;border-radius:11px;background:rgba(128,128,128,.16);overflow:hidden;width:100%}
+.tx-sg>button{flex:1 1 0;width:0;height:30px;padding:0 2px;border-radius:8px;font-size:12px;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.tx-sg>button .ic{width:17px;height:17px;flex:none}
+.tx-sg>button:hover:not(.on){color:var(--text);background:rgba(128,128,128,.18)}
+html[data-ui] .tx-w .tx-sg>button.on{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+html[data-ui] .tx-w .tx-sg>button{border:0;margin:0;opacity:1;flex-direction:row;background-clip:padding-box}
+html[data-ui] .tx-w .tx-sg>button.setg{background:transparent;border:0}
+html[data-ui] .tx-w .tx-sg>button.setg.on{background:var(--txon)}
+.tx-sg>button.chip{max-width:none}
+
+/* sliders */
+.tx-sl{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 6px}
+.tx-sl>span{width:84px;flex:none;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-sl .rng{flex:1;margin:0;--f:var(--text)}
+.tx-sl>b{width:38px;text-align:right;font-weight:400;color:var(--mute);font-size:12px;flex:none}
+.tx-sl .rsb{width:24px;height:24px;border-radius:50%!important;display:flex;align-items:center;justify-content:center;flex:none;color:var(--mute)}
+.tx-sl .rsb .ic{width:14px;height:14px}
+.tx-sl .rsb:hover{background:rgba(128,128,128,.2)}
+.tx-sl.dflt .rsb{opacity:.25;pointer-events:none}
+
+/* theme swatches */
+.tx-w .sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:8px 3px 3px}
+.tx-w .sw .swb{width:100%;height:24px;border-radius:8px!important;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+.tx-w .sw .swb:hover:not(.on){transform:scale(1.06)}
+.tx-w .sw .swb.on{box-shadow:inset 0 0 0 1px rgba(128,128,128,.5),0 0 0 2px rgba(var(--sfc),1),0 0 0 4px var(--text)}
+.tx-w .sw .swc{width:100%;height:24px;border-radius:8px!important}
+.tx-w .sw .swc.on{box-shadow:0 0 0 2px rgba(var(--sfc),1),0 0 0 4px var(--text)}
+.tx-w .cset>label{display:none}
+.tx-w .cset{margin:0}
+
+/* background media */
+.tx-bg{display:flex;gap:10px;align-items:center;padding:4px 4px 2px}
+.tx-bg .thumb{width:56px;flex:none}
+.tx-bg .thumb .cov{font-size:22px;border-radius:9px}
+.tx-bgb{display:flex;flex-direction:column;gap:6px;align-items:flex-start;flex:1}
+.tx-bgb>span{font-size:11px;color:var(--mute)}
+.tx-bgr{display:flex;flex-wrap:wrap;gap:6px}
+.tx-ad{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;background:rgba(128,128,128,.16);color:var(--mute);font-size:12px;text-align:center!important}
+.tx-ad:hover{background:rgba(128,128,128,.26);color:var(--text)}
+.tx-ad .ic{width:14px;height:14px}
+.tx-ad.dng:hover{color:#e5484d}
+
+/* performance custom list */
+.tx-w .pfl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;margin:6px 0 0}
+.tx-w .pfl[hidden]{display:none}
+.tx-w .pfr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:32px;padding:0 8px;border-radius:9px}
+.tx-w .pfr:hover{background:rgba(128,128,128,.16)}
+.tx-w .pft b{font-size:13px;font-weight:400}
+.tx-w .pft small{font-size:10.5px;margin-top:0}
+.tx-w .pfs{width:32px;height:18px;border-radius:9px;background:rgba(128,128,128,.4)}
+.tx-w .pfs::after{top:2px;left:2px;width:14px;height:14px}
+.tx-w .pfr.on .pfs,.tx-w .pfr[aria-checked=true] .pfs{background:var(--txon);box-shadow:0 0 0 1px var(--txring)}
+.tx-w .pfr.on .pfs::after,.tx-w .pfr[aria-checked=true] .pfs::after{transform:translateX(14px);background:var(--bg)}
+
+/* narrow (phones, small windows): tabs sit in a row on top, one column of cards */
+@container txs (max-width:559px){
+  .tx-w{display:flex;flex-direction:column}
+  .tx-sb{padding:0 12px 10px;flex:none}
+  .tx-sb h3{height:48px;margin:0 4px}
+  .tx-tabs{flex-direction:row;gap:4px}
+  .tx-tb{justify-content:center;padding:0 2px;font-size:12px}
+  .tx-tb .ic{display:none}
+  .tx-tb .tdot{top:6px;right:6px;margin:0;width:6px;height:6px}
+  .tx-ft{flex-direction:row;margin-top:10px}
+  .tx-ul{display:none}
+  .tx-mn{position:static;padding:0 12px 0;flex:1}
+  .tx-mh{position:absolute;top:9px;right:12px;height:30px;z-index:3}
+  .tx-mh b{display:none}
+  .tx-pg{grid-template-columns:minmax(0,1fr)}
+  .tx-tri{grid-template-columns:minmax(0,1fr)}
+  .tx-sl>span{width:76px}
+  .tx-w .pfl{grid-template-columns:minmax(0,1fr)}
+  .tx-pgs{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){.tx-tg,.tx-tg::after,.tx-w button{transition:none}}
+
+/* title: beat the old settings heading rule */
+html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx .tx-sb h3{margin:0 8px;height:58px;font-size:17px;font-weight:600;letter-spacing:0;white-space:nowrap}
+@container txs (max-width:559px){html[data-ui] :is(#ov,.ovg) .sheet.setsh.tx .tx-sb h3{height:48px;margin:0 4px}}
+.tx-sl>span{width:96px}
+.tx-bd{justify-content:flex-start}
+.tx-cd>.tx-bd{padding-top:0}
+
+.tx-pg{align-items:start}
+
+/* paired cards (Background + Performance mode, Sync + Device) always share the same height */
+.tx-pg>.tx-cd.eq{align-self:stretch}
+
+/* ===== v69: every popup uses the compact settings look =====
+   Small title bar, 13px text, 10px section labels, soft grey cards, 9px-radius controls.
+   Selected / active things are filled with the theme text colour (never the song colour). */
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh){
+  --txon:var(--text);--txonc:var(--bg);--txring:rgba(128,128,128,.5);
+  width:min(420px,100%);max-width:420px;max-height:92dvh;min-height:0;
+  padding:0 0 calc(10px + env(safe-area-inset-bottom,0px));
+  border:1px solid rgba(128,128,128,.28);border-bottom:0;border-radius:18px 18px 0 0;
+  background:rgba(var(--sfc),.97);color:var(--text);font-size:13px;line-height:1.3;
+  box-shadow:0 14px 40px rgba(0,0,0,.35);scrollbar-width:thin}
+html[data-ui=modern] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh),html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh){
+  width:min(360px,92vw);max-width:360px;max-height:86dvh;padding-bottom:10px;border:1px solid rgba(128,128,128,.28);border-radius:18px}
+html[data-ui=modern] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh):has(:is(.bgs,.cld,#msl,.xed)),
+html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh):has(:is(.bgs,.cld,#msl,.xed)){width:min(420px,92vw);max-width:420px}
+/* header */
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh) .sthd{position:sticky;top:0;z-index:2;display:block;padding:0 10px 0 16px;background:rgba(var(--sfc),.97);border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh) .sth{height:46px;padding:0;gap:8px}
+html :is(#ov:not(.ctx),.ovg) .sheet:not(.setsh) .sth h3{font-size:14px;font-weight:600;letter-spacing:0;opacity:1;margin:0}
+html .ovx{width:28px;height:28px;background:rgba(128,128,128,.16);color:var(--mute)}
+html .ovx .ic{width:14px;height:14px}
+html[data-layout=pc] .ovx:hover,html[data-ui=modern] .ovx:hover{background:rgba(128,128,128,.28);color:var(--text)}
+html .ovb{padding:0 10px}
+/* text, labels, fields */
+html :is(#ov,.ovg) .sheet .ovb .dupn{margin:0 6px 10px;font-size:12px;line-height:1.4;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb label:not(.pk):not(.swc):not(.msrow):not(.tmc *):not(.tmb *),html :is(#ov,.ovg) .sheet .ovb .dtag{display:block;margin:10px 6px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+html :is(#ov,.ovg) .sheet .ovb input[type=text]{height:32px;padding:0 10px;border:0;border-radius:9px;font-size:13px;background:rgba(128,128,128,.16);outline:0;transition:none}
+html :is(#ov,.ovg) .sheet .ovb input[type=text]:focus{border:0;box-shadow:inset 0 0 0 1px var(--txring)}
+html :is(#ov,.ovg) .sheet .ovb .ftrow{gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .ftrow input{flex:1}
+/* buttons and chips */
+html :is(#ov,.ovg) .sheet .ovb .pill{height:28px;min-height:0;padding:0 11px;border-radius:9px;background:rgba(128,128,128,.16);color:var(--mute);font-size:12px;font-weight:500;justify-content:center;gap:6px}
+html[data-layout=pc] :is(#ov,.ovg) .sheet .ovb .pill:hover,html[data-ui=modern] :is(#ov,.ovg) .sheet .ovb .pill:hover{background:rgba(128,128,128,.26);color:var(--text);opacity:1}
+html :is(#ov,.ovg) .sheet .ovb .bt{margin:10px 0 0;gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .bt .pill{height:30px;min-height:0;padding:0 16px;font-size:12px}
+html :is(#ov,.ovg) .sheet .ovb .pill.acc{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+html :is(#ov,.ovg) .sheet .ovb .pill:is(.dg,.dgr){background:#e5484d;color:#fff;font-weight:600;box-shadow:none}
+html :is(#ov,.ovg) .sheet .ovb .chip{height:24px;padding:0 10px;border-radius:8px;background:rgba(128,128,128,.16);color:var(--mute);font-size:12px;display:inline-flex;align-items:center;max-width:200px}
+html :is(#ov,.ovg) .sheet .ovb .chip.on{background:var(--txon);color:var(--txonc);font-weight:600;box-shadow:inset 0 0 0 1px var(--txring)}
+html :is(#ov,.ovg) .sheet .ovb .chips{gap:6px;padding:6px 2px 0}
+/* menu items: one soft card per group */
+html :is(#ov,.ovg) .sheet .scd.mnu{background:rgba(128,128,128,.10);border:0;border-radius:12px;padding:0 4px 4px;margin:0 0 8px}
+html :is(#ov,.ovg) .sheet .scd.mnu .mh{padding:0;margin:9px 8px 4px;border:0;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+html :is(#ov,.ovg) .sheet .scd.mnu .it:not(.ib){min-height:32px;padding:0 8px;border:0;border-radius:9px;font-size:13px;font-weight:400;display:flex;align-items:center;gap:8px}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.hi{gap:8px}
+html :is(#ov,.ovg) .sheet .scd.mnu .it .ic{width:15px;height:15px;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.dg,html :is(#ov,.ovg) .sheet .scd.mnu .it.dg .ic{color:#e5484d}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.sel{font-weight:600}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.sel::after{width:8px;height:8px;background:var(--text);margin-left:auto}
+html :is(#ov,.ovg) .sheet .scd.mnu .it:active{opacity:1;background:rgba(128,128,128,.22)}
+html[data-layout=pc] .sheet .scd.mnu .it:hover,html[data-ui=modern] .sheet .scd.mnu .it:hover{background:rgba(128,128,128,.16)}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.hc .mc,html :is(#ov,.ovg) .sheet .scd.mnu .it.hc .mc .cov{width:24px;height:24px}
+html :is(#ov,.ovg) .sheet .scd.mnu .it.hc .mc .cov{border-radius:6px;font-size:11px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir{padding:2px 0 0;gap:4px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir.gap{border:0;margin:0;padding-top:2px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir .it.ib{min-height:32px;padding:0 8px;border-radius:9px;background:rgba(128,128,128,.16);font-size:12px}
+html :is(#ov,.ovg) .sheet .scd.mnu .ir .it.ib .ic{width:15px;height:15px}
+/* lists and result cards */
+html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist){background:rgba(128,128,128,.10);border:0;border-radius:12px;padding:0 4px;margin:4px 0 8px}
+html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist) .it{min-height:36px;padding:3px 8px;border:0;border-radius:9px;font-size:13px}
+html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist) .it.hc .mc,html :is(#ov,.ovg) .sheet .ovb :is(.pl,.rbl,#rolist) .it.hc .mc .cov{width:28px;height:28px}
+html :is(#ov,.ovg) .sheet .ovb .dupc{padding:6px 8px;border:0;border-radius:12px;background:rgba(128,128,128,.10);gap:8px}
+html :is(#ov,.ovg) .sheet .ovb .dupc .th,html :is(#ov,.ovg) .sheet .ovb .dupc .th .cov{width:34px;height:34px;border-radius:7px;font-size:14px}
+html :is(#ov,.ovg) .sheet .ovb .dupc .t b{font-size:13px}
+html :is(#ov,.ovg) .sheet .ovb .dupc .t span{font-size:11px}
+html :is(#ov,.ovg) .sheet .ovb .dsum{margin:8px 6px 2px;font-size:11px;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb .dact{gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .dact button{padding:8px;gap:8px;border:0;border-radius:10px;background:rgba(128,128,128,.10);font-size:12px}
+html :is(#ov,.ovg) .sheet .ovb .dact .dai{width:28px;height:28px;border-radius:8px}
+html :is(#ov,.ovg) .sheet .ovb .srow{padding:0 8px;min-height:32px;border:0;border-radius:9px;font-size:13px;gap:8px}
+html :is(#ov,.ovg) .sheet .ovb .scd{background:rgba(128,128,128,.10);border:0;border-radius:12px;padding:0 4px 4px;margin:0 0 8px}
+html :is(#ov,.ovg) .sheet .ovb .scd>h4{margin:9px 8px 4px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);font-weight:600}
+/* picker rows (multi select, duplicates, tags) */
+html :is(#ov,.ovg) .sheet .ovb .pk{padding:6px 8px;gap:8px;border:0;border-radius:9px;font-size:13px!important}
+html :is(#ov,.ovg) .sheet .ovb .pk input{width:15px;height:15px}
+html :is(#ov,.ovg) .sheet .ovb .pk small{font-size:11px}
+html :is(#ov,.ovg) .sheet .ovb .mschips{margin:4px -10px 0;padding:2px 10px 6px;gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .mschips .chip{padding:0 6px 0 10px;font-size:12px;font-weight:500;gap:6px}
+html :is(#ov,.ovg) .sheet .ovb #msl{padding:2px 4px;max-height:44dvh}
+html :is(#ov,.ovg) .sheet .ovb .msrow{padding:6px 8px;gap:8px;border:0;border-radius:9px;font-size:13px!important}
+html :is(#ov,.ovg) .sheet .ovb .msrow input{width:15px;height:15px;border-width:1.5px}
+/* cover row, swatches, sliders */
+html :is(#ov,.ovg) .sheet .cvrow{gap:10px;padding:2px 4px}
+html :is(#ov,.ovg) .sheet .cvrow>.thumb{width:52px;height:52px;aspect-ratio:auto}
+html :is(#ov,.ovg) .sheet .cvrow>.thumb .cov{font-size:20px;border-radius:9px}
+html :is(#ov,.ovg) .sheet .cvb{flex-direction:row;flex-wrap:wrap;gap:6px}
+html :is(#ov,.ovg) .sheet .fcrow{gap:10px}
+html :is(#ov,.ovg) .sheet .fpv{width:64px}
+html :is(#ov,.ovg) .sheet .ovb .sw{gap:7px;padding:2px 2px 0}
+html :is(#ov,.ovg) .sheet .ovb .swb,html :is(#ov,.ovg) .sheet .ovb .swc{width:22px;height:22px;border-radius:7px}
+html :is(#ov,.ovg) .sheet .ovb .swb.on,html :is(#ov,.ovg) .sheet .ovb .swc.on{box-shadow:0 0 0 2px rgba(var(--sfc),1),0 0 0 4px var(--text)}
+html :is(#ov,.ovg) .sheet .ovb .fop{gap:8px;font-size:12px;margin:3px 0}
+html :is(#ov,.ovg) .sheet .ovb .bgs .fop span{width:80px}
+html :is(#ov,.ovg) .sheet .ovb .bgst{gap:6px}
+html :is(#ov,.ovg) .sheet .ovb .rsb{width:24px;height:24px}
+html :is(#ov,.ovg) .sheet .ovb .rsb .ic{width:14px;height:14px}
+html :is(#ov,.ovg) .sheet .ovb .xed{height:150px;border:0;border-radius:10px;background:rgba(128,128,128,.10)}
+/* crop and position, make cover */
+html #crop .crp,html #cmk .cmd{background:rgba(var(--sfc),.97);border:1px solid rgba(128,128,128,.28);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:13px}
+html #crop .crp{padding:14px 14px 12px;gap:8px}
+html #crop h3,html #cmk h3{font-size:14px;font-weight:600;letter-spacing:0}
+html #cmk h3{padding:14px 16px 0}
+html #crop .dupn{margin:-2px 0 0;font-size:12px}
+html #crop .bt,html #cmk .bt{gap:6px}
+html #crop .bt .pill,html #cmk .bt .pill{height:30px;min-height:0;padding:0 16px;font-size:12px;border-radius:9px;background:rgba(128,128,128,.16);color:var(--mute);font-weight:500}
+html #crop .bt .pill.acc,html #cmk .bt .pill.acc{background:var(--text);color:var(--bg);font-weight:600;box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+html #crop .pill,html #cmk .pill{height:28px;padding:0 11px;border-radius:9px;font-size:12px}
+html #cmk .cmtabs{background:rgba(128,128,128,.10);border-radius:10px;padding:3px}
+html #cmk .cmtabs .chip{padding:0 10px;height:26px;border-radius:8px;font-size:12px;display:flex;align-items:center;justify-content:center}
+html #cmk .cmtabs .chip.on{box-shadow:inset 0 0 0 1px rgba(128,128,128,.5)}
+html #cmk .cmg .chip{height:26px;padding:0 6px;font-size:12px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.16)}
+html #cmk .cmg .chip.on{background:var(--text);color:var(--bg)}
+html #cmk .cml{font-size:12px}
+html #cmk .cmh{font-size:11px}
+/* toast */
+:root:root .toast{border-radius:12px;padding:8px 14px;font-size:12.5px;font-weight:500;background:rgba(var(--sfc),.97);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+
+html :is(#ov,.ovg) .sheet .ovb .bgs .fop span,html :is(#ov,.ovg) .sheet .ovb .fop span{width:88px;white-space:nowrap}
+html :is(#ov,.ovg) .sheet .ovb .dact .dtx b{display:block;font-size:13px;font-weight:500}
+html :is(#ov,.ovg) .sheet .ovb .dact .dtx small,html :is(#ov,.ovg) .sheet .ovb .dact .dtx span{display:block;font-size:10.5px;color:var(--mute);font-weight:400}
+html :is(#ov,.ovg) .sheet .ovb .dact .dai{background:rgba(128,128,128,.16);color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb .dact .dai .ic{width:15px;height:15px}
+html :is(#ov,.ovg) .sheet .ovb .bgs>label,html :is(#ov,.ovg) .sheet .ovb #bgcw>label{margin-top:10px}
+/* touch screens: 16px fields (iOS zooms into smaller ones) and roomier tap targets */
+@media (pointer:coarse){
+  html :is(#ov,.ovg) .sheet .ovb input[type=text]{height:38px;font-size:16px}
+  html :is(#ov,.ovg) .sheet .ovb .pill{height:34px}
+  html :is(#ov,.ovg) .sheet .ovb .bt .pill{height:38px;padding:0 20px;font-size:13px}
+  html :is(#ov,.ovg) .sheet .ovb .chip{height:30px;font-size:13px}
+  html :is(#ov,.ovg) .sheet .scd.mnu .it:not(.ib),html :is(#ov,.ovg) .sheet .scd.mnu .ir .it.ib{min-height:40px;font-size:14px}
+  html :is(#ov,.ovg) .sheet .ovb .swb,html :is(#ov,.ovg) .sheet .ovb .swc{width:26px;height:26px}
+  html .ovx{width:32px;height:32px}
+}
+/* tick rows and device rows */
+html :is(#ov,.ovg) .sheet .ovb .pk{display:flex;align-items:center}
+html :is(#ov,.ovg) .sheet .ovb .pk input[type=checkbox]{accent-color:var(--text);margin:0}
+html :is(#ov,.ovg) .sheet .ovb .pk b{font-size:13px;font-weight:500}
+html[data-layout=pc] :is(#ov,.ovg) .sheet .ovb .pk:hover,html[data-ui=modern] :is(#ov,.ovg) .sheet .ovb .pk:hover{background:rgba(128,128,128,.12)}
+html :is(#ov,.ovg) .sheet .ovb .srow .st b{display:block;font-size:13px;font-weight:500}
+html :is(#ov,.ovg) .sheet .ovb .srow .st small{display:block;font-size:10.5px;color:var(--mute);font-weight:400}
+html :is(#ov,.ovg) .sheet .ovb .srow .sv{font-size:11px;color:var(--mute)}
+html :is(#ov,.ovg) .sheet .ovb .srow{padding:5px 8px}
+/* Google Drive dialog */
+html :is(#ov,.ovg) .sheet .ovb .cld .scd{padding:0 8px 8px}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd label{margin:8px 0 4px}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd input[type=text]{border-radius:9px}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd :is(b,strong){font-size:13px;font-weight:600}
+html :is(#ov,.ovg) .sheet .ovb .cld .scd :is(p,span,small,div){font-size:12px}
+/* Ongoing shares */
+html :is(#ov,.ovg) .sheet .sth>.pill{height:28px;padding:0 12px;border-radius:9px;background:var(--txon);color:var(--txonc);font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px var(--txring);flex:none}
+html :is(#ov,.ovg) .sheet .ovb .shl{padding:0 4px 4px;margin:4px 0 8px}
+html :is(#ov,.ovg) .sheet .ovb .shr{gap:6px;padding:4px 4px 4px 8px;border:0;border-radius:9px;min-height:40px}
+html[data-layout=pc] :is(#ov,.ovg) .sheet .ovb .shr:hover,html[data-ui=modern] :is(#ov,.ovg) .sheet .ovb .shr:hover{background:rgba(128,128,128,.12)}
+html :is(#ov,.ovg) .sheet .ovb .shr .shro b{font-size:13px;font-weight:500}
+html :is(#ov,.ovg) .sheet .ovb .shr .shro small{font-size:10.5px}
+html :is(#ov,.ovg) .sheet .ovb .shr .pill{height:26px;padding:0 10px;font-size:12px;background:rgba(128,128,128,.16)}
+html :is(#ov,.ovg) .sheet .ovb .shr .pill:last-child{color:#e5484d}
+html :is(#ov,.ovg) .sheet .ovb .empty{padding:18px 8px 14px;margin:0 0 4px;font-size:12px;line-height:1.5;border-radius:12px;background:rgba(128,128,128,.10)}
+html :is(#ov,.ovg) .sheet .ovb #shall{color:#e5484d}
+
+
+/* ===== motion v2 ===== */
+/* Reveal on scroll: rows waiting to be revealed */
+.rvh{opacity:0}
+/* Ripple layer (sits on top of the pressed button, clipped to its shape) */
+.rph{position:fixed;overflow:hidden;pointer-events:none;z-index:2147483000;contain:strict}
+.rph i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);will-change:transform,opacity}
+/* close button: springs when pressed */
+.ovx{transition:transform .25s cubic-bezier(.2,.9,.3,1.3),background-color .12s}
+.ovx:active{transform:scale(.86) rotate(90deg)}
+/* Menu from anchor for the player options menu (200ms from its corner, items drop in one after another) */
+.tbmp{transform:scale(.85);transition:opacity .15s ease,transform .2s cubic-bezier(.2,.9,.3,1.1),visibility 0s linear .2s}
+.tbm.open .tbmp{transition:opacity .15s ease,transform .2s cubic-bezier(.2,.9,.3,1.1),visibility 0s}
+html[data-layout=pc] .tbmp{transform:scale(.85)}
+.tbmi{opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .25s,background-color .12s}
+html[data-layout=pc] .tbmi{transform:translateY(4px)}
+.tbm.open .tbmi{opacity:1;transform:none}
+.tbm.open .tbmi:nth-child(1){transition-delay:.04s}
+.tbm.open .tbmi:nth-child(2){transition-delay:.08s}
+.tbm.open .tbmi:nth-child(3){transition-delay:.12s}
+.tbm.open .tbmi:nth-child(4){transition-delay:.16s}
+.tbm.open .tbmi:nth-child(5){transition-delay:.2s}
+.tbm.open .tbmi:nth-child(n+6){transition-delay:.24s}
+.tbm.open .tbmi:active{transform:scale(.94);transition-delay:0s}
+/* Lyric focus */
+.lys.sync .ll{--d:4;opacity:calc(.62 - var(--d)*.07);transform:scale(calc(1 - var(--d)*.012));filter:blur(calc(var(--d)*.5px));transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1),filter .45s ease}
+.lys.sync .ll.on{opacity:1;transform:scale(1.04);filter:none}
+.lys.sync .ll:not(.on):hover{filter:none}
+.lyp.free .lys.sync .ll:not(.on){opacity:.5;transform:none;filter:none}
+html[data-pgl=on] .lys.sync .ll{filter:none}
+#np .npl.sync p{--d:4;opacity:calc(.6 - var(--d)*.07);transform-origin:0 50%;transform:scale(calc(1 - var(--d)*.01));transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+#np .npl.sync p.on{opacity:1;transform:scale(1.02)}
+#np .npl.sync p:hover{opacity:.75}
+#np .npl.sync p.on:hover{opacity:1}
+@media (prefers-reduced-motion:reduce){.ovx,.tbmi,.lys.sync .ll,#np .npl.sync p{transition:none}}
+
+/* ===== artist name: brighter and bolder, title dimmed =====
+   The main artist (class art) is full-strength and medium weight; in the players the song title steps back a little.
+   Featuring artists are not marked with class art, so they stay plain. */
+.art{font-weight:500}
+.row .art{color:color-mix(in srgb,var(--text) 80%,transparent)!important;font-weight:400}/* lists: the title leads, the main artist is a clear second step, featuring artists stay muted */
+/* selection mode: the main artist is a plain span.art (not a link), so it must stay inline or "feat. ..." drops to a new line */
+.row .t span.art{display:inline!important;overflow:visible;text-overflow:clip}
+#full .art{color:#fff!important}
+:is(#mini,#np,#npb) .art{color:var(--text)!important}
+#full .fti h2{color:rgba(255,255,255,.72)}
+:is(#mt,#npt,#nbt){color:color-mix(in srgb,var(--text) 72%,transparent)}
+
+/* queue window (qset): a full-screen catcher behind it, so nothing on the page underneath can be hovered, pressed or scrolled while it is open. A press on it closes the window. */
+#qscrim{position:fixed;inset:0;z-index:19;display:none;background:transparent;cursor:default}
+#app:has(#qp.qset.open) #qscrim{display:block}
+html:has(#qp.qset.open) :is(#dkhandle,#vsb){pointer-events:none}
+
+/* expanded player: soft glow on the seek bar playhead (the times are untouched) */
+.fsk .seek::-webkit-slider-thumb{box-shadow:0 0 6px 1px rgba(255,255,255,.55),0 0 14px 3px rgba(255,255,255,.25)}
+.fsk .seek::-moz-range-thumb{box-shadow:0 0 6px 1px rgba(255,255,255,.55),0 0 14px 3px rgba(255,255,255,.25)}
+
+/* expanded player: soft glow along the part of the seek line that has already played */
+.fsk{position:relative}
+.fsk .skg{position:absolute;left:0;top:11.5px;height:3px;width:var(--p,0%);max-width:100%;border-radius:3px;background:#fff;box-shadow:0 0 6px 1px rgba(255,255,255,.6),0 0 14px 2px rgba(255,255,255,.3);pointer-events:none}
+@media (pointer:coarse){.fsk .skg{top:19px;height:6px}}
+
+/* player background: mirrored copies around a moved / zoomed-out picture */
+.bmc{position:absolute;width:100%;height:100%;background:inherit;pointer-events:none}
+.bgs .bgmr{padding:8px 2px;border-bottom:0;margin-top:4px}
+.bgs .bgmr b{font-size:13px;font-weight:600}
+.bgs .bgmr small{font-size:12px}
+
+/* ===== v69: phone player (portrait) - see mpDecorate in classic.js ===== */
+@property --mpf{syntax:'<percentage>';inherits:false;initial-value:100%}
+#app:has(#full.open.mp:not(.closing)) #logo{opacity:0}
+#full.mp{overflow:hidden auto}
+#full.mp #fbg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.08) 30%,rgba(0,0,0,.5))}
+#full.mp #fc{height:100%;min-height:540px;overflow:visible;padding:calc(10px + env(safe-area-inset-top,0px)) 24px calc(14px + env(safe-area-inset-bottom,0px))}
+#full.mp #fc>*{position:relative;z-index:2}
+
+/* top bar: close, label, like / add */
+#full.mp #fc>.ftop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px;margin:0 -8px}
+#full.mp .ftop>[data-act=closefull]{grid-area:1/1;justify-self:start}
+#full.mp .mpnow{grid-area:1/2;font-size:13px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.8);transition:opacity .4s}
+#full.mp .ftop>.fg{grid-area:1/3;justify-self:end;display:flex;gap:6px}
+#full.mp .ftop>[data-act=closefull],#full.mp .ftop>.fg .ib{width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,0);color:#fff;transition:background-color .5s,transform .15s}
+#full.mp.imm .ftop>[data-act=closefull],#full.mp.imm .ftop>.fg .ib{background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#full.mp.imm .mpnow{opacity:0}
+
+/* cover */
+#full.mp #fc>.fcv{z-index:1;flex:1 1 0;min-height:200px;padding:0;display:block}
+#full.mp .fcv>.cov,#full.mp .fcv:not(.ly)>.cov{position:absolute;left:var(--cx);top:var(--cy);width:var(--cs);height:var(--cs);max-width:none;aspect-ratio:auto;margin:0;border-radius:22px;overflow:hidden;cursor:pointer;--mpf:100%;
+  box-shadow:0 24px 60px -12px rgba(0,0,0,.55);-webkit-mask-image:linear-gradient(#000 var(--mpf),transparent);mask-image:linear-gradient(#000 var(--mpf),transparent);
+  transition:left .75s cubic-bezier(.65,0,.2,1),top .75s cubic-bezier(.65,0,.2,1),width .75s cubic-bezier(.65,0,.2,1),height .75s cubic-bezier(.65,0,.2,1),border-radius .6s,--mpf .75s,box-shadow .4s}
+#full.mp.imm .fcv:not(.ly)>.cov{left:var(--ix);top:var(--iy);width:var(--iw);height:var(--ih);border-radius:0;box-shadow:none;--mpf:66%}
+#full.mp .fcv>.cov:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* title row with the queue button */
+#full.mp #fc>.fti{display:flex;align-items:center;gap:14px;text-align:left;margin-top:6px;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+#full.mp .mptx{flex:1;min-width:0}
+#full.mp .fti h2{font-size:25px;line-height:1.2;letter-spacing:-.3px;color:#fff}
+#full.mp .fti p{font-size:16px;color:rgba(255,255,255,.72)}
+#full.mp .fti>.ib,#full.mp .lyhd>.ib{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.13);color:#fff}
+
+/* seek and transport */
+#full.mp #fc>.fsk{margin-top:14px}
+#full.mp .tm{font-size:12px;font-variant-numeric:tabular-nums}
+#full.mp .fsk .seek::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4px}
+#full.mp .fsk .seek::-moz-range-thumb{width:14px;height:14px}
+#full.mp #fc>.ctl{justify-content:space-between;gap:0;margin:8px -6px 0}
+#full.mp .ctl .ib{width:52px;height:52px;color:#fff}
+#full.mp .ctl .tg{color:rgba(255,255,255,.45)}
+#full.mp .ctl .tg.on{color:#fff}
+#full.mp .ctl [data-act=prev] .ic,#full.mp .ctl [data-act=next] .ic{width:36px;height:36px}
+#full.mp .ctl .big{width:72px;height:72px;background:#fff;color:#000;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+
+/* bottom corners: normalize + edit | options + lyrics */
+#full.mp #fc>.fbot{display:flex;align-items:center;justify-content:space-between;margin:18px -10px 0;container-type:normal}
+#full.mp .fbot>.fvol,#full.mp .fbot>.fr{display:none!important}
+#full.mp .mpl,#full.mp .mpr{display:flex;align-items:center;gap:6px}
+#full.mp .fbot .ib,#full.mp .fbot .tbm{position:relative;inset:auto;transform:none;margin:0;width:44px;height:44px;border-radius:50%}
+#full.mp .fbot .ib:active{transform:scale(.88)}
+#full.mp .fbot .tbmp{top:auto;bottom:calc(100% + 8px);transform-origin:var(--ox,50%) 100%}
+#full.mp .fbot .tbmi{width:78px;height:64px}
+
+/* lyrics: small cover and title on top, the words below */
+#full.mp .lyhd{display:none}
+#full.mp #fc>.fcv.ly{--lc:60px;margin-top:10px}
+#full.mp .fcv.ly>.cov{left:0;top:0;width:var(--lc);height:var(--lc);border-radius:10px;font-size:26px}
+#full.mp .fcv.ly>.lyhd{display:flex;align-items:center;gap:10px;position:absolute;left:calc(var(--lc) + 14px);right:0;top:0;height:var(--lc);animation:mpin .45s .15s cubic-bezier(.2,.8,.2,1) backwards}
+#full.mp .lyhd .mptx h2{margin:0;font-size:18px;-webkit-line-clamp:1;line-clamp:1}
+#full.mp .lyhd .mptx p{margin:2px 0 0;font-size:14px;color:rgba(255,255,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#full.mp .fcv.ly>.lyp{top:calc(var(--lc) + 14px);bottom:0}
+#full.mp #fc:has(>.fcv.ly)>.fti{display:none}
+#full.mp #fc>.fti{animation:mpin .4s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes mpin{from{opacity:0;transform:translateY(10px)}}
+@media (max-height:700px){
+  #full.mp .fti h2{font-size:21px}
+  #full.mp #fc>.fsk{margin-top:4px}
+  #full.mp #fc>.ctl{margin-top:0}
+  #full.mp .ctl .big{width:62px;height:62px}
+  #full.mp #fc>.fbot{margin-top:6px}
+}
+@media (max-width:340px){#full.mp #fc{padding-left:16px;padding-right:16px}#full.mp .ctl .ib{width:44px;height:44px}#full.mp .ctl .big{width:60px;height:60px}}
+@media (prefers-reduced-motion:reduce){#full.mp .fcv>.cov,#full.mp .fcv:not(.ly)>.cov,#full.mp .mpnow,#full.mp .lyhd,#full.mp #fc>.fti{transition:none!important;animation:none!important}}
+#full.mp .lyhd .mptx p .fl{display:block;overflow:hidden;text-overflow:ellipsis}
+html[data-one=off] #full.mp .mpnow{visibility:hidden}
+
+/* lyrics: the Resync button is a labelled pill, easy to spot after scrolling away */
+.lyp .lysync{right:auto;left:50%;translate:-50% 0;bottom:10px;width:auto;height:38px;padding:0 16px 0 13px;gap:6px;border-radius:19px;background:#fff;color:#000;font-size:14px;font-weight:700;white-space:nowrap}
+.lyp.free .lysync:hover{background:#fff}
+
+/* phone player: options open to the left of the button, level with it */
+#full.mp .fbot .tbmp{top:50%;bottom:auto;translate:0 -50%;padding:4px;transform-origin:100% 50%;transform:scale(.85) translateX(8px)}
+#full.mp .fbot .tbm.open .tbmp{transform:none}
+#full.mp .fbot .tbmi{width:min(78px,calc((100vw - 142px)/3));height:56px;gap:4px}
+@media (max-width:340px){#full.mp .fbot .tbmi{width:63px;padding:0;font-size:10px;letter-spacing:0}}
+
+@media (max-height:700px){#full.mp .fbot .tbmi{height:48px;gap:2px}}
+
+/* phone player: previous / next sit close to play, shuffle and repeat stay at the edges */
+#full.mp #fc>.ctl{justify-content:center;gap:2px}
+#full.mp .ctl [data-act=shuffle]{margin-right:auto}
+#full.mp .ctl [data-act=repeat]{margin-left:auto}
