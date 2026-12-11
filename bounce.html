@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Returning to traXz…</title>
+<style>
+  body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;padding:14vh 24px}
+  p{opacity:.7;line-height:1.5}
+  a{display:inline-block;margin-top:20px;padding:14px 30px;border-radius:999px;background:#fff;color:#000;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<h2 id="t">Returning to traXz…</h2>
+<p id="m">If the app does not open by itself, tap the button.</p>
+<a id="b" href="traxz://auth">Open traXz</a>
+<script>
+(function () {
+  var h = location.hash || '';
+  var ok = /access_token=/.test(h);
+  var failed = /error=/.test(h) || /error=/.test(location.search);
+  if (ok) {
+    var url = 'traxz://auth' + h;
+    document.getElementById('b').href = url;
+    location.replace(url);
+  } else {
+    document.getElementById('t').textContent = failed ? 'Sign-in was cancelled or refused' : 'Nothing to hand back';
+    document.getElementById('m').textContent = 'Close this tab and try Connect again in traXz.';
+    document.getElementById('b').style.display = 'none';
+  }
+})();
+</script>
+</body>
+</html>
