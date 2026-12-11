@@ -742,7 +742,7 @@ function cloudSt(m){CL.st=m;const b=$('#cb');if(b)b.style.color=LS('tracks-cloud
 const redir=()=>location.origin+location.pathname.replace(/index\.html$/,'');
 function parseTok(){
   const m=/access_token=([^&]+)/.exec(location.hash),e=/expires_in=(\d+)/.exec(location.hash),st=/[#&]state=([^&]+)/.exec(location.hash);
-  let want=null;if(m){try{want=sessionStorage.getItem('tracks-gstate');sessionStorage.removeItem('tracks-gstate')}catch(_){}}
+  let want=null;if(m){try{want=localStorage.getItem('tracks-gstate');localStorage.removeItem('tracks-gstate')}catch(_){}}
   const ok=!!(m&&want&&st&&st[1]===want);/* a token in the address only counts if it answers a sign-in this tab started */
   if(m&&!ok)history.replaceState(null,'',location.pathname+location.search);
   if(ok){CL.tok=m[1];CL.exp=Date.now()+(+(e&&e[1])||3600)*1000;LS('tracks-tok',JSON.stringify({t:CL.tok,e:CL.exp}));LS('tracks-cloud','1');history.replaceState(null,'',location.pathname+location.search)}
@@ -757,7 +757,7 @@ async function token(inter){
   const ping=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{await fetch(u,{mode:'no-cors',cache:'no-store',signal:c.signal})}finally{clearTimeout(t)}};
   /* if Google's test address is blocked (ad blocker, privacy shield, network filter) but this site answers, the device is online: go on to sign in */
   try{await ping('https://accounts.google.com/favicon.ico')}catch(_){try{await ping('./manifest.webmanifest?nosw=1')}catch(__){throw new Error('offline')}}
-  const gst=b64u(crypto.getRandomValues(new Uint8Array(18)));try{sessionStorage.setItem('tracks-gstate',gst)}catch(_){throw new Error('Cannot sign in: browser storage is blocked')}
+  const gst=b64u(crypto.getRandomValues(new Uint8Array(18)));try{localStorage.setItem('tracks-gstate',gst)}catch(_){throw new Error('Cannot sign in: browser storage is blocked')}
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:cid(),redirect_uri:redir(),response_type:'token',scope:'https://www.googleapis.com/auth/drive.file',state:gst});
   return new Promise(()=>{});
 }
