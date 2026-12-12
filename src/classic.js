@@ -1750,7 +1750,7 @@ function mpFlip(c,a){
   if(!c||!a||!a.width)return;
   c.getAnimations().forEach(x=>x.cancel());
   const b=c.getBoundingClientRect();if(!b.width||!b.height)return;
-  an(c,[{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},{transformOrigin:'0 0',transform:'none'}],{duration:620,easing:MP_EASE});
+  mo(c,[{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},{transformOrigin:'0 0',transform:'none'}],{duration:680,easing:MP_EASE});/* true length (mo), not the sped-up an() */
 }
 function mpMoving(){const f=$('#full');f.classList.add('mpmv');clearTimeout(mpMvT);mpMvT=setTimeout(()=>f.classList.remove('mpmv'),820)}
 const mpFits=()=>document.documentElement.dataset.layout!=='pc'&&innerWidth<640&&innerHeight>innerWidth;

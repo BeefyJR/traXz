@@ -102,6 +102,11 @@ Sections inside `src/classic.js` and `src/modern.js` start at `>>>>>>>>>>` banne
 
 # Changelog
 
+FIX - phone player: blurred fade under the buttons is back, slower shrink / grow
+
+- In the close-up cover state the picture fades into the blurred background again, instead of into a plain dark colour.
+- The cover takes 0.68s to shrink or grow (it was about 0.37s).
+
 UPDATE - phone: lighter, smoother animations (Classic interface)
 
 - Lyrics: the lines around the sung one still fade and shrink, but are no longer blurred.
