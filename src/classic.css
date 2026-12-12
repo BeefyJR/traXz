@@ -2900,8 +2900,8 @@ html[data-pbg=on] .bl{transition:none}
 #fbg{contain:paint}
 
 /* v70c: light-GPU look for the phone player (frosted glass off = Performance On / Custom, or Auto on Firefox for Android) */
-html[data-pgl=on] #full.mp .fcv>.cov,html[data-pgl=on] #full.mp .fcv:not(.ly)>.cov{transition:none;-webkit-mask-image:none;mask-image:none}
-html[data-pgl=on] #full.mp.imm .fcv:not(.ly)>.cov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 50%,#0b0b0c 97%)}
+html[data-pgl=on] #full.mp .fcv>.cov,html[data-pgl=on] #full.mp .fcv:not(.ly)>.cov,html[data-touch=on] #full.mp .fcv>.cov,html[data-touch=on] #full.mp .fcv:not(.ly)>.cov{transition:none;-webkit-mask-image:none;mask-image:none;will-change:transform;backface-visibility:hidden}
+html[data-pgl=on] #full.mp.imm .fcv:not(.ly)>.cov::after,html[data-touch=on] #full.mp.imm .fcv:not(.ly)>.cov::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 50%,#0b0b0c 97%)}
 html[data-pgl=on] .lys{-webkit-mask-image:none;mask-image:none}
 
 /* ===== popup motion: light look while a sheet moves =====
@@ -2911,3 +2911,10 @@ html[data-pgl=on] .lys{-webkit-mask-image:none;mask-image:none}
 .sheet.anim{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-image:linear-gradient(rgba(var(--sfc),.34),rgba(var(--sfc),.34));will-change:transform,opacity;contain:layout paint;backface-visibility:hidden}
 .ovg{contain:strict;will-change:opacity}
 #ov.open{will-change:opacity}
+
+/* ===== Phone smoothness (touch devices): html[data-touch=on] ===== */
+/* drifting gradient background: move a bigger layer with a transform (GPU) instead of animating background-position (repaints the whole screen each frame) */
+@keyframes gmt{from{transform:translate3d(-12%,-12%,0)}to{transform:translate3d(12%,12%,0)}}
+html[data-touch=on] #fbg.st-grad .bgr{inset:-50%;background-size:100% 100%;animation-name:gmt;will-change:transform;backface-visibility:hidden}
+/* lyrics panel: no per-frame layout (top is not animated, the transform and fade still glide it in) */
+html[data-touch=on] .lyp{transition:opacity .3s ease,transform .45s cubic-bezier(.22,.8,.24,1),visibility 0s linear .45s}
