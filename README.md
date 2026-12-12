@@ -104,11 +104,13 @@ Sections inside `src/classic.js` and `src/modern.js` start at `>>>>>>>>>>` banne
 
 NEW - Artist pictures: hero with the artist's Spotify picture on the artist page (computer interface)
 
-- Settings > Library > Artist pictures. The switch "Show pictures" is off by default. Spotify shows whether the connection is set up (tap it to connect or disconnect; it is the same connection as the playlist import). Clear forgets the saved pictures.
-- When on, clicking an artist's name opens a page that starts with a large round picture, the artist's name and the number of songs, then the song table. The top bar keeps only the back button and the tools.
+- Settings > Library > Artist pictures. "Show pictures" is off by default. Spotify shows whether the connection is set up (tap it to connect or disconnect; it is the same connection as the playlist import). Load all looks up every artist and featured artist in your library in one go (progress as messages; open it again to stop). Clear forgets the saved pictures.
+- When on, clicking an artist's name opens a page that starts with a large round picture, the name and the number of songs, then the song table. The picture pops in and the texts follow. The top bar keeps only the back button and the tools.
 - Nothing is drawn as a stand-in: when the setting is off, Spotify is not connected, or Spotify has no picture for that exact name, the page looks as before (name in the top bar).
-- Pictures are looked up once and kept on this device (setting tracks-artimg, at most 80 artists), so they show instantly and offline next time. A name Spotify does not know is checked again after a week; a failed lookup waits a minute.
-- Code: artImgGet / artHeroPrep / artHeroHtml before fbar() in src/modern.js; fbar() takes an optional fifth argument (a class); the Artist pictures card in openSettings (Library tab); .ahero style lines at the end of src/modern.css.
+- Pictures are kept on this device in their own small database (tracks-artimg, up to 600 artists, picked up from the first version's saved pictures automatically), so they show instantly and offline. A name Spotify does not know is checked again after a week; a failed lookup waits a minute.
+- The "Songs" heading above an artist's own songs is back, like "Featured on", which still separates the songs where the artist is a guest (both show only when the artist also has featured songs).
+- FIX: the tails of g, y, q, p and j were cut off in the big name.
+- Code: artImgGet / artPreload / artHeroPrep / artHeroHtml / artHeroAnim before fbar() in src/modern.js; fbar() takes an optional fifth argument (a class); the Artist pictures card in openSettings (Library tab); .ahero style lines at the end of src/modern.css.
 
 NEW - Settings > Library > Music folder: add songs from a folder on your device (both interfaces)
 

@@ -1555,15 +1555,28 @@ function songsList(){
   return l.sort(S);
 }
 /* Artist profile picture (from Spotify) at the top of an artist page.
-   Needs Spotify to be connected (same connection as the playlist import). Pictures are looked up once, kept on this device
-   as images (tracks-artimg, this device only) and shown at once next time; a miss is retried after a week. */
-const ARTIMG={k:'tracks-artimg',m:null,busy:new Map,max:80};
-function artImgMap(){if(ARTIMG.m)return ARTIMG.m;let m={};try{m=JSON.parse(LS(ARTIMG.k)||'{}')||{}}catch(e){}return ARTIMG.m=(m&&typeof m==='object')?m:{}}
-function artImgSave(){
-  try{const m=artImgMap(),ks=Object.keys(m);if(ks.length>ARTIMG.max)ks.sort((a,b)=>(m[a].t||0)-(m[b].t||0)).slice(0,ks.length-ARTIMG.max).forEach(k=>delete m[k]);LS(ARTIMG.k,JSON.stringify(m))}catch(e){}
+   Needs Spotify (same connection as the playlist import). Pictures are looked up once and kept on this device in their own small
+   database (tracks-artimg), read into memory at start, so they show at once and offline. A miss is retried after a week. */
+const ARTIMG={m:{},ready:false,db:null,busy:new Map,fail:new Map,hero:null,pop:null,pre:0,max:600};
+ARTIMG.on=LS('tracks-artpic')==='1';
+function artDbOpen(){return new Promise(res=>{try{const r=indexedDB.open('tracks-artimg',1);r.onupgradeneeded=()=>{r.result.createObjectStore('a',{keyPath:'k'})};r.onsuccess=()=>res(r.result);r.onerror=r.onblocked=()=>res(null)}catch(e){res(null)}})}
+const artDbDo=(mode,f)=>new Promise(res=>{if(!ARTIMG.db)return res(null);try{const t=ARTIMG.db.transaction('a',mode),r=f(t.objectStore('a'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}});
+async function artImgInit(){
+  ARTIMG.db=await artDbOpen();
+  for(const e of (await artDbDo('readonly',s=>s.getAll()))||[])if(e&&e.k)ARTIMG.m[e.k]={u:e.u||'',t:e.t||0};
+  /* the first version kept the pictures in localStorage: move them over once */
+  try{const o=JSON.parse(LS('tracks-artimg')||'null');if(o&&typeof o==='object'){for(const k in o){if(!ARTIMG.m[k]&&o[k]){const e={u:o[k].u||'',t:o[k].t||0};ARTIMG.m[k]=e;artDbDo('readwrite',s=>s.put({k,u:e.u,t:e.t}))}}LS('tracks-artimg',null)}}catch(e){}
+  ARTIMG.ready=true;
+  try{if(view.artist&&view.tab==='songs')render()}catch(e){}
 }
+function artImgPut(key,u){
+  const m=ARTIMG.m,t=Date.now();m[key]={u,t};artDbDo('readwrite',s=>s.put({k:key,u,t}));
+  const ks=Object.keys(m);if(ks.length>ARTIMG.max)ks.sort((x,y)=>(m[x].t||0)-(m[y].t||0)).slice(0,ks.length-ARTIMG.max).forEach(k=>{delete m[k];artDbDo('readwrite',s=>s.delete(k))});
+}
+function artImgClear(){ARTIMG.m={};artDbDo('readwrite',s=>s.clear())}
+const artImgCount=()=>Object.keys(ARTIMG.m).filter(k=>ARTIMG.m[k].u).length;
 /* what is already known: a picture, '' for a recent miss, or null when it has to be looked up */
-function artImgPeek(name){const e=artImgMap()[nkey(name)];return e&&(e.u||Date.now()-(e.t||0)<6048e5)?e.u||'':null}
+function artImgPeek(name){const e=ARTIMG.m[nkey(name)];return e&&(e.u||Date.now()-(e.t||0)<6048e5)?e.u||'':null}
 async function artImgGet(name){
   const key=nkey(name);if(!key)return null;
   const known=artImgPeek(name);if(known!==null)return known||null;
@@ -1578,29 +1591,58 @@ async function artImgGet(name){
       const im=hits[0].images.slice().sort((a,b)=>(a.width||0)-(b.width||0)),pick=im.find(x=>(x.width||0)>=300)||im[im.length-1];
       try{const r=await fetch(pick.url);if(r.ok)u=await imgScale(await r.blob(),320,.85,true)||''}catch(e){ARTIMG.fail.set(key,Date.now());return null}
     }
-    artImgMap()[key]={u,t:Date.now()};artImgSave();
+    artImgPut(key,u);
     return u||null;
   })().finally(()=>ARTIMG.busy.delete(key));
   ARTIMG.busy.set(key,job);return job;
 }
 /* Setting (Settings > Library > Artist pictures): off by default. When it is off, or when no picture exists for the artist,
    the artist page looks as it always did (the name in the top bar). Nothing is ever drawn as a stand-in. */
-ARTIMG.on=LS('tracks-artpic')==='1';ARTIMG.hero=null;ARTIMG.fail=new Map;
 function artHeroHtml(h){
   return `<div class="ahero" role="group" aria-label="${esc(h.name)}"><span class="ahp"><img src="${safeImg(h.u)}" alt=""></span><div class="aht"><span class="ahe">Artist</span><h2>${esc(h.name)}</h2><p>${h.sub}</p></div></div>`;
+}
+/* the picture pops in, then the texts follow one by one */
+function artHeroAnim(el){
+  if(!el)return;
+  const p=el.querySelector('.ahp'),t=el.querySelector('.aht');
+  an(p,[{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'backwards'});
+  if(t)[...t.children].forEach((c,i)=>an(c,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:520,delay:160+80*i,easing:EASE_OUT,fill:'backwards'}));
 }
 /* called by renderSongs for an artist page: remembers what the hero shows (or null) and starts the lookup when it is needed */
 function artHeroPrep(name,sub,haveRows){
   ARTIMG.hero=null;
-  if(!ARTIMG.on||!spConnected())return false;
+  if(!ARTIMG.on||!ARTIMG.ready||!spConnected())return false;
   const u=artImgPeek(name);
   if(u===null){
-    artImgGet(name).then(r=>{if(r&&view.tab==='songs'&&view.artist===name)render()});
+    artImgGet(name).then(r=>{if(r&&view.tab==='songs'&&view.artist===name){ARTIMG.pop=name;render()}});
     return false;
   }
   if(!u||!haveRows)return false;
   ARTIMG.hero={name,u,sub};return true;
 }
+/* Settings > Library > Artist pictures > Load all: look up every artist (and featured artist) that has not been checked yet.
+   Opening it again while it runs stops it. */
+async function artPreload(){
+  if(ARTIMG.pre){ARTIMG.pre=0;return}
+  if(!spConnected())return toast('Connect Spotify first');
+  if(navigator.onLine===false)return toast('You are offline');
+  if(!ARTIMG.ready)return toast('One moment, then try again');
+  const seen=new Set(),names=[];
+  for(const s of songs)for(const n of [artOf(s)].concat(featOf(s))){const k=nkey(n);if(!k||seen.has(k))continue;seen.add(k);if(artImgPeek(n)===null)names.push(n)}
+  if(!names.length)return toast('Every artist has been checked already');
+  ARTIMG.pre=1;let ok=0,none=0,bad=0;
+  toast('Loading pictures for '+names.length+(names.length===1?' artist':' artists')+'… (open this again to stop)');
+  for(let i=0;i<names.length&&ARTIMG.pre;i++){
+    if(i&&i%10===0)toast('Loaded '+i+' of '+names.length+'…');
+    ARTIMG.fail.delete(nkey(names[i]));
+    const u=await artImgGet(names[i]);
+    if(u){ok++;bad=0}else if(artImgPeek(names[i])!==null){none++;bad=0}else if(++bad>=3){ARTIMG.pre=0;return toast('Could not reach Spotify')}
+    await new Promise(r=>setTimeout(r,250));
+  }
+  const stopped=!ARTIMG.pre;ARTIMG.pre=0;
+  toast((stopped?'Stopped. ':'')+ok+(ok===1?' picture':' pictures')+' saved'+(none?' \u00b7 '+none+' not found':''));
+}
+artImgInit();
 const artSpVal=()=>spConnected()?'Connected':'Not connected';
 async function artSpMenu(){
   if(!spConnected())return spConnect();
@@ -5043,7 +5085,7 @@ function openSettings(){
     <div class="tx-cd"><h4>Manage</h4>${row('uhist','s_hist','History',uHist.length?String(uHist.length):'','See what changed and go back to any step')}${row('stats','s_stats','Stats',null,'Most played and time listened')}${row('dups','ccopy','Duplicates',null,'Review and remove extra copies')}${row('miss','search','Missing info',null,'Songs missing artist, album, cover or lyrics')}</div>
     <div class="tx-cd"><h4>Song files</h4>${row('albtag','s_disc','Album tag',ALBTAG_LBL[albTagMode()],'Where the album tag goes when you import songs')}${row('nssplit','s_user','Comma artists',null,'Names that must not be split into artist and featuring')}${row('tagscan','tag','Rescan tags',null,'Read the tags inside your files again')}${row('rfbulk','s_swap','Bulk replace',null,'Swap many files at once')}</div>
     <div class="tx-cd wide"><h4>Lyrics</h4><div class="tx-tri">${tg('data-lrl="1"','s_globe','Online','Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.')}${row('lyscan','search','Scan',null,'Look inside your song files')}${row('lymass','plus','Add .lrc',null,'Pick several .lrc files')}</div></div>
-    <div class="tx-cd wide"><h4>Artist pictures</h4><div class="tx-tri">${tg('data-aap="1"','image','Show pictures','Round picture, big name and song count at the top of an artist page. Off: only the name, as before.')}${row('artsp','spotify','Spotify',artSpVal(),'The pictures come from Spotify. This is the same connection as the playlist import.',!spConnected())}${row('artclr','trash','Clear',null,'Forget the saved pictures')}</div></div>
+    <div class="tx-cd"><h4>Artist pictures</h4>${tg('data-aap="1"','image','Show pictures','Round picture, big name and song count at the top of an artist page. Off: only the name, as before.')}${row('artsp','spotify','Spotify',artSpVal(),'The pictures come from Spotify. This is the same connection as the playlist import.',!spConnected())}${row('artpre','cdl','Load all',artImgCount()?String(artImgCount()):'','Look up every artist now, so each page opens with its picture. Open it again to stop.')}${row('artclr','trash','Clear',null,'Forget the saved pictures')}</div>
     <div class="tx-cd wide"><h4>Music folder</h4><div class="tx-tri">${row('mfold','folder','Folder',mfRowVal(),'Choose the folder on this device')}${MF.fs?tg('data-mfauto="1"','lysync','Auto-check','Look for new songs when traXz opens and while you use it'):''}</div></div>
   </section>
   <section class="tx-pg" data-p="data">
@@ -5116,7 +5158,8 @@ function openSettings(){
       else if(k==='albtag'){closeOv();setTimeout(albTagSheet,380)}
       else if(k==='tagscan'){closeOv();setTimeout(tagRescan,380)}
       else if(k==='artsp'){closeOv();setTimeout(artSpMenu,380)}
-      else if(k==='artclr'){ARTIMG.m={};LS(ARTIMG.k,null);toast('Saved artist pictures cleared');try{if(view.artist)render()}catch(x){}}
+      else if(k==='artpre')artPreload();
+      else if(k==='artclr'){artImgClear();toast('Saved artist pictures cleared');try{if(view.artist)render()}catch(x){}}
       else if(k==='mfold'){closeOv();setTimeout(mfSheet,380)}
       else if(k==='nssplit'){closeOv();setTimeout(nsSheet,380)}
       else if(k==='miss'){closeOv();setTimeout(()=>missSheet('all'),380)}
@@ -8689,7 +8732,7 @@ function colHead(){
   const k=sortKey,on=c=>COLS[c].includes(k),ar=c=>on(c)?`<i class="ca" aria-hidden="true">${c==='a'||k===COLS[c][0]?'\u25B2':'\u25BC'}</i>`:'',as=c=>on(c)?(c==='a'||k===COLS[c][0]?'ascending':'descending'):'none';
   return `<div class="chr" role="row"><button type="button" class="cn${on('n')?' on':''}" data-col="n" aria-sort="${as('n')}" title="Sort by date added">#${ar('n')}</button><span aria-hidden="true"></span><button type="button" class="ct${on('t')?' on':''}" data-col="t" aria-sort="${as('t')}" title="Sort by title">Title${ar('t')}</button><button type="button" class="${on('a')?'on':''}" data-col="a" aria-sort="${as('a')}" title="Sort by album">Album${ar('a')}</button><button type="button" class="cd${on('d')?' on':''}" data-col="d" aria-sort="${as('d')}" title="Sort by length">Time${ar('d')}</button><span aria-hidden="true"></span></div>`;
 }
-{const _rs=renderSongs;renderSongs=function(m){_rs.apply(this,arguments);try{if(m&&m.querySelector(':scope>.row'))m.insertAdjacentHTML('afterbegin',colHead())}catch(e){}try{if(m&&view.artist&&ARTIMG.hero&&ARTIMG.hero.name===view.artist)m.insertAdjacentHTML('afterbegin',artHeroHtml(ARTIMG.hero))}catch(e){}}}
+{const _rs=renderSongs;renderSongs=function(m){_rs.apply(this,arguments);try{if(m&&m.querySelector(':scope>.row'))m.insertAdjacentHTML('afterbegin',colHead())}catch(e){}try{if(m&&view.artist&&ARTIMG.hero&&ARTIMG.hero.name===view.artist){m.insertAdjacentHTML('afterbegin',artHeroHtml(ARTIMG.hero));if(('songs:'+view.artist)!==lastKey||ARTIMG.pop===view.artist){ARTIMG.pop=null;artHeroAnim(m.querySelector(':scope>.ahero'))}}}catch(e){}}}
 
 function pinOpen(pid){
   try{if(typeof closeSearch==='function')closeSearch()}catch(e){}selMode=false;selSet.clear();
