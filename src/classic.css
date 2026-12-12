@@ -712,9 +712,9 @@ html[data-layout=pc] #main .row .k{opacity:.0;transition:opacity .12s,background
 html[data-layout=pc] #main .row:hover .k,html[data-layout=pc] #main .row.on .k,html[data-layout=pc] #main .row .k:focus-visible{opacity:1}
 
 /* album and playlist pages: cover on the left, track list on the right */
-html[data-layout=pc] #main:has(>.acv){display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);column-gap:56px;align-content:start;align-items:start}
-html[data-layout=pc] #main:has(>.acv)>*{grid-column:2}
-html[data-layout=pc] #main:has(>.acv)>.acv{grid-column:1;grid-row:1/span 400;width:100%;max-width:none;margin:0;padding:0;position:sticky;top:calc(var(--tp,130px) + 6px)}
+html[data-layout=pc] #main.hasacv{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);column-gap:56px;align-content:start;align-items:start}
+html[data-layout=pc] #main.hasacv>*{grid-column:2}
+html[data-layout=pc] #main.hasacv>.acv{grid-column:1;grid-row:1/span 400;width:100%;max-width:none;margin:0;padding:0;position:sticky;top:calc(var(--tp,130px) + 6px)}
 html[data-layout=pc] .acv .cov{font-size:120px}
 html[data-layout=pc] .at h2{font-size:44px;letter-spacing:-1px}
 html[data-layout=pc] .at .pbig{width:64px;height:64px;border-radius:20px}
@@ -787,22 +787,22 @@ html[data-layout=pc] header{padding-left:var(--hx);padding-right:var(--hx)}
 html[data-layout=pc] .qk{right:calc(var(--hx) + 56px)}
 
 /* album + playlist page: cover on the left, header + track list in a column on the right */
-html[data-layout=pc] #app:has(#main>.acv) #fb .abar{padding-left:var(--hx);padding-right:var(--hx)}
-html[data-layout=pc] #main:has(>.acv){--cv:min(400px,36vw);display:grid;grid-template-columns:calc(var(--cv) + 48px) minmax(0,1fr) auto auto;grid-template-rows:auto auto auto auto;column-gap:0;align-content:start;align-items:start;padding-top:calc(var(--tp,130px) + 26px);padding-left:max(24px,calc((100% - 1010px)/2));padding-right:max(24px,calc((100% - 1010px)/2))}
-html[data-layout=pc] #main:has(>.acv)>*{grid-column:2}
-html[data-layout=pc] #main:has(>.acv)>.acv{grid-column:1;grid-row:1/span 400;align-self:start;width:var(--cv);max-width:none;margin:0;padding:0;position:sticky;top:0}
-html[data-layout=pc] #main:has(>.acv)>.at{display:contents}
-html[data-layout=pc] #main:has(>.acv)>.at>h2{grid-column:2;grid-row:1;align-self:start;margin:0;padding-top:2px;font-size:30px;line-height:1.15;letter-spacing:-.5px;overflow-wrap:anywhere}
-html[data-layout=pc] #main:has(>.acv)>.am{grid-column:2;grid-row:2;margin:6px 0 0!important;font-size:15px}
-html[data-layout=pc] #main:has(>.acv)>.am~.am{grid-column:2/-1;grid-row:3;margin:10px 0 0!important}
-html[data-layout=pc] #main:has(>.acv)>.at>.sh{grid-column:3;grid-row:1/span 2;align-self:center;width:48px;height:48px;margin-left:16px}
-html[data-layout=pc] #main:has(>.acv)>.at>.pbig{grid-column:4;grid-row:1/span 2;align-self:center;width:56px;height:56px;border-radius:18px;margin-left:8px}
-html[data-layout=pc] #main:has(>.acv)>.rl{grid-column:2/-1;grid-row:4;margin-top:24px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
-html[data-layout=pc] #main:has(>.acv) .row{grid-template-columns:36px minmax(0,1fr) 92px 44px;column-gap:14px;padding:8px 10px}
-html[data-layout=pc] #main:has(>.acv) .row.hc{grid-template-columns:36px 48px minmax(0,1fr) 92px 44px}
-html[data-layout=pc] #main:has(>.acv) .row .t{display:block;min-width:0}
-html[data-layout=pc] #main:has(>.acv) .row .t b{font-size:15.5px}
-html[data-layout=pc] #main:has(>.acv) .row .d{text-align:right;margin:0;padding:0}
+html[data-layout=pc] #app:has(#main.hasacv) #fb .abar{padding-left:var(--hx);padding-right:var(--hx)}
+html[data-layout=pc] #main.hasacv{--cv:min(400px,36vw);display:grid;grid-template-columns:calc(var(--cv) + 48px) minmax(0,1fr) auto auto;grid-template-rows:auto auto auto auto;column-gap:0;align-content:start;align-items:start;padding-top:calc(var(--tp,130px) + 26px);padding-left:max(24px,calc((100% - 1010px)/2));padding-right:max(24px,calc((100% - 1010px)/2))}
+html[data-layout=pc] #main.hasacv>*{grid-column:2}
+html[data-layout=pc] #main.hasacv>.acv{grid-column:1;grid-row:1/span 400;align-self:start;width:var(--cv);max-width:none;margin:0;padding:0;position:sticky;top:0}
+html[data-layout=pc] #main.hasacv>.at{display:contents}
+html[data-layout=pc] #main.hasacv>.at>h2{grid-column:2;grid-row:1;align-self:start;margin:0;padding-top:2px;font-size:30px;line-height:1.15;letter-spacing:-.5px;overflow-wrap:anywhere}
+html[data-layout=pc] #main.hasacv>.am{grid-column:2;grid-row:2;margin:6px 0 0!important;font-size:15px}
+html[data-layout=pc] #main.hasacv>.am~.am{grid-column:2/-1;grid-row:3;margin:10px 0 0!important}
+html[data-layout=pc] #main.hasacv>.at>.sh{grid-column:3;grid-row:1/span 2;align-self:center;width:48px;height:48px;margin-left:16px}
+html[data-layout=pc] #main.hasacv>.at>.pbig{grid-column:4;grid-row:1/span 2;align-self:center;width:56px;height:56px;border-radius:18px;margin-left:8px}
+html[data-layout=pc] #main.hasacv>.rl{grid-column:2/-1;grid-row:4;margin-top:24px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent)}
+html[data-layout=pc] #main.hasacv .row{grid-template-columns:36px minmax(0,1fr) 92px 44px;column-gap:14px;padding:8px 10px}
+html[data-layout=pc] #main.hasacv .row.hc{grid-template-columns:36px 48px minmax(0,1fr) 92px 44px}
+html[data-layout=pc] #main.hasacv .row .t{display:block;min-width:0}
+html[data-layout=pc] #main.hasacv .row .t b{font-size:15.5px}
+html[data-layout=pc] #main.hasacv .row .d{text-align:right;margin:0;padding:0}
 html[data-layout=pc] .acv .cov{font-size:120px;border-radius:20px}
 
 /* search / select / filter bar: smooth expand + collapse between Songs and Albums/Playlists */
@@ -1735,12 +1735,12 @@ html body .ib.lk.on{color:var(--like)!important;opacity:1!important}
   html[data-layout=pc] #main .row .t span{font-size:12.5px}
   html[data-layout=pc] #main .row .k{width:34px;height:34px}
   /* album page: smaller cover column so the track list keeps its room */
-  html[data-layout=pc] #main:has(>.acv){--cv:min(260px,34vw);padding-left:16px;padding-right:16px;padding-top:calc(var(--tp,100px) + 14px)}
-  html[data-layout=pc] #main:has(>.acv)>.at>h2{font-size:24px}
-  html[data-layout=pc] #main:has(>.acv)>.at>.sh{width:42px;height:42px;margin-left:10px}
-  html[data-layout=pc] #main:has(>.acv)>.at>.pbig{width:48px;height:48px;border-radius:16px}
-  html[data-layout=pc] #main:has(>.acv) .row{grid-template-columns:32px minmax(0,1fr) 86px 38px;padding:5px 8px}
-  html[data-layout=pc] #main:has(>.acv) .row.hc{grid-template-columns:32px 40px minmax(0,1fr) 86px 38px}
+  html[data-layout=pc] #main.hasacv{--cv:min(260px,34vw);padding-left:16px;padding-right:16px;padding-top:calc(var(--tp,100px) + 14px)}
+  html[data-layout=pc] #main.hasacv>.at>h2{font-size:24px}
+  html[data-layout=pc] #main.hasacv>.at>.sh{width:42px;height:42px;margin-left:10px}
+  html[data-layout=pc] #main.hasacv>.at>.pbig{width:48px;height:48px;border-radius:16px}
+  html[data-layout=pc] #main.hasacv .row{grid-template-columns:32px minmax(0,1fr) 86px 38px;padding:5px 8px}
+  html[data-layout=pc] #main.hasacv .row.hc{grid-template-columns:32px 40px minmax(0,1fr) 86px 38px}
   /* full player: the cover gives way before the controls do */
   html[data-layout=pc] #fc{padding-top:14px;padding-bottom:16px;column-gap:clamp(20px,4vw,48px);padding-left:clamp(16px,3vw,40px);padding-right:clamp(16px,3vw,40px)}
   html[data-layout=pc] .fcv .cov{width:min(100%,calc(100dvh - 120px),520px)}
@@ -1811,26 +1811,26 @@ html[data-dockc=on][data-dock=top] .tabs{gap:6px}
   html[data-layout=pc]:is([data-dock=left],[data-dock=right],[data-dock=bottom]) #tb #selbtn{right:calc(var(--hx) + var(--hbr) + 38px + 10px)}
 }
 @media (max-width:899px){
-  html[data-layout=pc] #main:has(>.acv){--cv:min(140px,26vw);grid-template-columns:var(--cv) auto auto minmax(0,1fr);grid-template-rows:auto auto auto auto auto;column-gap:14px;padding-left:20px;padding-right:20px;padding-top:calc(var(--tp,100px) + 14px)}
-  html[data-layout=pc] #main:has(>.acv)>.acv{grid-column:1;grid-row:1/span 4;position:static;width:var(--cv)}
-  html[data-layout=pc] #main:has(>.acv)>.acv .cov{border-radius:12px;font-size:48px}
-  html[data-layout=pc] #main:has(>.acv)>.at>h2{grid-column:2/-1;grid-row:1;font-size:clamp(20px,5vw,28px);line-height:1.15}
-  html[data-layout=pc] #main:has(>.acv)>.am{grid-column:2/-1;grid-row:2;margin:4px 0 0!important;font-size:13px}
-  html[data-layout=pc] #main:has(>.acv)>.am~.am{grid-column:2/-1;grid-row:3;margin:4px 0 0!important}
-  html[data-layout=pc] #main:has(>.acv)>.at>.sh{grid-column:2;grid-row:4;align-self:end;margin-left:0;width:44px;height:44px}
-  html[data-layout=pc] #main:has(>.acv)>.at>.pbig{grid-column:3;grid-row:4;align-self:end;margin-left:0;width:52px;height:52px;border-radius:50%}
-  html[data-layout=pc] #main:has(>.acv)>.rl{grid-column:1/-1;grid-row:5;margin-top:18px;padding-top:6px}
+  html[data-layout=pc] #main.hasacv{--cv:min(140px,26vw);grid-template-columns:var(--cv) auto auto minmax(0,1fr);grid-template-rows:auto auto auto auto auto;column-gap:14px;padding-left:20px;padding-right:20px;padding-top:calc(var(--tp,100px) + 14px)}
+  html[data-layout=pc] #main.hasacv>.acv{grid-column:1;grid-row:1/span 4;position:static;width:var(--cv)}
+  html[data-layout=pc] #main.hasacv>.acv .cov{border-radius:12px;font-size:48px}
+  html[data-layout=pc] #main.hasacv>.at>h2{grid-column:2/-1;grid-row:1;font-size:clamp(20px,5vw,28px);line-height:1.15}
+  html[data-layout=pc] #main.hasacv>.am{grid-column:2/-1;grid-row:2;margin:4px 0 0!important;font-size:13px}
+  html[data-layout=pc] #main.hasacv>.am~.am{grid-column:2/-1;grid-row:3;margin:4px 0 0!important}
+  html[data-layout=pc] #main.hasacv>.at>.sh{grid-column:2;grid-row:4;align-self:end;margin-left:0;width:44px;height:44px}
+  html[data-layout=pc] #main.hasacv>.at>.pbig{grid-column:3;grid-row:4;align-self:end;margin-left:0;width:52px;height:52px;border-radius:50%}
+  html[data-layout=pc] #main.hasacv>.rl{grid-column:1/-1;grid-row:5;margin-top:18px;padding-top:6px}
 }
 @media (min-width:900px) and (max-width:1120px){
-  html[data-layout=pc][data-np=on] #main:has(>.acv){--cv:min(140px,26vw);grid-template-columns:var(--cv) auto auto minmax(0,1fr);grid-template-rows:auto auto auto auto auto;column-gap:14px;padding-left:20px;padding-right:20px;padding-top:calc(var(--tp,100px) + 14px)}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.acv{grid-column:1;grid-row:1/span 4;position:static;width:var(--cv)}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.acv .cov{border-radius:12px;font-size:48px}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.at>h2{grid-column:2/-1;grid-row:1;font-size:clamp(20px,5vw,28px);line-height:1.15}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.am{grid-column:2/-1;grid-row:2;margin:4px 0 0!important;font-size:13px}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.am~.am{grid-column:2/-1;grid-row:3;margin:4px 0 0!important}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.at>.sh{grid-column:2;grid-row:4;align-self:end;margin-left:0;width:44px;height:44px}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.at>.pbig{grid-column:3;grid-row:4;align-self:end;margin-left:0;width:52px;height:52px;border-radius:50%}
-  html[data-layout=pc][data-np=on] #main:has(>.acv)>.rl{grid-column:1/-1;grid-row:5;margin-top:18px;padding-top:6px}
+  html[data-layout=pc][data-np=on] #main.hasacv{--cv:min(140px,26vw);grid-template-columns:var(--cv) auto auto minmax(0,1fr);grid-template-rows:auto auto auto auto auto;column-gap:14px;padding-left:20px;padding-right:20px;padding-top:calc(var(--tp,100px) + 14px)}
+  html[data-layout=pc][data-np=on] #main.hasacv>.acv{grid-column:1;grid-row:1/span 4;position:static;width:var(--cv)}
+  html[data-layout=pc][data-np=on] #main.hasacv>.acv .cov{border-radius:12px;font-size:48px}
+  html[data-layout=pc][data-np=on] #main.hasacv>.at>h2{grid-column:2/-1;grid-row:1;font-size:clamp(20px,5vw,28px);line-height:1.15}
+  html[data-layout=pc][data-np=on] #main.hasacv>.am{grid-column:2/-1;grid-row:2;margin:4px 0 0!important;font-size:13px}
+  html[data-layout=pc][data-np=on] #main.hasacv>.am~.am{grid-column:2/-1;grid-row:3;margin:4px 0 0!important}
+  html[data-layout=pc][data-np=on] #main.hasacv>.at>.sh{grid-column:2;grid-row:4;align-self:end;margin-left:0;width:44px;height:44px}
+  html[data-layout=pc][data-np=on] #main.hasacv>.at>.pbig{grid-column:3;grid-row:4;align-self:end;margin-left:0;width:52px;height:52px;border-radius:50%}
+  html[data-layout=pc][data-np=on] #main.hasacv>.rl{grid-column:1/-1;grid-row:5;margin-top:18px;padding-top:6px}
 }
 
 /* ===== v74: small windows - Add, Cloud, Queue and Settings live on the navigation bar ===== */
@@ -2900,7 +2900,8 @@ html[data-pbg=on] .bl{transition:none}
 #fbg{contain:paint}
 
 /* v70c: light-GPU look for the phone player (frosted glass off = Performance On / Custom, or Auto on Firefox for Android) */
-html[data-pgl=on] #full.mp .fcv>.cov,html[data-pgl=on] #full.mp .fcv:not(.ly)>.cov,html[data-touch=on] #full.mp .fcv>.cov,html[data-touch=on] #full.mp .fcv:not(.ly)>.cov{transition:none;will-change:transform;backface-visibility:hidden}
+/* Performance On / Custom (Interface animations light): the cover still glides, just quicker */
+html[data-pui=on] #full.mp .fcv>.cov{transition-duration:.35s!important}
 html[data-pgl=on] .lys{-webkit-mask-image:none;mask-image:none}
 
 /* ===== popup motion: light look while a sheet moves =====

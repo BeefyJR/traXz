@@ -102,6 +102,14 @@ Sections inside `src/classic.js` and `src/modern.js` start at `>>>>>>>>>>` banne
 
 # Changelog
 
+FIX - phone: stutter in animations while music plays
+
+- One style rule for the wide album page made the browser restyle nearly the whole app each time anything changed, including the song time every second. The page now gets a simple marker instead. It looks the same.
+
+FIX - phone player: the cover no longer jumps when it shrinks or grows
+
+- The frame now changes size gradually (0.75s) and the picture is re-cropped along the way, without being stretched. The bottom fade eases in and out with it.
+
 FIX - phone player: blurred fade under the buttons is back, slower shrink / grow
 
 - In the close-up cover state the picture fades into the blurred background again, instead of into a plain dark colour.

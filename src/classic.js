@@ -143,6 +143,8 @@ const colorFromUrl=url=>new Promise(r=>{const i=new Image();i.onload=()=>{try{r(
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const EASE='cubic-bezier(.22,.8,.24,1)',EASE_OUT='cubic-bezier(.16,1,.3,1)';
 const SP=.6; /* global animation speed factor, lower is faster */
+/* album page marker for the CSS. A class, not #main:has(>.acv): that selector made every DOM change on the page (even the ticking time) restyle everything */
+{const m=document.getElementById('main'),mark=()=>m.classList.toggle('hasacv',!!m.querySelector(':scope>.acv'));new MutationObserver(mark).observe(m,{childList:true});mark()}
 const an=(el,kf,o)=>{if(!el||RM.matches||!el.animate)return null;const k=PERF.f.ui?.3:SP;return el.animate(kf,Object.assign({},o,{duration:Math.max(1,Math.round((o.duration||0)*k)),delay:Math.round((o.delay||0)*k)}))};
 const pop=el=>an(el,[{transform:'scale(.55)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.9,.3,1.35)'});
 const rowOut=async id=>{const r=document.querySelector('#main .row[data-id="'+id+'"]');const a=an(r,[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(36px)'}],{duration:220,easing:EASE,fill:'forwards'});if(a)try{await a.finished}catch(e){}};
@@ -1745,13 +1747,6 @@ function updateBg(s){
 const MP_IDLE=5000;
 let mpImm=false,mpHold=false,mpT=0,mpRO=null,mpMvT=0;
 /* while the cover moves, the drifting background rests (see .mpmv in the CSS) */
-/* light look: the cover's box changes at once and a transform glides it (no per-frame layout / mask repaint) */
-function mpFlip(c,a){
-  if(!c||!a||!a.width)return;
-  c.getAnimations().forEach(x=>x.cancel());
-  const b=c.getBoundingClientRect();if(!b.width||!b.height)return;
-  mo(c,[{transformOrigin:'0 0',transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width},${a.height/b.height})`},{transformOrigin:'0 0',transform:'none'}],{duration:680,easing:MP_EASE});/* true length (mo), not the sped-up an() */
-}
 function mpMoving(){const f=$('#full');f.classList.add('mpmv');clearTimeout(mpMvT);mpMvT=setTimeout(()=>f.classList.remove('mpmv'),820)}
 const mpFits=()=>document.documentElement.dataset.layout!=='pc'&&innerWidth<640&&innerHeight>innerWidth;
 const mpOn=()=>$('#full').classList.contains('mp');
@@ -1773,8 +1768,7 @@ function mpArm(){
 }
 function mpSet(on){
   mpImm=!!on;const f=$('#full');mpMoving();
-  const fc_=(PERF.f.glass||document.documentElement.dataset.touch==='on')&&!RM.matches&&f.classList.contains('open')?$('#fc .fcv>.cov'):null,fa_=fc_&&fc_.getBoundingClientRect();
-  f.classList.toggle('imm',mpImm&&!lyOn);mpFlip(fc_,fa_);
+  f.classList.toggle('imm',mpImm&&!lyOn);
   const c=$('#fc .fcv>.cov');if(c)c.setAttribute('aria-label',mpImm?'Show the smaller cover':'Show the cover up close');
   mpArm();
 }
@@ -2203,7 +2197,7 @@ function lyToggle(want,instant){
     const add=a=>{if(a)lyAnims.push(a);return a};
     const T=620;
     /* cover: slides and scales from its old box to its new one */
-    if(cv&&c0&&c0.width&&(!mpOn()||PERF.f.glass)){
+    if(cv&&c0&&c0.width&&!mpOn()){/* the phone player's cover is moved by its CSS transition, so the picture never stretches */
       const c1=cv.getBoundingClientRect();
       if(c1.width)add(an(cv,[{transformOrigin:'0 0',transform:`translate(${c0.left-c1.left}px,${c0.top-c1.top}px) scale(${c0.width/c1.width},${c0.height/(c1.height||c0.height)})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:EASE_OUT}));
     }
