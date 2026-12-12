@@ -2254,10 +2254,12 @@ html:not([data-layout=pc]) #main .row.sg .k{width:32px;height:32px;margin-right:
 .cl-pg{display:flex;flex-direction:column;gap:7px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
 .cl-pr{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
 .cl-pr #cpp{font-variant-numeric:tabular-nums;color:rgb(var(--ac))}
+.cl-pr #mfpp{font-variant-numeric:tabular-nums;color:rgb(var(--ac))}
 .cl-pn{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
 .cl-act{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .cl-act .pill{flex:1 1 140px;justify-content:center;min-height:46px}
 .cl-act .pill:disabled{opacity:.5}
+.cl-act .pill.mfi{flex:0 0 46px;min-width:46px;padding:0}
 .cld .scd label{display:flex;align-items:center;gap:4px;margin:12px 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
 .cld .scd input[type=text]{border-radius:12px}
 .cl-q{display:inline-grid;place-items:center;width:28px;height:28px;margin:-6px 0;color:rgb(var(--ac))}

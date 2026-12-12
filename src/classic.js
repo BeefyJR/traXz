@@ -3075,9 +3075,9 @@ function dupDialog(dup,ns,file,left){return new Promise(res=>{
   };
   $('#ov').onclick=ev=>{if(ev.target.id==='ov')fin({act:'skip'})};
 })}
-async function addFiles(files){
+async function addFiles(files,opt){
   const aud=[...files].filter(f=>!/^\._/.test(f.name)&&(f.type.startsWith('audio/')||/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i.test(f.name)));
-  let n=0,rep=0,skip=0,all=null,paused=false;const got=[],dupIds=[];
+  let n=0,rep=0,skip=0,all=(opt&&opt.dup)||null,paused=false;const got=[],dupIds=[];
   const lrcMap=new Map();[...files].forEach(x=>{if(/\.lrc$/i.test(x.name))lrcMap.set(lyFk(lyStem(x.name)),x)});
   for(let i=0;i<aud.length;i++){
     const f=aud[i];
@@ -3086,10 +3086,10 @@ async function addFiles(files){
     if(READ_TAGS_ON_IMPORT)await applyTags(s,f);
     let lyR=lyTmp.has(s.id)?lyTmp.get(s.id):undefined;lyTmp.delete(s.id);
     {const lf=lrcMap.get(lyFk(f.name.replace(/\.[^.]+$/,'')));if(lf&&!(lyR&&lyR.s)){try{const r=lyMake(null,await lf.text());if(r)lyR=r}catch(_){}}}
-    const dup=findDup(s);
+    const dup=all==='auto'?mfDup(s):findDup(s);
     if(dup){
       let r;
-      if(all)r={act:all};
+      if(all)r={act:all==='auto'?'skip':all};
       else{
         if(!paused&&cur&&!au.paused){au.pause();paused=true}
         r=await dupDialog(dup,s,f,aud.length-1-i);
@@ -5227,6 +5227,7 @@ function openSettings(){
     <div class="tx-cd"><h4>Manage</h4>${row('uhist','s_hist','History',uHist.length?String(uHist.length):'','See what changed and go back to any step')}${row('stats','s_stats','Stats',null,'Most played and time listened')}${row('dups','ccopy','Duplicates',null,'Review and remove extra copies')}${row('miss','search','Missing info',null,'Songs missing artist, album, cover or lyrics')}</div>
     <div class="tx-cd"><h4>Song files</h4>${row('albtag','s_disc','Album tag',ALBTAG_LBL[albTagMode()],'Where the album tag goes when you import songs')}${row('nssplit','s_user','Comma artists',null,'Names that must not be split into artist and featuring')}${row('tagscan','tag','Rescan tags',null,'Read the tags inside your files again')}${row('rfbulk','s_swap','Bulk replace',null,'Swap many files at once')}</div>
     <div class="tx-cd wide"><h4>Lyrics</h4><div class="tx-tri">${tg('data-lrl="1"','s_globe','Online','Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.')}${row('lyfind','s_globe','Find now',null,'For every song without synced lyrics')}${row('lyscan','search','Scan',null,'Look inside your song files')}${row('lymass','plus','Add .lrc',null,'Pick several .lrc files')}</div></div>
+    <div class="tx-cd wide"><h4>Music folder</h4><div class="tx-tri">${row('mfold','folder','Folder',mfRowVal(),'Choose the folder on this device')}${MF.fs?tg('data-mfauto="1"','lysync','Auto-check','Look for new songs when traXz opens and while you use it'):''}</div></div>
   </section>
   <section class="tx-pg" data-p="data">
     <div class="tx-cd eq"><h4>Sync</h4>${row('cloud','cloud','Google Drive',null,'Back up and sync devices')}${row('shares','s_link','Shares',shCount()?String(shCount()):'','Songs, albums and playlists you share with a link')}</div>
@@ -5263,7 +5264,7 @@ function openSettings(){
     const sp=sh.querySelector('[data-sp]');if(sp)sp.setAttribute('aria-checked',!!rotOn);const lk_=sh.querySelector('[data-lk]');if(lk_)lk_.setAttribute('aria-checked',!!LIKE.on);const one_=sh.querySelector('[data-onebtn]');if(one_)one_.setAttribute('aria-checked',!!ONE.on);
     const hn=sh.querySelector('[data-hint]');if(hn)hn.setAttribute('aria-checked',!!HINT.on);uPaint();{const rc_=sh.querySelector('[data-rca]');if(rc_)rc_.setAttribute('aria-checked',!!RCA.on);const ri_=sh.querySelector('[data-rci]');if(ri_)ri_.setAttribute('aria-checked',!!RCI.on)}
     const lr_=sh.querySelector('[data-lrl]');if(lr_)lr_.setAttribute('aria-checked',!!LRL.on);
-    tbPaint();dkPaint();tpPaint();npPaint();pfPaint();
+    tbPaint();dkPaint();tpPaint();npPaint();pfPaint();{const ma_=sh.querySelector('[data-mfauto]'),m_=mfMeta();if(ma_)ma_.setAttribute('aria-checked',String(!!(m_&&m_.auto!==false)))}
   };
   paint();stoPaint();
   sh.onclick=e=>{
@@ -5287,6 +5288,7 @@ function openSettings(){
     const lkb_=e.target.closest('[data-lk]');if(lkb_){likeSet(!LIKE.on);paint();return}
     const onb_=e.target.closest('[data-onebtn]');if(onb_){oneSet(!ONE.on);paint();return}
     const sp=e.target.closest('[data-sp]');if(sp){rotSet(!rotOn);paint();return}
+    {const ma_=e.target.closest('[data-mfauto]');if(ma_){const m=mfMeta();if(!m)return toast('Choose a folder first');m.auto=m.auto===false;mfSave(m);paint();return}}
     const x=e.target.closest('[data-x]');
     if(x){const k=x.dataset.x;
       if(k==='stats'){closeOv();setTimeout(statsSheet,380)}
@@ -5300,6 +5302,7 @@ function openSettings(){
       else if(k==='uhist'){closeOv();setTimeout(uHistSheet,380)}
       else if(k==='albtag'){closeOv();setTimeout(albTagSheet,380)}
       else if(k==='tagscan'){closeOv();setTimeout(tagRescan,380)}
+      else if(k==='mfold'){closeOv();setTimeout(mfSheet,380)}
       else if(k==='nssplit'){closeOv();setTimeout(nsSheet,380)}
       else if(k==='miss'){closeOv();setTimeout(()=>missSheet('all'),380)}
       else if(k==='swu')swuAct();
@@ -7187,7 +7190,7 @@ async function cloudQuota(){
 /* ===== backup file (.trax), storage protection, duplicate finder, shared files, app update ===== */
 {const st=document.createElement('style');st.textContent='#gear.swu{outline:2px solid rgb(var(--ac));outline-offset:-3px;border-radius:50%}';document.head.appendChild(st)}
 const bkSafeKey=k=>k!=='__proto__'&&k!=='constructor'&&k!=='prototype';
-const BK_MAGIC='TRAXBK1\n',BK_STORES=['songs','albums','folders','playlists','pfolders','lyrics'],BK_SKIP=/^tracks-(tok|cid|cloud|dirty|tomb|last|reup|perf|perf-c)$/;
+const BK_MAGIC='TRAXBK1\n',BK_STORES=['songs','albums','folders','playlists','pfolders','lyrics'],BK_SKIP=/^tracks-(tok|cid|cloud|dirty|tomb|last|reup|perf|perf-c|mf)$/;
 const bkAll=async n=>(await tx(n,'readonly',s=>s.getAll()))||[];
 /* layout: magic | raw files | JSON index | 16-digit index length. Files are never loaded into memory, so big libraries work. */
 async function bkExport(withAudio){
@@ -8369,6 +8372,208 @@ function ui(){
   npApply();
   syncCtl();
 }
+/* ===== Music folder (Settings > Library): pick a folder on this device and the songs in it are added by themselves.
+   Chrome / Edge on a computer remember the folder (File System Access API), so "Scan now" and "Scan when traXz opens" only add new files.
+   Phones, Safari and Firefox cannot keep a folder: the folder is picked again and files that were added before are skipped.
+   When songs were added, a popup offers "Upload to cloud" (Google Drive) and "Download all for offline play". ===== */
+const MF={busy:false,t:0,p:null,fs:typeof window.showDirectoryPicker==='function'};
+const MF_AUD=/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i,MF_LRC=/\.lrc$/i;
+/* what the folder is called, when it was last checked, how many songs it brought (this device only: tracks-mf is left out of backups) */
+function mfMeta(){try{const m=JSON.parse(LS('tracks-mf')||'null');return m&&typeof m.name==='string'?m:null}catch(e){return null}}
+function mfSave(m){LS('tracks-mf',m?JSON.stringify(m):null)}
+const mfWhen=t=>{try{return new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+/* the folder handle and the list of files already added live in their own small database: never in backups, never in Drive sync */
+function mfIdb(){return MF.p||(MF.p=new Promise(res=>{try{const r=indexedDB.open('tracks-folder',1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('h'))r.result.createObjectStore('h',{keyPath:'id'})};
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{try{d.close()}catch(_){}MF.p=null};res(d)};
+  r.onerror=r.onblocked=()=>{MF.p=null;res(null)}}catch(e){MF.p=null;res(null)}}))}
+async function mfIo(mode,fn){const d=await mfIdb();if(!d)return null;return new Promise(res=>{try{const t=d.transaction('h',mode),q=fn(t.objectStore('h'));t.oncomplete=()=>res(q?q.result:true);t.onerror=t.onabort=()=>res(null)}catch(e){res(null)}})}
+const mfGet=id=>mfIo('readonly',s=>s.get(id)),mfPut=v=>mfIo('readwrite',s=>s.put(v)),mfDel=id=>mfIo('readwrite',s=>s.delete(id));
+async function mfSeen(){const r=await mfGet('seen');return new Set(r&&Array.isArray(r.keys)?r.keys:[])}
+/* every song and .lrc file inside a folder handle, subfolders included; hidden folders (.thumbnails, .Trash) are skipped */
+async function mfWalk(dir){
+  const out=[];
+  const go=async(d,p,depth)=>{
+    for await(const h of d.values()){
+      const nm=h.name;
+      if(/^\._/.test(nm))continue;
+      if(h.kind==='directory'){if(nm[0]!=='.'&&depth<12)await go(h,p+nm+'/',depth+1);continue}
+      if(MF_AUD.test(nm)||MF_LRC.test(nm))out.push({h,path:p+nm,lrc:MF_LRC.test(nm)});
+    }
+  };
+  await go(dir,dir.name+'/',0);
+  return out;
+}
+/* src: {handle} (a remembered folder) or {files,root} (a folder picked with the file input). opt.boot: started by itself, so it stays quiet unless songs were added */
+/* a song that is surely the same as one in the library: an identical file, or the same title and artist with (nearly) the same length; "Song (1)" and "Song - copy" count as the same title. Different recordings with one title stay apart. */
+function mfDup(s){
+  const cl=n=>String(n||'').replace(/\s*[(\[]\d{1,2}[)\]]\s*$|\s*-?\s*copy(\s*\(\d+\))?\s*$/i,''),k=tkey(cl(s.name)),sa=nkey(artOf(s));
+  for(const e of songs){
+    if(e.id===s.id)continue;
+    if(e.blob&&s.blob&&e.blob.size>0&&e.blob.size===s.blob.size&&Math.abs((e.dur||0)-(s.dur||0))<1)return {song:e,why:'file'};
+    const ek=tkey(cl(e.name)),ea=nkey(artOf(e));
+    if(k&&k===ek&&(!ea||!sa||ea===sa)&&(!s.dur||!e.dur||Math.abs(s.dur-e.dur)<=1.5))return {song:e,why:'title'};
+  }
+  return null;
+}
+async function mfRun(src,opt){
+  opt=opt||{};
+  if(MF.busy)return;
+  MF.busy=true;mfPaint();
+  let name=src.root||'';
+  try{
+    let all;
+    if(src.handle){name=src.handle.name;if(!opt.boot)toast('Reading \u201c'+name+'\u201d\u2026');all=await mfWalk(src.handle)}
+    else all=src.files.map(f=>({f,path:f.webkitRelativePath||f.name,lrc:MF_LRC.test(f.name)})).filter(e=>!e.path.split('/').slice(1).some(s=>s[0]==='.'||/^\._/.test(s)));
+    const seen=await mfSeen(),isNew=e=>!e.lrc&&!seen.has(e.path),total=all.filter(e=>!e.lrc).length;
+    if(!all.some(isNew)){
+      mfTouch(0);
+      if(!opt.boot)toast(total?'No new songs in \u201c'+name+'\u201d':'No songs found in \u201c'+name+'\u201d');
+      return;
+    }
+    /* new songs plus every .lrc file (lyrics are matched to songs by name) */
+    const files=[],fresh=[];
+    for(const e of all){
+      const nw=isNew(e);if(!nw&&!e.lrc)continue;
+      let f=e.f;if(!f){try{f=await e.h.getFile()}catch(_){continue}}
+      if(!f.webkitRelativePath){try{Object.defineProperty(f,'webkitRelativePath',{value:e.path})}catch(_){}}
+      files.push(f);if(nw)fresh.push(e.path);
+    }
+    files.sort((a,b)=>cmp(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name));
+    tagAlbNew.clear();
+    const r=await addFiles(files,{dup:'auto'});
+    fresh.forEach(p=>seen.add(p));await mfPut({id:'seen',keys:[...seen]});
+    mfTouch(r.ids.length);
+    if(!r.ids.length){toast('Nothing new in \u201c'+name+'\u201d: '+(r.dups.length===1?'that song was':'those '+r.dups.length+' songs were')+' already in your library');return}
+    const ov=$('#ov');
+    if((ov.classList.contains('open')&&!$('#mfw')&&!$('#ov .setsh'))||(opt.boot&&$('#full').classList.contains('open')))toast('Added '+r.ids.length+(r.ids.length===1?' song':' songs')+' from \u201c'+name+'\u201d');/* never replace a dialog the person is using */
+    else mfDone({added:r.ids.length,dups:r.dups.length,name});
+  }catch(e){
+    console.warn('Music folder',e);
+    toast(e&&(e.name==='NotFoundError'||e.name==='NotAllowedError')?'Could not read \u201c'+name+'\u201d. Choose the folder again.':'Could not read the folder');
+  }finally{MF.busy=false;mfPaint()}
+}
+function mfTouch(n){const m=mfMeta();if(!m)return;m.last=Date.now();m.n=(m.n||0)+n;mfSave(m)}
+/* pick a folder: a computer remembers it, other browsers read it once */
+async function mfChoose(){
+  if(MF.busy)return toast('Still adding songs from the folder\u2026');
+  if(MF.fs){
+    let h;
+    try{h=await window.showDirectoryPicker({id:'traxz-music',mode:'read'})}
+    catch(e){if(!e||e.name!=='AbortError')toast('The browser cannot open that folder. Try a folder inside it.');return}
+    const old=await mfGet('dir'),m=mfMeta();let same=false;
+    try{same=!!(old&&old.handle&&await old.handle.isSameEntry(h))}catch(_){}
+    if(!same)await mfDel('seen');
+    const ok=await mfPut({id:'dir',handle:h}),keep=same&&m;
+    mfSave({name:h.name,fs:!!ok,auto:keep?m.auto!==false:true,last:keep?m.last||0:0,n:keep?m.n||0:0});
+    return mfRun({handle:h});
+  }
+  const i=document.createElement('input');i.type='file';i.multiple=true;i.webkitdirectory=true;
+  i.onchange=async()=>{
+    const fs=[...i.files];if(!fs.length)return toast('That folder is empty');
+    const w=fs.find(f=>f.webkitRelativePath),root=w?w.webkitRelativePath.split('/')[0]:'Folder',m=mfMeta(),keep=m&&m.name===root;
+    if(!keep)await mfDel('seen');
+    await mfDel('dir');mfSave({name:root,fs:false,auto:false,last:0,n:keep?m.n||0:0});
+    await mfRun({files:fs,root});
+  };
+  i.click();
+}
+/* check the remembered folder again (needs a tap: the browser asks for permission on a tap) */
+async function mfScan(){
+  if(MF.busy)return;
+  const r=await mfGet('dir'),h=r&&r.handle;
+  if(!h)return toast('Choose the folder again');
+  try{
+    let p=await h.queryPermission({mode:'read'});
+    if(p!=='granted')p=await h.requestPermission({mode:'read'});
+    if(p!=='granted')return toast('traXz needs permission to read the folder');
+  }catch(e){return toast('Choose the folder again')}
+  await mfRun({handle:h});
+}
+/* quiet check: when traXz opens, comes back to the front, and every minute while open. Only if the folder is remembered, auto-check is on and the browser still allows reading it without asking. */
+let _mfT=0;
+async function mfBoot(){
+  if(document.hidden||MF.busy||!db||Date.now()-_mfT<15000)return;
+  const m=mfMeta();if(!m||!m.fs||m.auto===false||!MF.fs)return;
+  const r=await mfGet('dir'),h=r&&r.handle;if(!h)return;
+  try{if(await h.queryPermission({mode:'read'})!=='granted')return}catch(e){return}
+  _mfT=Date.now();
+  await mfRun({handle:h},{boot:true});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)mfBoot().catch(()=>{})});
+setInterval(()=>mfBoot().catch(()=>{}),60000);
+/* the "Check for new songs" row: a remembered folder is scanned, otherwise the folder is picked (again) */
+function mfRefresh(){const m=mfMeta();return m&&m.fs?mfScan():mfChoose()}
+async function mfNeedPerm(){const m=mfMeta();if(!m||!m.fs)return false;const r=await mfGet('dir');try{return !!(r&&r.handle&&await r.handle.queryPermission({mode:'read'})!=='granted')}catch(e){return false}}
+const mfRowVal=()=>{const m=mfMeta();return m?esc(m.name):''};
+const mfCloudOk=()=>!!(LS('tracks-cloud')||cid()||(CL.tok&&Date.now()<CL.exp-60000));
+/* Settings > Library > Music folder */
+function mfSheet(){
+  openOv(`<h3>Music folder</h3><div class="cld" id="mfw">
+  <div class="scd"><h4>Folder on this device</h4>
+    <div class="cl-r"><span class="cdot off" id="mfdot"></span><div class="cl-t"><b id="mfnm"></b><span id="mfsb" role="status" aria-live="polite"></span></div></div>
+    <div class="cl-act"><button type="button" class="pill acc" id="mfch">${ic('folder',18)}<span>Choose folder</span></button><button type="button" class="pill mfi" id="mfsc" hidden aria-label="Check for new songs" title="Check for new songs">${ic('csync',20)}</button></div>
+  </div>
+  <p class="cl-n" id="mfnt"></p>
+  <div class="scd" id="mfaw" hidden><button type="button" class="srow" id="mfau" role="switch" aria-checked="false"><span class="st"><b>Scan when traXz opens</b><small>Songs you add to the folder show up by themselves</small></span><span class="stog"></span></button></div>
+  <div class="scd" id="mfxw" hidden><button type="button" class="srow cl-dg" id="mfx"><span class="st"><b>Forget this folder</b><small>Your songs stay in traXz. Choosing the folder again adds everything in it.</small></span></button></div>
+  </div>`);
+  mfPaint();
+  $('#mfch').onclick=mfChoose;$('#mfsc').onclick=mfRefresh;
+  $('#mfau').onclick=()=>{const m=mfMeta();if(!m)return;m.auto=m.auto===false;mfSave(m);mfPaint()};
+  $('#mfx').onclick=async()=>{if(MF.busy)return;await mfDel('dir');await mfDel('seen');mfSave(null);mfPaint();toast('Folder forgotten')};
+}
+function mfPaint(){
+  const w=$('#mfw');if(!w)return;
+  const m=mfMeta(),busy=MF.busy;
+  $('#mfdot').className='cdot '+(busy?'busy':m?'ok':'off');
+  $('#mfnm').textContent=m?m.name:'No folder chosen';
+  $('#mfsb').textContent=busy?'Adding songs\u2026':m?(m.last?'Checked '+mfWhen(m.last)+' \u00b7 '+(m.n||0)+((m.n||0)===1?' song':' songs')+' added':'Not checked yet'):'Pick a folder and its songs are added for you';
+  const ch=$('#mfch');ch.disabled=busy;ch.lastChild.textContent=m?'Choose another folder':'Choose folder';
+  const sc=$('#mfsc');sc.hidden=!m;sc.disabled=busy;sc.title=m&&m.fs?'Check for new songs':'Pick the folder again to check for new songs';
+  $('#mfaw').hidden=!(m&&m.fs);$('#mfau').setAttribute('aria-checked',String(!!(m&&m.auto!==false)));
+  $('#mfxw').hidden=!m;
+  mfNeedPerm().then(n=>{const e=$('#mfsb');if(n&&e&&!MF.busy)e.textContent='The browser needs your OK to read the folder again. Tap the refresh button.'});
+  $('#mfnt').textContent=MF.fs?'traXz remembers this folder. After you restart the browser it may ask for permission again. Songs inside subfolders are added too.':(window.isSecureContext===false?'This page is not on https, so the browser cannot keep the folder open. ':navigator.brave?'Brave switches folder access off: turn on brave://flags/#file-system-access-api to let traXz remember the folder. ':'This browser cannot keep a folder open. ')+'The refresh button opens the folder picker again: choose the same folder and only the new songs are added.';
+}
+/* the popup after songs were added: upload to Google Drive, download everything for offline play */
+function mfDone(o){
+  document.querySelectorAll('.toast').forEach(x=>x.remove());/* the popup says what the import toast said */
+  openOv(`<h3>${o.added} ${o.added===1?'song':'songs'} added</h3><div class="cld" id="mfp">
+  <p class="cl-n">From \u201c${esc(o.name)}\u201d.${o.dups?' '+o.dups+(o.dups===1?' song was':' songs were')+' already in your library.':''} They are saved on this device, so they play offline.</p>
+  <div class="scd"><h4>Google Drive</h4>
+    <div class="cl-r"><span class="cdot off" id="mfpd"></span><div class="cl-t"><b id="mfps" role="status" aria-live="polite"></b><span id="mfpv"></span></div></div>
+    <div class="cl-pg" id="mfpg" hidden><div class="cl-pr"><span id="mfpl"></span><span id="mfpp"></span></div><div class="cl-bar big" id="mfpb" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="cl-pn" id="mfpn"></div></div>
+    <div class="cl-act"><button type="button" class="pill acc" id="mfup">${ic('cul',18)}<span>Upload to cloud</span></button><button type="button" class="pill" id="mfdl" hidden>${ic('cdl',18)}<span>Download all for offline play</span></button></div>
+  </div>
+  <div class="cl-act"><button type="button" class="pill" id="mfno">Not now</button></div>
+  </div>`);
+  $('#mfno').onclick=closeOv;
+  const need=what=>{closeOv();setTimeout(()=>{cloudSheet();toast('Connect Google Drive to '+what)},380)};
+  $('#mfup').onclick=()=>{if(CL.busy||CL.dl)return;if(!mfCloudOk())return need('upload');cloudSync(true);setTimeout(mfTick,60)};
+  $('#mfdl').onclick=()=>{if(CL.busy||CL.dl)return;if(!mfCloudOk())return need('download');cloudDownloadAll();setTimeout(mfTick,60)};
+  clearInterval(MF.t);MF.t=setInterval(mfTick,300);mfTick();
+}
+/* keeps the popup in step with the running sync / download (same state the Google Drive sheet shows) */
+function mfTick(){
+  if(!$('#mfp')){clearInterval(MF.t);MF.t=0;return}
+  const on=!!LS('tracks-cloud'),p=CL.pg,busy=!!(CL.busy||CL.dl),bad=cloudBad(CL.st),miss=songs.filter(s=>!s.blob).length;
+  $('#mfpd').className='cdot '+(p||busy?'busy':bad?'bad':on?'ok':'off');
+  $('#mfps').textContent=(CL.st||'').replace(/Press Sync now/,'Tap Upload to cloud')||(on?'Connected':'Not connected');
+  $('#mfpv').textContent=!on&&!mfCloudOk()?'Set up Google Drive to back up and sync your songs.':!on?'Upload signs you in to Google first.':miss?miss+(miss===1?' song is':' songs are')+' only in Drive. Download them to play offline.':'All '+songs.length+(songs.length===1?' song is':' songs are')+' saved on this device for offline play.';
+  const up=$('#mfup'),dl=$('#mfdl');
+  up.disabled=busy;up.lastChild.textContent=CL.busy?'Syncing\u2026':'Upload to cloud';
+  dl.hidden=!miss;dl.disabled=busy;dl.lastChild.textContent=CL.dl?'Downloading\u2026':'Download all for offline play ('+miss+')';
+  const pg=$('#mfpg');pg.hidden=!p;
+  if(p){
+    const frac=p.n?Math.min(1,((p.i-1)+(p.f||0))/p.n):(p.f||0),bar=$('#mfpb');
+    $('#mfpl').textContent=p.label||'Working\u2026';$('#mfpn').textContent=p.name||'';
+    $('#mfpp').textContent=p.ind?'':Math.round(frac*100)+'%';
+    bar.classList.toggle('ind',!!p.ind);bar.firstElementChild.style.transform=p.ind?'':'scaleX('+frac+')';
+    bar.setAttribute('aria-valuenow',p.ind?'':String(Math.round(frac*100)));
+  }
+}
+
 (async()=>{
   try{db=await openDB();songs=(await tx('songs','readonly',s=>s.getAll()))||[];albums=(await tx('albums','readonly',s=>s.getAll()))||[];folders=(await tx('folders','readonly',s=>s.getAll()))||[];playlists=(await tx('playlists','readonly',s=>s.getAll()))||[];pfolders=(await tx('pfolders','readonly',s=>s.getAll()))||[];await lyDbLoad();await uTrashLoad()}catch(e){db=null}
   try{await medLoad()}catch(e){}
@@ -8384,6 +8589,7 @@ function ui(){
     if(o.cover&&!o.ccol){const c=await colorFromUrl(o.cover);if(c){o.ccol=c;await put(SS.has(o)?'songs':'albums',o)}}
   }
   renderMini();lyBoot();medBootGC();shareIntake();shareOpen();albumOpen();
+  setTimeout(()=>mfBoot().catch(()=>{}),2500);
 })();
 /* ===== Edge swipe = back =====
    Swipe in from the left or right screen edge: closes the top-most layer (sheet, queue, full player, search, selection)

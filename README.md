@@ -102,6 +102,25 @@ Sections inside `src/classic.js` and `src/modern.js` start at `>>>>>>>>>>` banne
 
 # Changelog
 
+NEW - Artist pictures: hero with the artist's Spotify picture on the artist page (computer interface)
+
+- Settings > Library > Artist pictures. The switch "Show pictures" is off by default. Spotify shows whether the connection is set up (tap it to connect or disconnect; it is the same connection as the playlist import). Clear forgets the saved pictures.
+- When on, clicking an artist's name opens a page that starts with a large round picture, the artist's name and the number of songs, then the song table. The top bar keeps only the back button and the tools.
+- Nothing is drawn as a stand-in: when the setting is off, Spotify is not connected, or Spotify has no picture for that exact name, the page looks as before (name in the top bar).
+- Pictures are looked up once and kept on this device (setting tracks-artimg, at most 80 artists), so they show instantly and offline next time. A name Spotify does not know is checked again after a week; a failed lookup waits a minute.
+- Code: artImgGet / artHeroPrep / artHeroHtml before fbar() in src/modern.js; fbar() takes an optional fifth argument (a class); the Artist pictures card in openSettings (Library tab); .ahero style lines at the end of src/modern.css.
+
+NEW - Settings > Library > Music folder: add songs from a folder on your device (both interfaces)
+
+- Choose a folder and every song in it (subfolders too) is added to the library by itself. A .lrc file with the same name as a song is attached as its lyrics. Hidden folders and files that are not songs are ignored.
+- No questions asked while importing. A song is skipped when it is surely the same: an identical file, or the same title and artist with (nearly) the same length ("Song (1)" and "Song - copy" count as the same title). Different recordings that share a title are both kept.
+- When songs were added, a popup opens with "Upload to cloud" (Google Drive, with live progress) and, if some songs are only in Drive, "Download all for offline play". Without a Google Drive connection, Upload opens the Drive setup.
+- The Music folder card sits at the bottom of Settings > Library: Folder and Auto-check. Inside the folder sheet a round refresh button (next to Choose folder) adds the songs that are new in the folder.
+- Chrome and Edge on a computer remember the folder. Auto-check (on by default) looks for new songs when traXz opens, when you come back to it and every minute while it is open. The browser may ask for permission again after a restart: The refresh button asks and then scans.
+- Phones, Safari, Firefox and Brave (unless switched on) cannot keep a folder open: the refresh button opens the folder picker again. Files added before are skipped, and a song you deleted in traXz does not come back. "Forget this folder" clears that memory.
+- The folder link is stored only on this device (its own small database plus the setting tracks-mf, which is left out of backups).
+- Code: new block "Music folder" before the start-up code in src/classic.js and src/modern.js; addFiles(files,opt) takes {dup:'auto'}; one style line (#mfpp) in both stylesheets.
+
 FIX - phone: stutter in animations while music plays
 
 - One style rule for the wide album page made the browser restyle nearly the whole app each time anything changed, including the song time every second. The page now gets a simple marker instead. It looks the same.
