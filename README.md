@@ -102,6 +102,13 @@ Sections inside `src/classic.js` and `src/modern.js` start at `>>>>>>>>>>` banne
 
 # Changelog
 
+UPDATE - phone: lighter, smoother animations (Classic interface)
+
+- Lyrics: the lines around the sung one still fade and shrink, but are no longer blurred.
+- Rows and cards appear faster while scrolling, with a shorter rise.
+- Performance Auto on phones keeps interface animations at normal length, even on slower devices. It still lightens the heavy effects.
+- The moving loading bar is animated with a transform.
+
 NEW - export a whole album or playlist (both interfaces)
 
 - The 3 dots menu of an album or playlist has "Export album" / "Export playlist". It saves one ZIP with the songs numbered in order, an .m3u8 playlist file and the cover (when the album / playlist has its own picture).

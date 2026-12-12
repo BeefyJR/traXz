@@ -32,6 +32,7 @@ function perfApply(){
   PF.forEach(k=>{PERF.f[k[0]]=PERF.m==='custom'?!!PERF.c[k[0]]:PERF.on});
   if(PERF.m==='auto'&&PERF.gpu)['glass','bg','media','trans'].forEach(k=>{PERF.f[k]=true});
   if(PERF.m==='auto'&&document.documentElement.dataset.touch==='on')PERF.f.glass=true;/* phones: no live blur over moving content (animations stay) */
+  if(PERF.m==='auto'&&document.documentElement.dataset.touch==='on')PERF.f.ui=false;/* phones: weak devices drop the heavy effects, not the motion */
   const d=document.documentElement.dataset,F=PERF.f;
   d.perf=PERF.on?'on':'off';d.pgl=F.glass?'on':'off';d.pui=F.ui?'on':'off';d.pbg=F.bg?'on':'off';d.ptr=F.trans?'on':'off';
   PERF.sig=PF.map(k=>F[k[0]]?1:0).join('');
@@ -244,7 +245,9 @@ const RV_SEL='.row,.acard,.fcard',RV_ROOTS='#main,#ql',RVIO=new Map();
 /* rows / cards already shown once on this page: when the list is redrawn (a menu closed, a like, a sort) they are new elements, but they must not be hidden and revealed again. Cleared when you go to another page. */
 const RV_SEEN=new Set(),rvKey=n=>{const d=n.dataset||{},i=d.id||d.gid||d.fid;return i?(n.closest&&n.closest('#ql')?'q:':'m:')+i:null};
 const rvOn=()=>!RM.matches&&!PERF.f.ui&&typeof IntersectionObserver==='function';
-function rvShow(t,k){t.classList.remove('rvh');tw(t,'translateY(18px)','none',500,SETTLE,450,k*50)}
+function rvShow(t,k){t.classList.remove('rvh');
+  const m=document.documentElement.dataset.touch==='on';/* phones: shorter and smaller, so rows keep up with a fast swipe */
+  tw(t,m?'translateY(10px)':'translateY(18px)','none',m?280:500,SETTLE,m?220:450,k*(m?25:50))}
 function rvIO(root){
   let io=RVIO.get(root);if(io)return io;
   io=new IntersectionObserver(es=>{

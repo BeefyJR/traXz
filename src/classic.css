@@ -2272,7 +2272,7 @@ html:not([data-layout=pc]) #main .row.sg .k{width:32px;height:32px;margin-right:
 .cl-ul{list-style:disc}
 #cb.csp .ic{animation:clpulse 1.1s ease-in-out infinite}
 @keyframes clpulse{50%{opacity:.35}}
-@keyframes clind{0%{left:-40%}100%{left:100%}}
+@keyframes clind{0%{transform:translateX(-106%)}100%{transform:translateX(264%)}}
 @media(prefers-reduced-motion:reduce){.cl-bar.ind i{animation:none;width:100%;opacity:.4}.cdot.busy,#cb.csp .ic{animation:none}}
 .cld [hidden]{display:none !important}
 
@@ -2918,3 +2918,6 @@ html[data-pgl=on] .lys{-webkit-mask-image:none;mask-image:none}
 html[data-touch=on] #fbg.st-grad .bgr{inset:-50%;background-size:100% 100%;animation-name:gmt;will-change:transform;backface-visibility:hidden}
 /* lyrics panel: no per-frame layout (top is not animated, the transform and fade still glide it in) */
 html[data-touch=on] .lyp{transition:opacity .3s ease,transform .45s cubic-bezier(.22,.8,.24,1),visibility 0s linear .45s}
+
+/* lyric focus on phones: size and fade only. A live blur on every line is redrawn on each line change while the list scrolls */
+html[data-touch=on] .lys.sync .ll{filter:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
