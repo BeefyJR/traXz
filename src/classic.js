@@ -4750,7 +4750,7 @@ document.addEventListener('click',async e=>{
   if(act==='mute')return toggleMute();
   if(act==='cloud')return cloudSheet();
   if(act==='theme')return setTheme(b.dataset.t,true);
-  if(act==='profile')return openProfileMenu();if(act==='profile-settings'){closeProfileMenu();setTimeout(()=>openSettings(),120);return}if(act==='profile-downloader'){closeProfileMenu();setTimeout(openDownloader,120);return}if(act==='profile-close'){closeProfileMenu();return}if(act==='settings')return openSettings();
+  if(act==='settings')return openSettings();
   if(act==='qopen'){if(b.closest('#npb')&&npOn())return npQToggle();return openQ()}
   if(act==='qclose')return closeQ();
   if(act==='qundo')return qUndo();
@@ -5181,113 +5181,6 @@ const qksSet=on=>{QKS.on=!!on;LS('tracks-qks',QKS.on?'1':'0');qksApply()};
 qksApply();
 const hintApply=()=>document.documentElement.setAttribute('data-hints',HINT.on?'on':'off');
 hintApply();
-function closeProfileMenu(){
-  const menu=document.getElementById('profileMenu');
-  if(menu)menu.remove();
-  const trigger=document.getElementById('gear');
-  if(trigger)trigger.setAttribute('aria-expanded','false');
-  document.removeEventListener('pointerdown',profileMenuOutside,true);
-  document.removeEventListener('keydown',profileMenuEscape,true);
-}
-function profileMenuOutside(e){
-  const menu=document.getElementById('profileMenu'),trigger=document.getElementById('gear');
-  if(menu&&!menu.contains(e.target)&&!trigger?.contains(e.target))closeProfileMenu();
-}
-function profileMenuEscape(e){if(e.key==='Escape')closeProfileMenu()}
-function openProfileMenu(){
-  const existing=document.getElementById('profileMenu');
-  if(existing){closeProfileMenu();return}
-  closeProfileMenu();
-  const trigger=document.getElementById('gear');if(!trigger)return;
-  const menu=document.createElement('div');menu.id='profileMenu';menu.className='profile-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label','Profile options');
-  menu.innerHTML=`
-    <button type="button" class="profile-menu-btn" data-act="profile-settings" role="menuitem" aria-label="Settings" title="Settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.2 1.5h-3.3l-.2-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.6-2.8 1.1-.9a7.2 7.2 0 0 1 0-1.9l-1.1-.9 1.6-2.8 1.4.5a7.8 7.8 0 0 1 1.6-.9l.2-1.5h3.3l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.6 2.8-1.1.9a7.2 7.2 0 0 1 0 1.9Z"/></svg>
-    </button>
-    <button type="button" class="profile-menu-btn" data-act="profile-downloader" role="menuitem" aria-label="Downloader" title="Downloader">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11m0 0 4.2-4.2M12 14.5l-4.2-4.2M4.5 17.5v2h15v-2"/></svg>
-    </button>`;
-  document.body.appendChild(menu);
-  const r=trigger.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
-  // Open horizontally to the LEFT of the profile control, aligned to its center.
-  // Keeping the popover in the header row prevents it from covering the cover-art panel below.
-  let left=r.left-w-9;
-  left=Math.max(8,Math.min(innerWidth-w-8,left));
-  let top=r.top+(r.height-h)/2;
-  top=Math.max(8,Math.min(innerHeight-h-8,top));
-  menu.style.left=left+'px';menu.style.top=top+'px';
-  trigger.setAttribute('aria-expanded','true');
-  requestAnimationFrame(()=>menu.classList.add('visible'));
-  setTimeout(()=>{document.addEventListener('pointerdown',profileMenuOutside,true);document.addEventListener('keydown',profileMenuEscape,true)},0);
-}
-/* ===== traXz Download Engine: secure proxy + Google Drive-backed import ===== */
-const TXDL_KEY='tracks-dl-proxy';
-function txdlGateway(){return (LS(TXDL_KEY)||'').trim().replace(/\/+$/,'')}
-async function txdlRequest(path,opts={}){
-  const root=txdlGateway();
-  if(!root)throw new Error('Add your Cloudflare Worker URL first.');
-  const r=await fetch(root+path,{...opts,headers:{...(opts.headers||{})}});
-  const ct=r.headers.get('content-type')||'';
-  if(!r.ok){let msg='Request failed ('+r.status+')';try{const j=ct.includes('json')?await r.json():null;msg=j?.detail||j?.error||msg}catch(_){}throw new Error(msg)}
-  return r;
-}
-function txdlPaint(message,progress){const s=$('#txdl-status'),p=$('#txdl-progress'),b=$('#txdl-start');if(s)s.textContent=message||'';if(p){p.hidden=progress==null;p.value=progress==null?0:Math.max(0,Math.min(100,progress))}if(b)b.disabled=!!(progress!==null&&progress!==undefined)}
-async function txdlCheck(){try{const r=await txdlRequest('/health');const j=await r.json();txdlPaint(j.status==='ok'?'Connected to traXz Download Engine':'Engine responded');return true}catch(e){txdlPaint(e.message);return false}}
-async function txdlRun(){
-  const input=$('#txdl-url'),url=(input?.value||'').trim();
-  if(!url)return toast('Paste a direct audio-file URL first');
-  let parsed;try{parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw 0}catch(_){return toast('Enter a valid http or https URL')}
-  if(!txdlGateway())return toast('Set your Cloudflare Worker URL first');
-  const start=$('#txdl-start');if(start)start.disabled=true;
-  txdlPaint('Submitting audio source…',0);
-  try{
-    const r=await txdlRequest('/v1/jobs/url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url,source_hint:'direct',output_format:'original'})});
-    const created=await r.json(),id=created.job_id;if(!id)throw new Error('The engine did not return a job ID.');
-    let job=null,tries=0;
-    while(tries++<240){await new Promise(resolve=>setTimeout(resolve,1500));const sr=await txdlRequest('/v1/jobs/'+encodeURIComponent(id));job=await sr.json();
-      const pct=Number.isFinite(+job.progress)?+job.progress:0;txdlPaint(job.message||'Processing audio…',pct);
-      if(job.status==='completed')break;
-      if(job.status==='failed')throw new Error(job.error||'Audio processing failed.');
-    }
-    if(!job||job.status!=='completed')throw new Error('Processing took too long. Please try again.');
-    txdlPaint('Downloading processed file…',100);
-    const fr=await txdlRequest('/v1/jobs/'+encodeURIComponent(id)+'/file');
-    const blob=await fr.blob();
-    let filename='traXz-audio';const cd=fr.headers.get('content-disposition')||'';const m=/filename\*?=(?:UTF-8''|\")?([^\";]+)/i.exec(cd);if(m)try{filename=decodeURIComponent(m[1].replace(/"/g,''))}catch(_){filename=m[1].replace(/"/g,'')}
-    if(!/\.[a-z0-9]{2,5}$/i.test(filename)){const ext=(blob.type.split('/')[1]||'mp3').split(';')[0];filename+='.'+(ext==='mpeg'?'mp3':ext)}
-    const file=new File([blob],filename,{type:blob.type||'audio/mpeg',lastModified:Date.now()});
-    txdlPaint('Adding to your traXz library…',100);
-    const result=await addFiles([file]);
-    if(LS('tracks-cloud')){txdlPaint('Saving to your Google Drive…',100);await cloudSync(false);txdlPaint('Imported and synced to Google Drive',null)}
-    else txdlPaint('Imported to this device. Connect Google Drive to back it up.',null);
-    toast(result?.ids?.length?'Audio added to your library':'Audio processed');
-  }catch(e){txdlPaint(e.message,null);toast('Downloader: '+e.message)}
-  finally{if(start)start.disabled=false}
-}
-function openDownloader(){
-  const saved=txdlGateway();
-  openOv(`<h3>Music Downloader</h3>
-    <p class="dupn">Process a direct audio-file URL and import the result into your library. The file is then backed up through your existing Google Drive sync when connected.</p>
-    <div class="scd" style="margin-top:12px">
-      <h4>Secure connection</h4>
-      <p class="dupn" style="margin:4px 0 8px">Paste the Cloudflare Worker address. Your Render API key stays on the server and is never placed in this app.</p>
-      <input id="txdl-gateway" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://your-worker.workers.dev" value="${esc(saved)}" style="width:100%;box-sizing:border-box;margin-bottom:8px">
-      <div class="bt"><button type="button" class="pill" id="txdl-test">Test connection</button><button type="button" class="pill acc" id="txdl-save">Save</button></div>
-    </div>
-    <div class="scd" style="margin-top:12px">
-      <h4>Audio source</h4>
-      <p class="dupn" style="margin:4px 0 8px">Supported in this build: direct links to audio files you own or are authorized to download. Streaming-catalog links (Spotify, Apple Music, Tidal, etc.) do not provide downloadable audio.</p>
-      <input id="txdl-url" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com/audio-file.mp3" style="width:100%;box-sizing:border-box;margin-bottom:8px">
-      <progress id="txdl-progress" max="100" value="0" hidden style="width:100%;height:6px;margin:2px 0 8px"></progress>
-      <p class="dupn" id="txdl-status" aria-live="polite" style="margin:0 0 10px">${saved?'Ready to test the secure connection.':'Add your Worker URL to connect.'}</p>
-      <div class="bt"><button type="button" class="pill acc" id="txdl-start">Process and import</button><button type="button" class="pill" data-act="profile-close">Close</button></div>
-    </div>`,'big');
-  const save=()=>{const v=($('#txdl-gateway')?.value||'').trim().replace(/\/+$/,'');if(v){try{const u=new URL(v);if(u.protocol!=='https:')throw 0;LS(TXDL_KEY,v)}catch(_){toast('Use a valid HTTPS Worker URL');return false}}else LS(TXDL_KEY,null);return true};
-  $('#txdl-save').onclick=()=>{if(save()){toast('Secure gateway address saved');txdlCheck()}};
-  $('#txdl-test').onclick=()=>{if(save())txdlCheck()};
-  $('#txdl-start').onclick=()=>{if(save())txdlRun()};
-  if(saved)txdlCheck();
-}
 function openSettings(){
   /* settings icons that the shared icon set does not have yet */
   {const SI={s_phones:'M12 1a9 9 0 00-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 00-9-9z',
@@ -8688,7 +8581,7 @@ function mfTick(){
   /* a song keeps either an album or a record, never both: when it has both (older data) the record is removed */
   try{for(const s of songs){if(s.album&&(s.rec||'').trim()&&albumOf(s)){delete s.rec;try{await put('songs',s)}catch(e){}}}}catch(e){}
   ui();mvInit();tbgApply();applyBg();restoreLast();const _sy=swapRestore();render();swapScroll(_sy);if(window.splashReady)window.splashReady();
-  $('#plus').insertAdjacentHTML('afterend',`<button class="ib" id="cb" data-act="cloud" aria-label="Google Drive sync" title="Google Drive sync" style="margin-left:10px;margin-right:auto">${ic('cloud',24)}</button>`);$('#qk').title='Queue (Q)';try{hbPlace()}catch(e){}$('#gear').title='Profile';$('#plus').title='Create / import';
+  $('#plus').insertAdjacentHTML('afterend',`<button class="ib" id="cb" data-act="cloud" aria-label="Google Drive sync" title="Google Drive sync" style="margin-left:10px;margin-right:auto">${ic('cloud',24)}</button>`);$('#qk').title='Queue (Q)';try{hbPlace()}catch(e){}$('#gear').title='Settings';$('#plus').title='Create / import';
   parseTok();if(LS('tracks-cloud')){cloudSt('Connected');if(navigator.onLine)cloudSync(false)}
   if(!db)toast('Storage unavailable, songs last until you close this page');
   const SS=new Set(songs);
