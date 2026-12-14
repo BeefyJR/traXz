@@ -2923,3 +2923,20 @@ html[data-touch=on] .lyp{transition:opacity .3s ease,transform .45s cubic-bezier
 
 /* lyric focus on phones: size and fade only. A live blur on every line is redrawn on each line change while the list scrolls */
 html[data-touch=on] .lys.sync .ll{filter:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+
+/* Profile menu entry replacing the former top-right settings glyph. */
+.gear .profile-avatar{display:block;width:26px;height:26px;object-fit:cover;border-radius:50%;}
+.gear:active{transform:scale(.92);}
+.sheet .pm-arr{font-size:24px;line-height:1;color:var(--mute);padding:0 6px;}
+
+
+/* Compact icon-only profile popover, visually matched to traXz glass controls. */
+.gear{display:grid;place-items:center;}
+.gear .profile-avatar{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;object-fit:contain;background:transparent;border-radius:0;}
+.profile-menu{position:fixed;z-index:10050;display:flex;align-items:center;justify-content:center;gap:7px;min-width:112px;height:58px;padding:5px 8px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:rgba(25,25,28,.88);-webkit-backdrop-filter:blur(26px) saturate(1.45);backdrop-filter:blur(26px) saturate(1.45);box-shadow:0 12px 34px rgba(0,0,0,.34);opacity:0;transform:translateX(6px) scale(.97);transform-origin:center right;transition:opacity .16s ease,transform .16s cubic-bezier(.2,.8,.2,1);}
+.profile-menu.visible{opacity:1;transform:translateX(0) scale(1);}
+.profile-menu-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer;transition:background .16s ease,color .16s ease,transform .16s ease;}
+.profile-menu-btn:hover,.profile-menu-btn:focus-visible{background:rgba(255,255,255,.12);outline:none;color:var(--acc);}
+.profile-menu-btn:active{transform:scale(.92);}
+.profile-menu-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+@media(prefers-reduced-motion:reduce){.profile-menu,.profile-menu-btn{transition:none}}
