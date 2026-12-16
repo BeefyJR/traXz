@@ -1,0 +1,16 @@
+{
+  "name": "traxz",
+  "version": "2.7.0",
+  "private": true,
+  "description": "traXz: a private, offline-first music player. Build script for the minified files.",
+  "scripts": {
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "terser src/classic.js --compress passes=2 --mangle --format comments=false -o classic.js && terser src/modern.js --compress passes=2 --mangle --format comments=false -o modern.js",
+    "build:css": "csso src/classic.css -o classic.css --no-restructure && csso src/modern.css -o modern.css --no-restructure",
+    "check": "node --check src/classic.js && node --check src/modern.js && node --check ui.js && node --check sw.js"
+  },
+  "devDependencies": {
+    "terser": "^5.51.4",
+    "csso-cli": "^4.0.2"
+  }
+}

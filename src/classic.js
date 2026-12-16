@@ -579,7 +579,7 @@ function trSheet(){
 
 /* ===== BEGIN 03-effects.js ===== */
 /* audio graph: only used by "Normalize volume" (a gain node between the player and the speakers). Built the first time normalize needs it. */
-let fxAC=null,fxGain=null,fxOK=true;
+let fxAC=null,fxGain=null,fxBass=null,fxOK=true;
 function fxGraph(){
   if(fxGain)return true;if(!fxOK)return false;
   try{
@@ -587,7 +587,8 @@ function fxGraph(){
     fxAC=new C({latencyHint:'playback'});try{if(OUT.id&&fxAC.setSinkId)fxAC.setSinkId(OUT.id).catch(()=>{})}catch(_){}
     const src=fxAC.createMediaElementSource(au);
     fxGain=fxAC.createGain();   /* fxGain = volume normalization */
-    src.connect(fxGain);fxGain.connect(fxAC.destination);
+    fxBass=fxAC.createBiquadFilter();fxBass.type='lowshelf';fxBass.frequency.value=200;fxBass.gain.value=0;   /* fxBass = bass swap of Automix mixes (0 dB = untouched) */
+    src.connect(fxGain);fxGain.connect(fxBass);fxBass.connect(fxAC.destination);
     fxAC.onstatechange=()=>{if(fxAC.state!=='running'&&!au.paused)fxAC.resume().catch(()=>{})};
   }catch(e){fxOK=false;fxGain=null}
   return !!fxGain;
@@ -777,7 +778,9 @@ const GKEY0=''; /* optional: paste your own Google API key here instead of in th
 const gkey=()=>GKEY0||LS('tracks-gkey')||'';
 ICON.cloud='M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z';
 const CL={tok:null,exp:0,fid:null,idx:{},busy:false,again:false,tc:null,st:'',t:null};
-const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let _lsWarned=0;
+const lsFull=e=>{if(_lsWarned||!e)return;if(e.name==='QuotaExceededError'||e.name==='NS_ERROR_DOM_QUOTA_REACHED'||e.code===22||e.code===1014){_lsWarned=1;try{toast('Browser storage is full. Some settings may not be saved.',true)}catch(_){}}};
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){lsFull(e)}};
 var NP={q:0,on:true,ly:LS('tracks-npl')!=='0',w:Math.min(900,Math.max(280,+LS('tracks-npw')||360)),sig:null,id:null,T:[],I:-1,user:0,raf:0};
 const cid=()=>GCID||LS('tracks-cid')||'';
 const tomb=()=>{try{return JSON.parse(LS('tracks-tomb')||'{}')}catch(e){return{}}};
@@ -4145,10 +4148,11 @@ async function plDelete(p){
 }
 async function plMenu(id,card){
   const p=plGet(id);if(!p)return;
-  const its=p.sys?[{label:'Add playlist to queue',value:'q',ic:'qm'},{label:'Export playlist',value:'exppl',ic:'plist'},...(card?[]:[{label:'Sleep timer',value:'sleep',ic:'clock'}])]
-    :[{label:'Add playlist to queue',value:'q',ic:'qm'},{label:'Customize',value:'c'},{label:'Add songs',value:'add'},{label:'Move to folder',value:'mv'},{label:'Add all songs elsewhere',value:'else',ic:'addpl'},{label:'Share playlist',value:'shareplaylist',ic:'share'},{label:'Export playlist',value:'exppl',ic:'plist'},...(card?[]:[{label:'Sleep timer',value:'sleep',ic:'clock'}]),{label:'Delete playlist',value:'d',danger:true}];
+  const its=p.sys?[{label:'Add playlist to queue',value:'q',ic:'qm'},{label:'Mix',value:'mix',ic:'shuffle'},{label:'Export playlist',value:'exppl',ic:'plist'},...(card?[]:[{label:'Sleep timer',value:'sleep',ic:'clock'}])]
+    :[{label:'Add playlist to queue',value:'q',ic:'qm'},{label:'Customize',value:'c'},{label:'Add songs',value:'add'},{label:'Move to folder',value:'mv'},{label:'Add all songs elsewhere',value:'else',ic:'addpl'},{label:'Share playlist',value:'shareplaylist',ic:'share'},{label:'Mix',value:'mix',ic:'shuffle'},{label:'Export playlist',value:'exppl',ic:'plist'},...(card?[]:[{label:'Sleep timer',value:'sleep',ic:'clock'}]),{label:'Delete playlist',value:'d',danger:true}];
   const r=await choose(p.name,its);
   if(r==='q'){const l=plSongs(id).map(x=>x.id);if(!l.length)return toast('Playlist is empty');return qaddMany(l,false)}
+  if(r==='mix'){mxList('pl:'+id,p.name);return}
   if(r==='c')await plForm(p);
   if(r==='add')pickForPlaylist(id);
   if(r==='mv')await plMove(p);
@@ -4661,14 +4665,16 @@ document.addEventListener('click',async e=>{
   if(act==='addsongs')return pickSongs(id);
   if(act==='almenu'){
     const a=albums.find(x=>x.id===id);if(!a)return;
-    let r=await choose(a.name,[{label:'Customize',value:'c'},{label:'Add all songs elsewhere',value:'allelse',ic:'addpl'},{label:'Share album',value:'sharealb',ic:'share'},{label:'Export album',value:'expalb',ic:'plist'},{label:'Delete album',value:'delalbum',danger:true}]);
+    let r=await choose(a.name,[{label:'Customize',value:'c'},{label:'Add all songs elsewhere',value:'allelse',ic:'addpl'},{label:'Mix',value:'mix',ic:'shuffle'},{label:'Share album',value:'sharealb',ic:'share'},{label:'Export album',value:'expalb',ic:'plist'},{label:'Delete album',value:'delalbum',danger:true}]);
     if(r==='c')r=await choose('Customize album',[{label:'Edit name & artist',value:'rename'},{label:'Change cover',value:'cover'},{label:'Move to folder',value:'albfolder'}]);
+    if(r==='mix'){const x=albums.find(v=>v.id===id);if(x)mxList('al:'+id,x.name);return}
     if(r==='sleep'){await sleepMenu();return}
     if(r){const t=document.createElement('button');t.dataset.act=r;t.dataset.id=id;t.style.display='none';document.body.appendChild(t);t.click();t.remove()}
     return;
   }
   if(act==='albmenu'){
-    const r=await choose('Album options',[{label:'Add album to queue',value:'albqueue',ic:'qm'},{label:'Add songs',value:'addsongs',ic:'addpl'},{label:'Edit name & artist',value:'rename'},{label:'Change cover',value:'cover'},{label:'Move to folder',value:'albfolder'},{label:'Add all songs elsewhere',value:'allelse',ic:'addpl'},{label:'Share album',value:'sharealb',ic:'share'},{label:'Export album',value:'expalb',ic:'plist'},{label:'Sleep timer',value:'sleep',ic:'clock'},{label:'Delete album',value:'delalbum',danger:true}]);
+    const r=await choose('Album options',[{label:'Add album to queue',value:'albqueue',ic:'qm'},{label:'Add songs',value:'addsongs',ic:'addpl'},{label:'Edit name & artist',value:'rename'},{label:'Change cover',value:'cover'},{label:'Move to folder',value:'albfolder'},{label:'Add all songs elsewhere',value:'allelse',ic:'addpl'},{label:'Mix',value:'mix',ic:'shuffle'},{label:'Share album',value:'sharealb',ic:'share'},{label:'Export album',value:'expalb',ic:'plist'},{label:'Sleep timer',value:'sleep',ic:'clock'},{label:'Delete album',value:'delalbum',danger:true}]);
+    if(r==='mix'){const x=albums.find(v=>v.id===id);if(x)mxList('al:'+id,x.name);return}
     if(r==='sleep'){await sleepMenu();return}
     if(r){const t=document.createElement('button');t.dataset.act=r;t.dataset.id=id;t.style.display='none';document.body.appendChild(t);t.click();t.remove()}
     return;
@@ -5218,7 +5224,7 @@ function openSettings(){
     <div class="tx-cd eq"><h4>Performance mode</h4><div class="tx-bd"><div class="tx-sg" id="pfst"><button type="button" class="chip" data-pf="off">Off</button><button type="button" class="chip" data-pf="auto">Auto</button><button type="button" class="chip" data-pf="on">On</button><button type="button" class="chip" data-pf="custom">Custom</button></div><p class="tx-note" id="pfn"></p><div class="pfl" id="pfl" hidden>${PF.map(k=>`<button type="button" class="pfr" data-pfk="${k[0]}" role="switch" aria-checked="false" title="${k[2]}"><span class="pft"><b>${k[1]}</b></span><i class="pfs" aria-hidden="true"></i></button>`).join('')}</div></div></div>
   </section>
   <section class="tx-pg" data-p="play">
-    <div class="tx-cd"><h4>Sound</h4>${row('outdev','s_phones','Output',esc(outName()),'Phone speaker, Bluetooth earbuds, headphones\u2026')}${row('xfopen','shuffle','Transitions',esc(xfSummary()),'Crossfade and gapless')}</div>
+    <div class="tx-cd"><h4>Sound</h4>${row('outdev','s_phones','Output',esc(outName()),'Phone speaker, Bluetooth earbuds, headphones\u2026')}${row('xfopen','shuffle','Transitions',esc(xfSummary()),'Crossfade, gapless and Automix')}</div>
     <div class="tx-cd"><h4>Playlists</h4>${tg('data-lk="1"','heart','Liked Songs','Heart button and a Liked Songs playlist. Likes are kept if you turn it off.')}${tg('data-sp="1"','repeat','Rotation','Your recent favorites, updated automatically.')}</div>
     <div class="tx-cd"><h4>Player</h4>${tg('data-onebtn="1"','plus','Single + button','A single + in the players for Like, Album and Playlist.')}</div>
     <div class="tx-cd"><h4>Tips</h4>${tg('data-hint="1"','s_bulb','Page hints','Tips on empty pages.')}</div>
@@ -5394,17 +5400,24 @@ addEventListener('pointerdown',async()=>{try{
 
 /* ===== BEGIN 14-transitions.js ===== */
 /* sleep timer, crossfade or gapless, listening stats, export and share, Drive quota */
+const SX=(()=>{let o=null;try{o=JSON.parse(LS('tracks-stx')||'null')}catch(e){}if(!o||typeof o.d!=='object'||!o.d)o={v:1,t0:0,d:{}};const cut=Date.now()-400*864e5;for(const k in o.d)if(new Date(k+'T00:00:00').getTime()<cut)delete o.d[k];return o})();
+let sxDirty=0;
+const sxKey=t=>{const D=new Date(t);return D.getFullYear()+'-'+String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0')};
+function sxDay(){const k=sxKey(Date.now());return SX.d[k]||(SX.d[k]={s:0,n:0,h:new Array(24).fill(0),a:{},k:{}})}
+function sxAdd(id,d){const s=songById(id);if(!s)return;const r=sxDay(),a=artOf(s)||'Unknown',x=r.k[id]||(r.k[id]=[0,0]);r.s+=d;r.h[new Date().getHours()]+=d;r.a[a]=(r.a[a]||0)+d;x[0]+=d;if(!SX.t0)SX.t0=Date.now();sxDirty=1}
+function sxPlay(id){const r=sxDay(),x=r.k[id]||(r.k[id]=[0,0]);x[1]++;r.n++;sxDirty=1}
+function sxSave(){if(!sxDirty)return;sxDirty=0;LS('tracks-stx',JSON.stringify(SX,(k,v)=>typeof v==='number'&&v%1?Math.round(v*10)/10:v))}
 const ST=(()=>{try{return JSON.parse(LS('tracks-stats')||'{}')||{}}catch(e){return {}}})();
 let stLast=0,stAcc=0,stDone=0;
 let stDirty=0;
-const stSave=()=>{stDirty=0;LS('tracks-stats',JSON.stringify(ST))};
+const stSave=()=>{stDirty=0;LS('tracks-stats',JSON.stringify(ST));sxSave()};
 setInterval(()=>{if(stDirty)stSave()},15000);addEventListener('pagehide',()=>{if(stDirty)stSave()});
 au.addEventListener('loadstart',()=>{stLast=0;stAcc=0;stDone=0});
 au.addEventListener('timeupdate',()=>{
   if(!cur||au.paused){stLast=0;return}
   const d=au.currentTime-stLast;stLast=au.currentTime;if(d<=0||d>2)return;
-  const r=ST[cur]||(ST[cur]={n:0,s:0});r.s+=d;stAcc+=d;stDirty=1;
-  if(!stDone&&stAcc>=Math.min(30,(au.duration||60)/2)){stDone=1;r.n++;rotLog(cur)}
+  const r=ST[cur]||(ST[cur]={n:0,s:0});r.s+=d;stAcc+=d;stDirty=1;sxAdd(cur,d);
+  if(!stDone&&stAcc>=Math.min(30,(au.duration||60)/2)){stDone=1;r.n++;sxPlay(cur);rotLog(cur)}
 });
 let slT=null,slEnd=false,slV='0',slI=null,slAlb=null;
 const slAlbName=()=>{const a=albums.find(x=>x.id===slAlb);return a?a.name:'this album'};
@@ -5436,8 +5449,8 @@ const XCV={
   pow:{n:'Equal power',i:k=>Math.sin(k*Math.PI/2),o:k=>Math.cos(k*Math.PI/2)},
   smooth:{n:'Smooth',i:k=>k*k*(3-2*k),o:k=>1-k*k*(3-2*k)}
 };
-const XST=[['off','Off'],['gap','Gapless'],['cross','Crossfade'],['dip','Dip']];
-const XD={st:'off',dur:4,cv:'pow',skip:0,alb:1,sep:0,lo:4,li:4,pf:0,snap:0,pts:null,po:null};
+const XST=[['off','Off'],['gap','Gapless'],['cross','Crossfade'],['dip','Dip'],['auto','Automix']];
+const XD={st:'off',dur:4,cv:'pow',skip:0,alb:1,sep:0,lo:4,li:4,pf:0,snap:0,pts:null,po:null,aml:1,bm:1,sil:1,eq:1};
 /* custom curves: points joined by a monotone cubic, so the volume never overshoots between points */
 let xfVer=0;const xfCC={};
 const xfCl0=v=>Math.max(0,Math.min(1,v));
@@ -5490,6 +5503,10 @@ const xfS=Object.assign({},XD);
     if(isFinite(j.li))xfS.li=Math.min(12,Math.max(0,+j.li));
     if(isFinite(j.pf))xfS.pf=Math.min(3,Math.max(0,+j.pf));
     if(j.snap===1)xfS.snap=1;
+    if(j.aml===0||j.aml===1||j.aml===2)xfS.aml=j.aml;
+    if(j.bm===0)xfS.bm=0;
+    if(j.sil===0)xfS.sil=0;
+    if(j.eq===0)xfS.eq=0;
     const pn=xfNorm(j.pts,false);if(pn)xfS.pts=pn;
     const pq=xfNorm(j.po,true);if(pq)xfS.po=pq;
     if(xfS.cv==='custom'&&!xfS.pts)xfS.cv='pow';
@@ -5518,7 +5535,7 @@ function xfPeek(){
   return id?(songById(id)||null):null;
 }
 /* the plan for going from song a to song b: kind, fade-out and fade-in lengths, overlap window, curve */
-function xfPlan(a,b){
+function xfPlan0(a,b){
   if(!a||!b||!b.blob)return null;
   const st=xfS.st;let X=st==='off'?0:xfS.dur,alb=false;
   if(st==='gap')X=.25;
@@ -5532,14 +5549,14 @@ function xfPlan(a,b){
   if(!(out>0||inn>0))return null;
   return {kind,out,inn,W:kind==='cross'?Math.max(out,inn):0,cv:(st==='gap'||alb)?'pow':xfS.cv};
 }
-const xfLead=p=>!p?0:(p.kind==='cross'?p.W:p.out);
+const xfLead=p=>!p?0:(p.lead!=null?p.lead:(p.kind==='cross'?p.W:p.out));   /* lead = seconds before the end of the file when the mix starts (Automix and Skip silence set it) */
 
 /* second player: holds the end of the song that is fading out */
 function xfGhost(s){const g=new Audio();try{if(OUT.id&&g.setSinkId)g.setSinkId(OUT.id).catch(()=>{})}catch(_){}g.preload='auto';g.src=URL.createObjectURL(s.blob);g.volume=0;return g}
 function xfPre(s){if(!s||!s.blob||XF.preId===s.id)return;xfDropPre();XF.pre=xfGhost(s);XF.preId=s.id;try{XF.pre.load()}catch(_){}}
 function xfDropPre(){const g=XF.pre;XF.pre=null;XF.preId=null;if(g){try{g.pause();URL.revokeObjectURL(g.src);g.removeAttribute('src')}catch(_){}}}
-function xfDropGhost(){clearInterval(XF.iv);XF.iv=0;XF.live=0;const g=XF.g;XF.g=null;XF.gp=0;if(g){try{g.pause();URL.revokeObjectURL(g.src);g.removeAttribute('src')}catch(_){}}}
-function xfKill(){clearInterval(XF.ov);XF.ov=0;clearInterval(XF.inr);XF.inr=0;xfDropGhost()}
+function xfDropGhost(){clearInterval(XF.iv);XF.iv=0;XF.live=0;mxBassReset();const g=XF.g;XF.g=null;XF.gp=0;if(g){try{g.pause();URL.revokeObjectURL(g.src);g.removeAttribute('src')}catch(_){}}}
+function xfKill(){clearInterval(XF.ez);XF.ez=0;clearInterval(XF.ov);XF.ov=0;clearInterval(XF.inr);XF.inr=0;xfDropGhost()}
 
 /* watching the song that is playing; runs on every time update */
 function xfWatch(){
@@ -5548,9 +5565,10 @@ function xfWatch(){
   if(TR&&!XF.ended&&au.currentTime>=Math.min(TR.b,D)-.03)return xfEnd1();   /* reached the trimmed end */
   if(XF.arm===2)return;
   if(lpPending())return;   /* a section loop is still due: no fade into the next song yet */
-  const rem=xfRem();if(rem>14)return;
+  const rem=xfRem();if(rem>Math.max(xfS.st==='auto'?80:(xfS.st==='cross'&&xfS.sil)?30:14,mxFar()))return;   /* Automix may start its mix long before the end */
   if(XF.arm===0){
-    const s=songById(cur),b=(slEnd||slAlbumDone())?null:xfPeek(),pl=b?xfPlan(s,b):null;
+    const s=songById(cur),b=(slEnd||slAlbumDone())?null:xfPeek(),pl=b?xfPlan(s,b,rem):null;
+    if(pl&&pl.wait)return;   /* Automix is still analysing these songs */
     if(!pl&&!TR)return;   /* nothing special: the browser's own "ended" does the job */
     const lead=xfLead(pl);if(rem>lead+1.4)return;
     XF.arm=1;XF.id=cur;XF.pl=pl;
@@ -5579,7 +5597,7 @@ function xfAt(){
   if(pl.kind==='dip')return xfDip(id,pl);
   if(rem<.8){if(TR)xfEnd1();return}   /* too late for a fade */
   const W=Math.min(pl.W,rem-.1);
-  xfLaunch(s,{kind:'cross',W,out:Math.min(pl.out,W),inn:Math.min(pl.inn,W),cv:pl.cv},()=>step(1,true));
+  xfLaunch(s,Object.assign({},pl,{kind:'cross',W,out:Math.min(pl.out,W),inn:Math.min(pl.inn,W)}),()=>step(1,true));
 }
 /* Dip: the volume follows the song's own position, so seeking during the fade behaves */
 function xfDip(id,pl){
@@ -5597,22 +5615,28 @@ function xfDip(id,pl){
 /* Crossfade: the second player carries the old song while the main player starts the next one */
 async function xfLaunch(s0,pl,advance){
   const id0=cur,cv=XCV[pl.cv]||XCV.pow;
+  if(XF.ez){clearInterval(XF.ez);XF.ez=0;try{au.playbackRate=1}catch(_){}}   /* the old song was still easing back to its own speed */
   const g=(XF.pre&&XF.preId===s0.id)?XF.pre:xfGhost(s0);XF.pre=null;XF.preId=null;
-  xfDropGhost();XF.g=g;XF.gp=0;
+  xfDropGhost();XF.g=g;XF.gp=0;mxRoute(g,pl);
   const gn=xfNmGain();
   try{g.currentTime=Math.max(0,Math.min(au.currentTime+.05,(isFinite(au.duration)?au.duration:1e9)-.05))}catch(_){}
   g.volume=xfCl(uvol*gn);
   await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};g.addEventListener('playing',f,{once:true});setTimeout(f,260);g.play().catch(f)});
   if(XF.g!==g||cur!==id0||au.paused||au.ended||g.paused){if(XF.g===g)xfDropGhost();xfSetVol(1);return}   /* the second player did not start: let the song end on its own */
+  mxEqStart(pl,g);
   XF.mid=1;let ok=false;
   try{xfSetVol(0);advance();ok=cur!==id0}catch(e){}finally{XF.mid=0}
   if(!ok){xfDropGhost();xfSetVol(1);return}
+  const lk=amBegin(pl,g);   /* Automix: where the new song starts, and its speed */
   XF.live=1;let el=0,last=performance.now();
   const tick=()=>{
     const n=performance.now();if(!au.paused)el+=(n-last)/1000;last=n;
-    const gi=pl.inn>0?cv.i(xfCl(el/pl.inn)):1,go=pl.out>0?cv.o(xfCl((el-(pl.W-pl.out))/pl.out)):1;
+    let gi,go;
+    if(pl.mx&&MXV[pl.mx.vol]){const k=xfCl(el/pl.W),q=MXV[pl.mx.vol].f(k,pl.mx);go=q[0];gi=q[1];mxEqTick(pl,k,g)}
+    else{gi=pl.inn>0?cv.i(xfCl(el/pl.inn)):1;go=pl.out>0?cv.o(xfCl((el-(pl.W-pl.out))/pl.out)):1}
     xfSetVol(gi);g.volume=xfCl(uvol*gn*go);
-    if(el>=pl.W-.02&&el>=pl.inn-.02){xfDropGhost();xfSetVol(1)}
+    if(lk&&XF.g===g)amTick(lk,g);
+    if(el>=pl.W-.02&&el>=pl.inn-.02){xfDropGhost();xfSetVol(1);if(lk)amEase()}
   };
   XF.iv=setInterval(tick,30);tick();
 }
@@ -5638,11 +5662,12 @@ function xfFadeIn(len,key){
     if(k>=1){clearInterval(XF.inr);XF.inr=0;xfSetVol(1)}
   },30);
 }
-function xfTest(){
+async function xfTest(){
   const s=songById(cur);
   if(!s||!(au.duration>0))return toast('Play a song first, then test');
   const b=xfPeek();if(!b)return toast('Add a next song to the queue to test');
-  const pl=xfPlan(s,b);if(!pl)return toast('Transitions are off');
+  if(xfS.st==='auto'||(xfS.st==='cross'&&xfS.sil)){toast('Analysing the songs\u2026');try{await Promise.all([amGet(s,1),amGet(b,1)])}catch(e){}if(cur!==s.id)return}
+  const pl=xfPlan(s,b,0);if(!pl)return toast('Transitions are off');
   const end=TR?TR.b:au.duration;
   try{au.currentTime=Math.max(vA(),end-xfLead(pl)-4)}catch(_){}
   if(au.paused)au.play().catch(()=>{});
@@ -5679,8 +5704,307 @@ step=function(d,auto){
   if(!auto&&xfS.skip>0&&cur&&!au.paused&&!XF.mid&&!XF.live)return xfManual(d,_stepX);
   return _stepX(d,auto);
 };
+/* ===== Automix: smart transitions =====
+   Automix listens to every song once (on this device, in the background) and finds: where the sound really starts and ends, where the outro begins,
+   the tempo and the beat grid of the start and of the end. The result is saved in tracks-am.
+   When a song is about to end, Automix picks a mix point on a bar line of the old song, starts the next song on one of its own bar lines,
+   speeds the next song up or down a little (at most 8 %, pitch stays) so both beat at the same speed, and keeps the beats lined up while both play.
+   Then the speed eases back to normal. If a song has no clear beat, or the tempos are too far apart, it does a plain fade at the real end of the old song
+   and from the real start of the new one. Skip silence does the second part for Crossfade too.
+   Pieces: amCore (analysis, also run in a Web Worker), amMixPlan (the plan), amSyncPos and amLock (beat lock), then the player glue below. */
+/* AM-PURE-BEGIN */
+/* Automix analysis. Self-contained on purpose: it is also sent to a Web Worker as text, so it may only use built-ins.
+   x = mono samples, sr = sample rate. Returns where the sound starts and ends, where the outro starts, the tempo and the beat grid of the start and the end of the song. */
+function amCore(x,sr){
+  const H=128,N=x.length,F=Math.floor(N/H),fps=sr/H,hs=H/sr;
+  if(F<fps*8)return null;
+  const eA=new Float32Array(F),oN=new Float32Array(F),lL=new Float32Array(F),lH=new Float32Array(F);
+  let l1=0,l2=0;const a=1-Math.exp(-2*Math.PI*180/sr);
+  for(let f=0;f<F;f++){
+    let sa=0,sl=0,sh=0;const o=f*H;
+    for(let i=0;i<H;i++){const v=x[o+i];l1+=a*(v-l1);l2+=a*(l1-l2);const h=v-l1;sa+=v*v;sl+=l2*l2;sh+=h*h}
+    eA[f]=sa/H;lL[f]=Math.max(-80,10*Math.log10(sl/H+1e-12));lH[f]=Math.max(-80,10*Math.log10(sh/H+1e-12));
+  }
+  /* onset strength: rises in the low band (kick, bass) and the rest, minus their local average */
+  for(let f=1;f<F;f++){const dl=lL[f]-lL[f-1],dh=lH[f]-lH[f-1];oN[f]=(dl>0?Math.min(dl,12):0)+.5*(dh>0?Math.min(dh,12):0)}
+  const cs=new Float64Array(F+1);for(let f=0;f<F;f++)cs[f+1]=cs[f]+oN[f];
+  const R=Math.round(fps*.4),on=new Float32Array(F);
+  for(let f=0;f<F;f++){const lo=Math.max(0,f-R),hi=Math.min(F,f+R+1),m=(cs[hi]-cs[lo])/(hi-lo);on[f]=Math.max(0,oN[f]-m*1.1)}
+  /* loudness curve in dB, smoothed over about half a second */
+  const ce=new Float64Array(F+1);for(let f=0;f<F;f++)ce[f+1]=ce[f]+eA[f];
+  const W2=Math.round(fps*.25),env=new Float32Array(F);
+  for(let f=0;f<F;f++){const lo=Math.max(0,f-W2),hi=Math.min(F,f+W2+1);env[f]=10*Math.log10((ce[hi]-ce[lo])/(hi-lo)+1e-12)}
+  const W3=3,fine=new Float32Array(F);
+  for(let f=0;f<F;f++){const lo=Math.max(0,f-W3),hi=Math.min(F,f+W3+1);fine[f]=10*Math.log10((ce[hi]-ce[lo])/(hi-lo)+1e-12)}
+  const sorted=Array.from(env).sort((u,v)=>u-v),pc=q=>sorted[Math.min(F-1,Math.floor(q*F))];
+  const L75=pc(.75),thr=Math.max(-62,L75-38);
+  let f0=0;while(f0<F&&fine[f0]<thr)f0++;
+  let f1=F-1;while(f1>f0&&fine[f1]<thr)f1--;
+  if(f1-f0<fps*6)return null;
+  const s0=f0*hs,s1=(f1+1)*hs;
+  /* outro: the last time the song is still at its normal level; intro: the first time it gets there */
+  const body=L75-5;let fo=f1;while(fo>f0&&env[fo]<body)fo--;
+  let oi=(fo+1)*hs;oi=s1-oi>=3?Math.max(oi,s1-50):null;
+  let fi=f0;while(fi<f1&&env[fi]<body)fi++;
+  const ii=Math.min(fi*hs,s0+60);
+  /* tempo: fold the onset curve on every candidate beat length; the right one piles the onsets up in few places */
+  const K=32,fold=(from,to,P,KK,hist)=>{hist.fill(0);let ph=((from%P)+P)%P/P;const inc=1/P;for(let f=from;f<to;f++){hist[(ph*KK)|0]+=on[f];ph+=inc;if(ph>=1)ph-=1}};
+  const peak=(hist,KK)=>{let tot=0,pk=0,pi=0;for(let k=0;k<KK;k++)tot+=hist[k];for(let k=0;k<KK;k++){const s=hist[(k+KK-1)%KK]+2*hist[k]+hist[(k+1)%KK];if(s>pk){pk=s;pi=k}}return{tot,pk,pi,frac:tot>0?pk/(4*tot):0}};
+  const span=Math.round(fps*180),mid=(f0+f1)>>1,tf0=Math.max(f0,mid-(span>>1)),tf1=Math.min(f1,tf0+span);
+  const hist=new Float64Array(64);let best=null;const allf=[];
+  for(let bpm=70;bpm<=180;bpm+=.5){
+    const P=60/bpm*fps;fold(tf0,tf1,P,K,hist);const q=peak(hist,K);
+    const pr=Math.exp(-.5*Math.pow(Math.log2(bpm/118)/.75,2)),sc=q.frac*(.55+.45*pr);
+    allf.push(q.frac);if(!best||sc>best.sc)best={sc,bpm,frac:q.frac};
+  }
+  /* how clearly the best tempo stands out from all the others (a steady beat is a sharp peak, noise or free rhythm is flat) */
+  allf.sort((u,v)=>u-v);const z=best.frac/(allf[allf.length>>1]||1e-9),conf=Math.max(0,Math.min(1,(z-1.45)/.9));
+  /* beat grid of one part of the song: a fine search of the beat length, the beat position, and which beat is the first of the bar */
+  const grid=(from,to,after)=>{
+    from=Math.max(f0,from);to=Math.min(f1,to);if(to-from<fps*5)return null;
+    const KK=64,h2=new Float64Array(KK);let bp=60*fps/best.bpm,bq=null,bP=bp;
+    for(let d=-.015;d<=.0151;d+=.0005){const P=bp*(1+d);fold(from,to,P,KK,h2);const q=peak(h2,KK);if(!bq||q.frac>bq.frac){bq=q;bP=P}}
+    fold(from,to,bP,KK,h2);const q=peak(h2,KK),k=q.pi,l=h2[(k+KK-1)%KK],c=h2[k],r=h2[(k+1)%KK],den=l-2*c+r,dl=den<0?.5*(l-r)/den:0;
+    const phi=((k+.5+dl)/KK+1)%1;
+    const kA=Math.ceil(from/bP-phi),kB=Math.floor(to/bP-phi),str=[0,0,0,0];
+    for(let b=kA;b<=kB;b++){const c0=Math.round((b+phi)*bP);let m=0;for(let u=-2;u<=2;u++){const v=on[c0+u];if(v>m)m=v}str[((b%4)+4)%4]+=m}
+    let bi=0;for(let u=1;u<4;u++)if(str[u]>str[bi])bi=u;
+    const gc=Math.max(0,Math.min(1,(q.frac/(allf[allf.length>>1]||1e-9)-1.45)/.9)),p=bP*hs;
+    let kk=after?Math.floor(to/bP-phi):Math.ceil(from/bP-phi);while(((kk%4)+4)%4!==bi)kk+=after?-1:1;
+    return{p,t:(kk+phi)*bP*hs,c:gc}
+  };
+  const gi=grid(f0,f0+Math.round(fps*50),false),go=grid(f1-Math.round(fps*50),f1,true);
+  /* key: strength of the 12 note names from up to 40 s in the middle of the song, matched to major and minor profiles. ky: 0-11 major (C=0), 12-23 minor (C=12) */
+  const ky=(()=>{try{
+    const B=8192,len=Math.min(N-B,Math.round(sr*40)),st=Math.max(0,(((f0+f1)>>1)*H)-(len>>1));
+    if(len<B*4)return{k:null,c:0};
+    const hw=new Float32Array(B);for(let i=0;i<B;i++)hw[i]=.5-.5*Math.cos(2*Math.PI*i/B);
+    const ch=new Float64Array(12);
+    for(let m=48;m<=95;m++){
+      const w=2*Math.cos(2*Math.PI*440*Math.pow(2,(m-69)/12)/sr);let tot=0;
+      for(let o=st;o+B<=st+len;o+=B){let s1=0,s2=0;for(let i=0;i<B;i++){const s=x[o+i]*hw[i]+w*s1-s2;s2=s1;s1=s}tot+=Math.sqrt(Math.max(0,s1*s1+s2*s2-w*s1*s2))}
+      ch[m%12]+=tot*(1+(95-m)/95);
+    }
+    const MJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+    let mc=0;for(let i=0;i<12;i++)mc+=ch[i];mc/=12;let sc=0;for(let i=0;i<12;i++)sc+=(ch[i]-mc)*(ch[i]-mc);
+    let best=-2,bk=0;
+    for(let md=0;md<2;md++){const P=md?MN:MJ;let pm=0;for(let i=0;i<12;i++)pm+=P[i];pm/=12;let sp=0;for(let i=0;i<12;i++)sp+=(P[i]-pm)*(P[i]-pm);
+      for(let t=0;t<12;t++){let s=0;for(let i=0;i<12;i++)s+=(ch[(t+i)%12]-mc)*(P[i]-pm);const r=s/Math.sqrt((sc*sp)||1e-9);if(r>best){best=r;bk=t+12*md}}}
+    return{k:bk,c:Math.round(best*100)/100};
+  }catch(e){return{k:null,c:0}}})();
+  const r3=v=>Math.round(v*1000)/1000;
+  return{ky:ky.k,kc:ky.c,z:Math.round(z*100)/100,s0:r3(s0),s1:r3(s1),oi:oi==null?null:r3(oi),ii:r3(ii),bpm:Math.round(best.bpm*10)/10,cf:Math.round(conf*100)/100,
+    pi:gi?r3(gi.p*1000)/1000:null,ti:gi?r3(gi.t):null,ci:gi?Math.round(gi.c*100)/100:0,
+    po:go?r3(go.p*1000)/1000:null,to:go?r3(go.t):null,co:go?Math.round(go.c*100)/100:0}
+}
+
+/* Automix plan for going from song A (playing) to song B. A, B = analysis results (null when unknown).
+   o: {len: 0|1|2 (short, medium, long), bm: match the tempo, end: the end of A's playable part in seconds}
+   Returns what the player needs: lead (seconds before A's end when the mix starts), W (overlap), tin (where B starts), rate (B's speed while mixing)
+   and gr (the two beat grids, used to keep the beats lined up while both play). */
+function amMixPlan(A,B,o){
+  const Wd=[6,10,16][o.len==null?1:o.len]||10,end=o.end,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  if(!A||!B||!isFinite(end))return null;
+  const sm=()=>{   /* no usable beat grid: a plain fade, but at the real end of A and from the real start of B */
+    const out=A.oi!=null?A.s1-A.oi:0,fl=[4,6,9][o.len==null?1:o.len]||6;let W=cl(Math.max(out,fl),3.5,Math.min(Wd,10));
+    W=Math.min(W,Math.max(1,A.s1-A.s0-2));const m0=A.s1-W;
+    return{mode:'smart',W,lead:Math.max(W,end-m0),tin:B.s0>.15?B.s0:null,rate:1,gr:null}
+  };
+  if(!o.bm||!A.po||!B.pi||A.co<.45||B.ci<.45)return sm();
+  let pick=null;
+  for(const [sO,sI] of [[1,1],[1,2],[2,1]]){const r=B.pi*sI/(A.po*sO),d=Math.abs(Math.log(r));if(r>=.92&&r<=1.08&&(!pick||d<pick.d))pick={sO,sI,r,d}}
+  if(!pick)return sm();
+  const uO=4*A.po*pick.sO,uI=4*B.pi*pick.sI,qO=A.po*pick.sO,qI=B.pi*pick.sI;
+  const outro=A.oi!=null?A.s1-A.oi:0,intro=Math.max(0,B.ii-B.s0);
+  const fl=[4,6,9][o.len==null?1:o.len]||6,cap=Math.max(outro,intro)+uO,W0=Math.min(Wd,Math.max(fl,cap));   /* the preset is the least; a quiet outro or intro lets the mix run longer, up to the preset's top */
+  let nb=Math.max(2,Math.round(W0/uO));
+  const pref=Math.min(A.oi!=null?A.oi:1e9,A.s1-nb*uO);   /* start no later than the outro, and finish no later than the end of the sound */
+  let k=Math.round((pref-A.to)/uO);
+  while(nb>2&&A.to+k*uO+nb*uO>end-.05)nb--;
+  while(A.to+k*uO+nb*uO>end-.05)k--;
+  while(A.to+k*uO+nb*uO>A.s1+.6*uO&&A.to+(k-1)*uO>=pref-1.5*uO)k--;   /* do not run on long after A has gone quiet */
+  const m0=A.to+k*uO;
+  if(m0<A.s0+4||nb*uO>24)return sm();
+  const tu=B.ti+Math.ceil((B.s0-1.5-B.ti)/uI)*uI;   /* the bar line of B at (or just before) its first sound */
+  return{mode:'beat',W:nb*uO,lead:end-m0,tin:Math.max(0,tu),rate:pick.r,gr:{to:A.to,qO,uO,ti:B.ti,qI,uI}}
+}
+/* where B has to be so that its bars line up with A's bars right now (gt = A's time) */
+function amSyncPos(gr,gt,tin){
+  let ph=((gt-gr.to)/gr.uO)%1;if(ph<0)ph+=1;if(ph>.85)ph-=1;
+  return Math.max(0,tin+ph*gr.uI)
+}
+/* beat lock: gt = A's time, it = B's time. Returns the factor to put on B's speed (1 = leave it) and the remaining error in beats */
+function amLock(gr,gt,it){
+  let e=(it-gr.ti)/gr.qI-(gt-gr.to)/gr.qO;e-=Math.round(e);
+  if(Math.abs(e)<.006)return{f:1,e};
+  return{f:1-cl2(e*.45,-.04,.04),e}
+}
+function cl2(v,a,b){return Math.max(a,Math.min(b,v))}
+/* AM-PURE-END */
+
+const AM_V=2;
+let amCache={};try{amCache=JSON.parse(LS('tracks-am')||'{}')||{}}catch(e){}
+const amFail=new Set(),amJobs=new Map(),amBg={p:Promise.resolve()},amPend=new Map();
+let amSv=0,amSeq=0,amW=null,amAllOn=0;
+function amSave(){amSv=0;try{if(songs.length){const ids=new Set(songs.map(x=>x.id));for(const k of Object.keys(amCache))if(!ids.has(k))delete amCache[k]}}catch(e){}LS('tracks-am',JSON.stringify(amCache))}
+const amSaveSoon=()=>{clearTimeout(amSv);amSv=setTimeout(amSave,1500)};
+addEventListener('pagehide',()=>{if(amSv){clearTimeout(amSv);amSave()}});
+const amEntry=s=>{const e=s&&s.blob&&amCache[s.id];return e&&e.v===AM_V&&e.sz===s.blob.size?e:null};
+const amUse=s=>{const e=amEntry(s);return e&&!e.x?e:null};
+const amBusy=s=>!!s&&!!s.blob&&amJobs.has(s.id+':'+s.blob.size);
+/* the analysis runs in a Web Worker so the player never stutters; where that is not possible it runs in the page */
+function amWorker(){
+  if(amW!==null)return amW;
+  try{
+    const src='self.onmessage=function(e){var r=null;try{r=('+amCore.toString()+')(e.data.x,e.data.sr)}catch(err){}self.postMessage({id:e.data.id,r:r})}';
+    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+    w.onmessage=e=>{const f=amPend.get(e.data.id);if(f){amPend.delete(e.data.id);f(e.data.r)}};
+    w.onerror=()=>{amW=false;try{w.terminate()}catch(_){}const all=[...amPend.values()];amPend.clear();all.forEach(f=>f(null))};
+    amW=w;
+  }catch(e){amW=false}
+  return amW;
+}
+function amRun(x,sr){
+  return new Promise(res=>{
+    const w=amWorker();
+    if(w){
+      const id=++amSeq;let done=0;const fin=r=>{if(!done){done=1;res(r)}};
+      amPend.set(id,fin);setTimeout(()=>{if(amPend.delete(id))fin(null)},90000);
+      try{w.postMessage({id,x,sr},[x.buffer]);return}catch(e){amPend.delete(id)}
+    }
+    setTimeout(()=>{let r=null;try{r=amCore(x,sr)}catch(e){}res(r)},0);
+  });
+}
+async function amDecode(s){
+  const b=s.blob,OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(!OC||b.size>80*1048576||(s.dur&&s.dur>900))return null;   /* decoding would need far too much memory */
+  const buf=await b.arrayBuffer();
+  const ab=await new Promise((res,rej)=>{const p=new OC(1,1,22050).decodeAudioData(buf,res,rej);if(p&&p.catch)p.catch(rej)});
+  const n=ab.length,c0=ab.getChannelData(0),c1=ab.numberOfChannels>1?ab.getChannelData(1):null,x=new Float32Array(n);
+  if(c1)for(let i=0;i<n;i++)x[i]=(c0[i]+c1[i])*.5;else x.set(c0);
+  return{x,sr:ab.sampleRate};
+}
+async function amMeasure(s){
+  const sz=s.blob.size,d=await amDecode(s);
+  if(!d)return{v:AM_V,sz,x:1};
+  const r=await amRun(d.x,d.sr);
+  if(!r)return{v:AM_V,sz,x:1};
+  delete r.z;r.v=AM_V;r.sz=sz;return r;
+}
+/* one analysis per song at a time; background jobs run one after another so a phone never decodes two songs at once */
+function amGet(s,urgent){
+  if(!s||!s.blob)return Promise.resolve(null);
+  const k=s.id+':'+s.blob.size,hit=amEntry(s);if(hit)return Promise.resolve(hit);
+  const j0=amJobs.get(k);if(j0)return j0;
+  const run=async()=>{const e=amEntry(s);if(e)return e;const r=await amMeasure(s);amCache[s.id]=r;amSaveSoon();return r};
+  let j;if(urgent)j=run();else{j=amBg.p.catch(()=>{}).then(run);amBg.p=j}
+  const w=j.catch(()=>{amFail.add(k);return null}).then(r=>{amJobs.delete(k);amStatPaint();return r});
+  amJobs.set(k,w);return w;
+}
+/* the song that plays now and the next few are analysed ahead of time */
+function amWarm(){
+  if(!(xfS.st==='auto'||(xfS.st==='cross'&&xfS.sil)))return;
+  const s=songById(cur);if(!s||!s.blob)return;
+  amGet(s);
+  const q=[],nx=xfPeek();if(nx)q.push(nx.id);
+  const i=queue.indexOf(ctxCur);for(let j=i+1;j<queue.length&&q.length<3;j++)if(!q.includes(queue[j]))q.push(queue[j]);
+  q.forEach(id=>{const x=songById(id);if(x&&x.blob)amGet(x)});
+}
+au.addEventListener('loadedmetadata',amWarm);
+const amEnd=()=>{const D=au.duration;return TR?Math.min(TR.b,D):D};
+/* what the transition planner uses ---------------------------------------------------------------------- */
+function amFallback(){const W=[4,6,9][xfS.aml]||6;return{kind:'cross',out:W,inn:W,W,cv:'pow',lead:W}}
+function amPlan(a,b,rem){
+  if(a.trim||b.trim||a.xo!=null||b.xi!=null)return null;   /* the person set this song's fades or trim by hand: respect that */
+  const A=amUse(a),B=amUse(b);
+  if(!A||!B){
+    const ea=amEntry(a),eb=amEntry(b);
+    if(!ea)amGet(a);if(!eb)amGet(b);
+    if((amBusy(a)||amBusy(b))&&rem!=null&&rem>14)return{wait:1};   /* still being analysed: ask again on the next update */
+    return amFallback();
+  }
+  const p=amMixPlan(A,B,{len:xfS.aml,bm:xfS.bm,end:amEnd()});
+  if(!p)return amFallback();
+  return{kind:'cross',out:p.W,inn:p.W,W:p.W,cv:'pow',lead:p.lead,tin:p.tin,rate:p.rate,gr:p.gr,auto:p.mode,mx:p.mode==='beat'?{vol:'smooth',eq:xfS.eq?'center':'none'}:null};
+}
+/* Skip silence for Crossfade: the fade runs against the real end of the old song and starts the new one at its first sound */
+function amTrim(pl,a,b){
+  const A=amUse(a),B=amUse(b);
+  if(!A&&!B){amGet(a);amGet(b);return pl}
+  if(a.trim||b.trim)return pl;
+  const end=amEnd(),cut=A&&A.s1<end-.15?A.s1:end,tail=Math.max(0,end-cut),tin=B&&B.s0>.15?B.s0:null;
+  if(!(tail>0)&&tin==null)return pl;
+  return Object.assign({},pl,{lead:pl.W+tail,tin});
+}
+function xfPlan(a,b,rem){
+  if(!a||!b||!b.blob)return null;
+  const sv=mxSaved(a,b);if(sv)return sv;   /* a mix set on the album / playlist being played */
+  const alb=!!(xfS.alb&&a.album&&a.album===b.album);
+  if(xfS.st==='auto'){
+    if(alb)return xfPlan0(a,b);   /* songs of one album stay gapless, like everywhere else */
+    return amPlan(a,b,rem)||xfPlan0(a,b);
+  }
+  const pl=xfPlan0(a,b);
+  if(pl&&xfS.st==='cross'&&xfS.sil&&pl.kind==='cross'&&!alb)return amTrim(pl,a,b);
+  return pl;
+}
+/* running a planned mix -------------------------------------------------------------------------------- */
+function amBegin(pl,g){
+  if(pl.tin==null&&!pl.gr)return null;
+  try{if(pl.tin!=null)au.currentTime=pl.tin}catch(_){}
+  try{if(pl.rate&&pl.rate!==1)au.playbackRate=pl.rate}catch(_){}
+  return pl.gr?{pl,g,sy:0,hold:0}:null;
+}
+/* every tick while both songs play: once, move the new song so the bars line up; then keep the beats lined up by nudging its speed */
+function amTick(lk,g){
+  if(au.paused||g.paused||au.readyState<3)return;
+  const now=performance.now(),pl=lk.pl;
+  if(!lk.sy){
+    if(au.currentTime<=(pl.tin||0)+.02)return;   /* the new song has not started to sound yet */
+    lk.sy=1;lk.hold=now+250;
+    const tg=amSyncPos(pl.gr,g.currentTime+.05,pl.tin||0);
+    if(Math.abs(tg-au.currentTime)>.02)try{au.currentTime=tg}catch(_){}
+    return;
+  }
+  if(now<lk.hold)return;
+  const r=amLock(pl.gr,g.currentTime,au.currentTime),want=Math.max(.9,Math.min(1.1,pl.rate*r.f));   /* never more than 10 % off */
+  if(Math.abs(au.playbackRate-want)>.0004)try{au.playbackRate=want}catch(_){}
+}
+/* after the mix: the speed eases back to normal */
+function amEase(){
+  clearInterval(XF.ez);XF.ez=0;
+  const r0=au.playbackRate;if(Math.abs(r0-1)<.001){try{au.playbackRate=1}catch(_){}return}
+  const id=cur,t0=performance.now();
+  XF.ez=setInterval(()=>{
+    if(cur!==id){clearInterval(XF.ez);XF.ez=0;return}
+    const k=Math.min(1,(performance.now()-t0)/8000),e=k*k*(3-2*k);
+    try{au.playbackRate=1+(r0-1)*(1-e)}catch(_){}
+    if(k>=1){clearInterval(XF.ez);XF.ez=0}
+  },100);
+}
+/* analyse the whole library (the button in the sheet) */
+const amCount=()=>{let d=0,t=0;for(const s of songs)if(s.blob){t++;if(amEntry(s))d++}return[d,t]};
+function amStatPaint(){
+  const el=document.getElementById('xf-as');if(!el)return;
+  const[d,t]=amCount();
+  el.innerHTML=`<p class="dupn" style="margin:8px 2px 4px">${d} of ${t} songs analysed. Songs are analysed once, on this device, and the result is kept.</p><div class="bt" style="justify-content:flex-start"><button type="button" class="pill" id="xf-aa">${amAllOn?'Stop':'Analyse all songs'}</button></div>`;
+  const b=el.querySelector('#xf-aa');if(b)b.onclick=amAll;
+}
+async function amAll(){
+  if(amAllOn){amAllOn=0;amStatPaint();return}
+  const todo=songs.filter(s=>s.blob&&!amEntry(s)&&!amFail.has(s.id+':'+s.blob.size));
+  if(!todo.length){toast('All songs are analysed');return}
+  amAllOn=1;amStatPaint();let n=0;
+  for(const s of todo){
+    if(!amAllOn)break;
+    try{await amGet(s)}catch(e){}
+    n++;await new Promise(r=>setTimeout(r,40));
+  }
+  const stopped=!amAllOn;amAllOn=0;amStatPaint();
+  toast(stopped?'Stopped after '+n+' songs':'Analysed '+n+' songs');
+}
 /* ===== Transitions sheet ===== */
-const xfSummary=()=>{const o=xfS;if(o.st==='off')return 'Off';if(o.st==='gap')return 'Gapless';return (o.st==='cross'?'Crossfade':'Dip')+' \u00b7 '+(o.sep?o.lo+' / '+o.li:o.dur)+' s'+(o.cv==='custom'?' \u00b7 Custom curve':'')};
+const xfSummary=()=>{const o=xfS;if(o.st==='off')return 'Off';if(o.st==='gap')return 'Gapless';if(o.st==='auto')return 'Automix \u00b7 '+['Short','Medium','Long'][o.aml];return (o.st==='cross'?'Crossfade':'Dip')+' \u00b7 '+(o.sep?o.lo+' / '+o.li:o.dur)+' s'+(o.cv==='custom'?' \u00b7 Custom curve':'')};
 /* the curve editor canvas: both curves, the one being edited drawn strong, handles when the curve is custom */
 function xfDraw(c,o,tab,pv,hot){
   const r=window.devicePixelRatio||1,w=c.clientWidth||300,h=c.clientHeight||176;
@@ -5714,7 +6038,8 @@ function xfSheet(){
     off:'Each song plays to its end, then the next one starts.',
     gap:'Closes the silent gap between songs with a very short overlap.',
     cross:'The end of one song fades out while the next one fades in.',
-    dip:'One song fades out completely, then the next one fades in.'};
+    dip:'One song fades out completely, then the next one fades in.',
+    auto:'Smart transitions: finds the quiet end of a song, lines up the beats and mixes the next song in on the beat.'};
   const SH=[['Linear',k=>k],['Slow start',k=>k*k],['Fast start',k=>1-(1-k)*(1-k)],['Late swell',k=>k*k*k],['S curve',k=>k*k*k*(k*(k*6-15)+10)]];
   const fop=(k,lb,mn,mx,st)=>`<div class="fop" data-k="${k}"><span>${lb}</span><input type="range" class="rng" min="${mn}" max="${mx}" step="${st}" aria-label="${lb}"><b></b><button type="button" class="rsb" data-r="${k}" aria-label="Reset ${lb}" title="Reset to default">${ic('rst',16)}</button></div>`;
   const swr=(k,t,sm)=>`<button type="button" class="srow" data-sw="${k}" role="switch" aria-checked="false"><span class="st"><b>${t}</b>${sm?`<small>${sm}</small>`:''}</span><span class="stog"></span></button>`;
@@ -5729,6 +6054,9 @@ function xfSheet(){
       ${swr('mirror','Fade out mirrors fade in','Turn off to draw the fade out on its own')}${swr('snap','Snap to grid','Points jump to eighths')}</div>
     <div class="bt" style="margin-top:10px"><button type="button" class="pill" id="xf-pv">Preview</button></div></div>
   <div class="scd bgs" id="xf-c3"><h4>Skipping and pausing</h4>${fop('skip','On skip',0,5,.5)}${fop('pf','Pause fade',0,3,.1)}<p class="dupn" style="margin:4px 2px 0">On skip fades when you tap next or previous. Pause fade softens pausing and resuming. Both work with any style.</p></div>
+  <div class="scd" id="xf-c4"><h4>Automix</h4><div class="bgst" id="xf-am">${['Short','Medium','Long'].map((n,i)=>`<button type="button" class="chip" data-a="${i}">${n}</button>`).join('')}</div>
+    ${swr('bm','Match the tempo','Speeds the next song up or down a little, never more than 10 %, so both songs beat together')}${swr('eq','Bass swap','Cuts the bass of the old song and opens the bass of the new one in the middle of the mix, like a DJ')}<div id="xf-as"></div></div>
+  <div class="scd" id="xf-c5">${swr('sil','Skip silence','Start the next song at its first sound and leave the old one at its last')}</div>
   <div class="scd" id="xf-aw">${swr('alb','Keep albums gapless','No fade between songs from the same album')}</div>
   
   <div class="bt"><button class="pill mr" id="xf-rs">Reset</button><button class="pill" id="xf-t">Test</button><button class="pill acc" id="xf-d">Done</button></div>`);
@@ -5748,6 +6076,9 @@ function xfSheet(){
     sh.querySelectorAll('#xf-st .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===o.st));
     sh.querySelectorAll('#xf-cv .chip').forEach(c=>c.classList.toggle('on',c.dataset.c===o.cv));
     $('#xf-c1').hidden=!fade;$('#xf-c2').hidden=!fade;$('#xf-aw').hidden=o.st==='off';
+    $('#xf-c4').hidden=o.st!=='auto';$('#xf-c5').hidden=!(o.st==='cross'||o.st==='auto');
+    sh.querySelectorAll('#xf-am .chip').forEach(c=>c.classList.toggle('on',+c.dataset.a===o.aml));
+    if(o.st==='auto')amStatPaint();
     if(cu&&mirrored())tab='i';
     sh.querySelectorAll('#xf-tb .chip').forEach(c=>{c.hidden=!cu||(c.dataset.e==='o'&&mirrored());c.classList.toggle('on',c.dataset.e===tab)});
     $('#xf-tb').hidden=!cu||mirrored();
@@ -5800,7 +6131,8 @@ function xfSheet(){
   cc.onpointerup=up;cc.onpointercancel=up;
   sh.addEventListener('click',e=>{
     const t=e.target;let b;
-    if(b=t.closest('#xf-st .chip')){o.st=b.dataset.s;xfSave();return paint()}
+    if(b=t.closest('#xf-st .chip')){o.st=b.dataset.s;xfSave();amWarm();return paint()}
+    if(b=t.closest('#xf-am .chip')){o.aml=+b.dataset.a;xfSave();return paint()}
     if(b=t.closest('#xf-cv .chip')){const k=b.dataset.c;if(k==='custom')toCustom(false);else{o.cv=k;xfVer++}xfSave();return paint()}
     if(b=t.closest('#xf-tb .chip')){tab=b.dataset.e;return paint()}
     if(b=t.closest('#xf-sh .chip')){
@@ -5953,7 +6285,10 @@ function lpTick(){
     else if(t>=L.b){LPN.left--;try{au.currentTime=L.a}catch(_){}}   /* the second player was not ready: a plain jump */
   }
 }
-setInterval(lpTick,25);
+let lpIv=0;
+const lpRun=()=>{if(!lpIv)lpIv=setInterval(lpTick,25)},lpIdle=()=>{if(lpIv){clearInterval(lpIv);lpIv=0}};
+['play','playing'].forEach(ev=>au.addEventListener(ev,lpRun));['pause','ended'].forEach(ev=>au.addEventListener(ev,lpIdle));
+if(!au.paused)lpRun();
 ['ended','loadstart'].forEach(ev=>au.addEventListener(ev,()=>{if(LPN.tail){LPN.tail=0;trRefresh()}LPN.id=null;if(!LP.busy)lpStop()}));
 
 /* ===== Tempo detection: onset envelope (low band + high band) -> autocorrelation for the tempo -> comb search for the exact BPM and where beat 1 falls.
@@ -7018,15 +7353,116 @@ function importBackup(){
     }catch(e){toast('Could not read that backup file')}
   };
   f.click()}
-function statsSheet(){
-  const rows=Object.entries(ST).map(([id,r])=>({s:songs.find(x=>String(x.id)===id),r})).filter(o=>o.s);
-  const tot=rows.reduce((a,o)=>a+o.r.s,0),pl=rows.reduce((a,o)=>a+o.r.n,0),art={};
-  rows.forEach(o=>{const a=artOf(o.s)||'Unknown';art[a]=(art[a]||0)+o.r.s});
-  const hm=x=>x>=3600?(x/3600).toFixed(1)+' h':Math.round(x/60)+' min';
-  const ln=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a)}</span><span style="color:var(--mute);flex:none">${b}</span></div>`;
-  const top=(l,f)=>l.slice(0,5).map(f).join('')||'<p style="color:var(--mute);margin:6px 0">Nothing yet</p>';
-  openOv(`<h3>Listening stats</h3><p style="margin:0 0 8px;color:var(--mute)">${hm(tot)} listened, ${pl} plays</p><label>Top songs</label>${top(rows.slice().sort((a,b)=>b.r.n-a.r.n||b.r.s-a.r.s),o=>ln(o.s.name,o.r.n+' plays'))}<label>Top artists</label>${top(Object.entries(art).sort((a,b)=>b[1]-a[1]),e=>ln(e[0],hm(e[1])))}<button type="button" class="pill" id="stx" style="margin-top:14px">Close</button>`);
-  $('#stx').onclick=closeOv}
+/* ===== Stats v3: the compact listening page (Settings > Manage > Stats), both interfaces. Range switch, top artist, six facts, calendar with hour and
+   weekday bars, then top artists / songs / albums (tabs on narrow screens, side by side on wide ones). Artists and songs show 10 first, "Show top 20" opens 20.
+   Today's totals come from the daily log (SX); All time uses the old per-song totals (ST). Artist pictures only exist in the computer interface (artImgPeek). ===== */
+const SXR={r:'30',open:false,tab:'artists',na:10,ns:10,list:[],names:[]};
+const SXRG=[['7','7 d'],['30','30 d'],['365','12 mo'],['0','All']];
+const SXWD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const sxHm=x=>!x?'0 min':x>=3600?String(Math.round(x/360)/10)+' h':Math.max(1,Math.round(x/60))+' min';
+const sxN=n=>Number(n||0).toLocaleString('en-US');
+const sxPl=n=>sxN(n)+(n===1?' play':' plays');
+const sxPk=n=>typeof artImgPeek==='function'?artImgPeek(n):null;
+function sxCalc(rg){
+  const days=+rg,now=new Date(),t0=days?new Date(now.getFullYear(),now.getMonth(),now.getDate()-days+1).getTime():0;
+  const lib=new Map(songs.map(x=>[String(x.id),x])),o={s:0,n:0,h:new Array(24).fill(0),w:new Array(7).fill(0),art:{},sng:{},alb:{},act:0,best:0,bestK:''};
+  for(const k in SX.d){
+    const t=new Date(k+'T00:00:00').getTime();if(t<t0)continue;const r=SX.d[k];if(!r||r.s<1)continue;
+    o.act++;if(r.s>o.best){o.best=r.s;o.bestK=k}
+    (r.h||[]).forEach((v,i)=>{o.h[i]+=v});o.w[(new Date(t).getDay()+6)%7]+=r.s;
+    if(days)for(const id in r.k){if(!lib.has(id))continue;const e=o.sng[id]||(o.sng[id]={s:0,n:0});e.s+=r.k[id][0];e.n+=r.k[id][1]}
+  }
+  if(!days)for(const id in ST){if(!lib.has(id))continue;const r=ST[id];if((r.s||0)>=1||(r.n||0)>=1)o.sng[id]={s:r.s||0,n:r.n||0}}
+  for(const id in o.sng){
+    const s=lib.get(id),e=o.sng[id];o.s+=e.s;o.n+=e.n;
+    const a=artOf(s)||'Unknown',x=o.art[a]||(o.art[a]={name:a,s:0,n:0,c:0,top:null,ts:-1});x.s+=e.s;x.n+=e.n;x.c++;if(e.s>x.ts){x.ts=e.s;x.top=s}
+    const al=albumOf(s);if(al){const y=o.alb[al.id]||(o.alb[al.id]={al,s:0,n:0});y.s+=e.s;y.n+=e.n}
+  }
+  o.lib=lib;return o;
+}
+function sxStreak(){const d=new Date();d.setHours(12,0,0,0);const ok=()=>((SX.d[sxKey(d)]||{}).s||0)>=60;if(!ok())d.setDate(d.getDate()-1);let n=0;while(ok()){n++;d.setDate(d.getDate()-1)}return n}
+function sxPic(name,top){
+  const u=sxPk(name);
+  return `<span class="sxp${u?' has':''}" data-pic="${esc(nkey(name))}">${u?`<img src="${safeImg(u)}" alt="" decoding="async">`:(top?cover(songCover(top),top.name):'')}</span>`;
+}
+function sxFill(name){
+  const u=sxPk(name);if(!u)return;const k=nkey(name).replace(/["\\]/g,'');
+  document.querySelectorAll('#sx [data-pic="'+k+'"]').forEach(n=>{if(!n.classList.contains('has')){n.innerHTML='<img src="'+safeImg(u)+'" alt="" decoding="async">';n.classList.add('has')}});
+}
+async function sxFetch(){
+  if(typeof artImgGet!=='function'||!spConnected()||navigator.onLine===false)return;
+  for(const n of SXR.names.slice()){
+    if(!SXR.open)return;
+    if(artImgPeek(n)!==null){sxFill(n);continue}
+    const u=await artImgGet(n);if(u)sxFill(n);
+    await new Promise(r=>setTimeout(r,200));
+  }
+}
+function sxHeat(){
+  const end=new Date();end.setHours(12,0,0,0);const W=26,start=new Date(end);start.setDate(end.getDate()-((end.getDay()+6)%7)-(W-1)*7);
+  const cells=[];let mx=0;
+  for(let i=0;i<W*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const fut=d>end,v=fut?-1:((SX.d[sxKey(d)]||{}).s||0);if(v>mx)mx=v;cells.push([d,v])}
+  const lv=v=>v<=0?0:Math.min(4,1+Math.floor(v/mx*3.999));
+  return `<div class="sxheat" role="img" aria-label="Calendar of daily listening for the last 6 months">${cells.map(([d,v])=>v<0?'<i class="fu"></i>':`<i class="l${lv(v)}" title="${esc(d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+': '+(v>0?sxHm(v):'nothing played'))}"></i>`).join('')}</div>`;
+}
+function sxBars(arr,lab,wd){
+  const mx=Math.max(...arr,1),pk=arr.indexOf(Math.max(...arr));
+  return `<div class="sxbars" role="img" aria-label="${wd?'Listening by weekday':'Listening by hour of the day'}">${arr.map((v,i)=>`<i class="${v>0&&i===pk?'pk':''}" style="--v:${v/mx}" title="${esc(lab(i)+': '+sxHm(v))}"></i>`).join('')}</div>`;
+}
+function sxHtml(){
+  const o=sxCalc(SXR.r);
+  const arts=Object.values(o.art).filter(a=>a.name!=='Unknown').sort((a,b)=>b.s-a.s||b.n-a.n),
+        sng=Object.entries(o.sng).map(([id,e])=>({s:o.lib.get(id),e})).sort((a,b)=>b.e.s-a.e.s||b.e.n-a.e.n),
+        albs=Object.values(o.alb).sort((a,b)=>b.s-a.s);
+  const seg=`<div class="sxseg" role="group" aria-label="Time range">${SXRG.map(x=>`<button type="button" data-sx="rg" data-v="${x[0]}" aria-pressed="${x[0]===SXR.r}" class="${x[0]===SXR.r?'on':''}">${x[1]}</button>`).join('')}</div>`;
+  let h=`<div class="sxw"><div class="sxbar"><button type="button" class="ib sxx" data-sx="close" aria-label="Close stats">${ic('down',28)}</button><h1>Stats</h1>${seg}</div>`;
+  SXR.names=[];SXR.list=[];
+  if(!o.s&&!o.n)return h+`<p class="sxempty">Nothing played yet</p></div>`;
+  const t=arts[0];
+  if(t){SXR.names.push(t.name);h+=`<div class="sxtop">${sxPic(t.name,t.top)}<div><small>Top artist</small><h2><button type="button" data-act="gotoart" data-art="${esc(t.name)}">${esc(t.name)}</button></h2><p>${sxHm(t.s)} · ${sxPl(t.n)}</p></div></div>`}
+  const st=sxStreak(),f=(v,l)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
+  h+=`<dl class="sxf">${f(sxHm(o.s),'Listened')}${f(sxN(o.n),'Plays')}${f(sxN(sng.length),'Songs')}${f(sxN(Object.keys(o.art).length),'Artists')}${f(st?st+' d':'0','Streak')}${f(o.best?sxHm(o.best):'-','Best day')}</dl>`;
+  const hsum=o.h.reduce((a,b)=>a+b,0);
+  h+=`<section class="sxc"><div class="sxhd"><h3>When you listen</h3>${hsum>0?`<span>Peak ${String(o.h.indexOf(Math.max(...o.h))).padStart(2,'0')}:00 · ${SXWD[o.w.indexOf(Math.max(...o.w))]}</span>`:''}</div><div class="sxact"><div>${sxHeat()}</div>`;
+  if(hsum>0)h+=`<div class="sxtwo"><div>${sxBars(o.h,i=>String(i).padStart(2,'0')+':00',0)}<div class="sxax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div><div>${sxBars(o.w,i=>SXWD[i],1)}<div class="sxax wd">${SXWD.map(x=>`<span>${x[0]}</span>`).join('')}</div></div></div>`;
+  h+=`</div></section>`;
+  h+=`<div class="sxtabs" role="tablist">${[['artists','Artists'],['songs','Songs'],['albums','Albums']].map(x=>`<button type="button" role="tab" data-sx="tab" data-v="${x[0]}" aria-selected="${SXR.tab===x[0]}" class="${SXR.tab===x[0]?'on':''}">${x[1]}</button>`).join('')}</div><div class="sxbody">`;
+  const more=(k,n,len)=>len>n&&n<20?`<button type="button" class="sxmore" data-sx="more" data-k="${k}">Show top ${Math.min(len,20)}</button>`:'';
+  const pn=(k,title,body,cls)=>`<section class="sxc sxpn${SXR.tab===k?'':' hide'}${cls||''}"><div class="sxhd"><h3>${title}</h3></div>${body}</section>`;
+  const na=Math.min(SXR.na,arts.length),ma=arts[0]?arts[0].s:1;
+  h+=pn('artists','Top artists',arts.slice(0,na).map((a,i)=>{SXR.names.push(a.name);return `<button type="button" class="sxr" data-act="gotoart" data-art="${esc(a.name)}"><span class="sxk">${i+1}</span>${sxPic(a.name,a.top)}<span class="sxt"><b>${esc(a.name)}</b><span>${a.c} ${a.c===1?'song':'songs'} · ${sxPl(a.n)}</span><u style="--v:${a.s/ma}"></u></span><span class="sxv">${sxHm(a.s)}</span></button>`}).join('')+more('na',na,arts.length));
+  const ns=Math.min(SXR.ns,sng.length),ms=sng[0]?sng[0].e.s:1;
+  sng.slice(0,20).forEach(x=>SXR.list.push(x.s.id));
+  h+=pn('songs','Top songs',sng.slice(0,ns).map((x,i)=>`<button type="button" class="sxr" data-sx="play" data-i="${i}"><span class="sxk">${i+1}</span><span class="sxp sq has">${cover(songCover(x.s),x.s.name)}</span><span class="sxt"><b>${esc(x.s.name)}</b><span>${esc(artOf(x.s)||'Unknown artist')} · ${sxPl(x.e.n)}</span><u style="--v:${x.e.s/ms}"></u></span><span class="sxv">${sxHm(x.e.s)}</span></button>`).join('')+more('ns',ns,sng.length));
+  if(albs.length){const mb=albs[0].s;h+=pn('albums','Top albums',`<div class="sxal">${albs.slice(0,12).map((x,i)=>`<button type="button" class="sxr" data-act="gotoalb" data-alb="${esc(x.al.id)}"><span class="sxk">${i+1}</span><span class="sxp sq has">${cover(x.al,x.al.name)}</span><span class="sxt"><b>${esc(x.al.name)}</b><span>${esc(x.al.artist||'')}</span><u style="--v:${x.s/mb}"></u></span><span class="sxv">${sxHm(x.s)}</span></button>`).join('')}</div>`,' wide')}
+  return h+`</div></div>`;
+}
+function sxPaint(){const el=$('#sx');if(!el)return;const y=el.scrollTop;el.innerHTML=sxHtml();el.scrollTop=y}
+function sxClick(e){
+  const b=e.target.closest('[data-sx],[data-act]');if(!b)return;const a=b.dataset.sx;
+  if(a==='close')return sxClose();
+  if(a==='rg'){SXR.r=b.dataset.v;SXR.na=SXR.ns=10;sxPaint();sxFetch();return}
+  if(a==='tab'){SXR.tab=b.dataset.v;sxPaint();sxFetch();return}
+  if(a==='more'){SXR[b.dataset.k]=20;sxPaint();sxFetch();return}
+  if(a==='play'){const id=SXR.list[+b.dataset.i];if(id!==undefined)playSong(id,SXR.list.slice());return}
+  if(b.dataset.act==='gotoart'||b.dataset.act==='gotoalb')sxClose();/* the app's own handler then opens the page */
+}
+function sxOpen(){
+  let el=$('#sx');
+  if(!el){el=document.createElement('div');el.id='sx';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Listening stats');el.addEventListener('click',sxClick);$('#app').appendChild(el)}
+  document.documentElement.classList.add('sxon');SXR.open=true;SXR.na=SXR.ns=10;sxPaint();el.classList.add('open');el.scrollTop=0;
+  an(el,[{transform:'translateY(100%)'},{transform:'none'}],{duration:430,easing:EASE_OUT});
+  sxFetch();
+  try{el.querySelector('.sxx').focus({preventScroll:true})}catch(e){}
+}
+function sxClose(){
+  const el=$('#sx');if(!el||!SXR.open)return;SXR.open=false;
+  const a=an(el,[{transform:'none'},{transform:'translateY(100%)'}],{duration:320,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  const fin=()=>{el.classList.remove('open');document.documentElement.classList.remove('sxon')};
+  if(a)a.onfinish=()=>{fin();a.cancel()};else fin();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SXR.open&&!$('#ov').classList.contains('open')){e.stopPropagation();sxClose()}},true);
+function statsSheet(){sxOpen()}
 /* ===== Smart playlists: Rotation. Songs you play often fill it automatically; recent plays count more, so it drifts over time ===== */
 const ROTID='__rot',ROT_HALF=14/* days until a play counts half as much */,ROT_MAX=50,ROT_IN=2.5/* score to get in */,ROT_STAY=1.5/* score to stay in (lower, so songs do not flicker) */,ROT_KEEP=90,ROT_CAP=40;
 let rotOn=LS('tracks-smart')==='1',rotT=null,rotPlays={},rotIds=[];
@@ -7231,7 +7667,8 @@ async function bkImport(file){
     LS('tracks-tomb',JSON.stringify(tm));
     for(const k in d.ls||{}){
       if(BK_SKIP.test(k)||!/^tracks-/.test(k)||typeof d.ls[k]!=='string'||d.ls[k].length>5e6)continue;/* only this app's own settings, only text */
-      if(k==='tracks-stats'){try{const a=JSON.parse(LS(k)||'{}'),b=JSON.parse(d.ls[k]);for(const i in b){const x=a[i];a[i]=x?{s:Math.max(x.s||0,b[i].s||0),n:Math.max(x.n||0,b[i].n||0)}:b[i]}LS(k,JSON.stringify(a))}catch(_){}}
+      if(k==='tracks-stx'){try{const a=JSON.parse(LS(k)||'null')||{d:{}},b=JSON.parse(d.ls[k]);for(const day in b.d){const x=a.d[day];if(!x||(b.d[day].s||0)>(x.s||0))a.d[day]=b.d[day]}const t=Math.min(a.t0||Infinity,b.t0||Infinity);a.t0=isFinite(t)?t:0;a.v=1;LS(k,JSON.stringify(a));SX.d=a.d;SX.t0=a.t0}catch(_){}}
+      else if(k==='tracks-stats'){try{const a=JSON.parse(LS(k)||'{}'),b=JSON.parse(d.ls[k]);for(const i in b){const x=a[i];a[i]=x?{s:Math.max(x.s||0,b[i].s||0),n:Math.max(x.n||0,b[i].n||0)}:b[i]}LS(k,JSON.stringify(a))}catch(_){}}
       else if(LS(k)===null)LS(k,d.ls[k])}
     cloudDirty();toast('Restored '+added+' items. Reloading\u2026');setTimeout(()=>location.reload(),1400);
   }catch(e){console.warn(e);toast('Could not restore that backup file')}
@@ -7309,7 +7746,7 @@ const shMap=()=>{try{return JSON.parse(LS(SH_KEY)||'{}')||{}}catch(e){return{}}}
 const shSave=m=>LS(SH_KEY,JSON.stringify(m));
 const shSafe=n=>String(n||'song').replace(/[\\/:*?"<>|]+/g,'_').trim().slice(0,100)||'song';
 const shAuthErr=e=>/reconnect|Session expired|Token expired/.test((e&&e.message)||'');
-const shBase=()=>/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname)?redir():SP_REDIRECTS[SP_REDIRECTS.length-1];
+const shBase=()=>redir();
 const shLink=r=>shBase()+'?play='+r.a+(r.c?'.'+r.c:'')+'&t='+encodeURIComponent(r.t||'')+(r.r?'&a='+encodeURIComponent(r.r):'')+((r.f||[]).length?'&f='+encodeURIComponent(r.f.join('|')):'');
 
 /* ---- sender ---- */
@@ -8372,6 +8809,334 @@ function ui(){
   npApply();
   syncCtl();
 }
+/* ===== Mix editor (Spotify-style Automix extras, both interfaces) =====
+   - Volume shapes (MXV) and bass-swap shapes (MXE): pure functions of k (0..1 through the overlap), used by the live mix (xfLaunch) and by the editor preview.
+   - Saved mixes per album / playlist and pair of songs in tracks-mx: {p preset, vol, eq, W length, m0 where the mix starts in the old song, tin where the new song starts, rate, gr beat grids}.
+   - The bass swap uses a low-shelf filter on each song (fxBass for the player, g._bass for the fading ghost), only when the audio graph is already running.
+   - Mixes belong to an album or playlist (menu > Mix, mxList) and only play while the queue comes from it.
+   - mxEdit(a,b,collectionKey) opens the full-screen editor: two waveforms, the curves, presets, volume and EQ pickers, a preview. */
+const MXS=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t)};
+const mxC=(v,a,b)=>v<a?a:v>b?b:v;
+const MXV={
+  smooth:{n:'Smooth crossfade',f:k=>{const s=MXS(k);return[Math.cos(s*Math.PI/2),Math.sin(s*Math.PI/2)]}},
+  lin:{n:'Linear crossfade',f:k=>[1-k,k]},
+  fade:{n:'Fade out, then in',f:k=>[1-MXS(k/.6),MXS((k-.4)/.6)]},
+  rise:{n:'Rise',f:k=>[1-MXS((k-.45)/.55),MXS(k/.9)]},
+  hold:{n:'Hold both loud',f:k=>[1-MXS((k-.75)/.25),MXS(k/.25)]},
+  slow:{n:'Slow burn',f:k=>[1-k*k*k,k*k]},
+  quick:{n:'Quick in, long out',f:k=>[1-MXS((k-.2)/.8),MXS(k/.25)]},
+  dip:{n:'Dip to silence',f:k=>[1-MXS(k/.45),MXS((k-.55)/.45)]},
+  cut:{n:'Cut at center',f:k=>k<.5?[1,0]:[0,1]},
+  custom:{n:'Custom',f:(k,o)=>{const c=(o&&o.c)||MXC;return[1-MXS((k-c[0])/Math.max(.02,c[1]-c[0])),MXS((k-c[2])/Math.max(.02,c[3]-c[2]))]}}
+};
+const MXC=[.2,1,0,.8],MXB=[.5,.06];   /* custom volume: old fades from..to, new fades from..to. custom bass: swap point, swap width (all 0..1 of the overlap) */
+const mxSw=(k,at,w)=>{const s=MXS((k-(at-w/2))/w);return[1-s,s]};
+const MXE={
+  none:{n:'None',f:k=>[1,1]},
+  center:{n:'Center bass swap',f:k=>mxSw(k,.5,.06)},
+  early:{n:'Early bass swap',f:k=>mxSw(k,.31,.06)},
+  late:{n:'Late bass swap',f:k=>mxSw(k,.69,.06)},
+  blend:{n:'Gradual bass blend',f:k=>mxSw(k,.5,.6)},
+  clear:{n:'Old bass leaves early',f:k=>[1-MXS(k/.25),1]},
+  build:{n:'New bass drops at the end',f:k=>[1-MXS((k-.6)/.2),MXS((k-.8)/.06)]},
+  custom:{n:'Custom swap',f:(k,o)=>{const b=(o&&o.b)||MXB;return mxSw(k,b[0],Math.max(.02,b[1]))}}
+};
+const MXP={auto:{n:'Auto'},fade:{n:'Fade',vol:'fade',eq:'none',W:5},rise:{n:'Rise',vol:'rise',eq:'early',W:10},blend:{n:'Blend',vol:'smooth',eq:'center',W:16},cut:{n:'Cut',vol:'cut',eq:'none',W:2},
+  djswap:{n:'DJ swap',vol:'hold',eq:'center',W:12},long:{n:'Long mix',vol:'smooth',eq:'blend',W:24},burn:{n:'Slow burn',vol:'slow',eq:'late',W:18},slam:{n:'Slam',vol:'quick',eq:'clear',W:4},
+  drop:{n:'Drop',vol:'rise',eq:'build',W:12},breath:{n:'Breather',vol:'dip',eq:'none',W:6},radio:{n:'Radio',vol:'quick',eq:'none',W:8}};
+/* presets the person made: [{id,n,vol,eq,W,c,b}] */
+let mxUP=[];try{const j=JSON.parse(LS('tracks-mxp')||'[]');if(Array.isArray(j))mxUP=j.filter(q=>q&&q.id&&MXV[q.vol]&&MXE[q.eq]&&q.W>0)}catch(e){}
+const mxUPSave=()=>LS('tracks-mxp',JSON.stringify(mxUP));
+const mxPre=id=>MXP[id]||mxUP.find(q=>q.id===id);
+/* put a preset on a mix, keeping the point where the mix ends */
+function mxApply(m,id,dA){
+  const q=mxPre(id);if(!q||!q.vol)return;const end=m.m0+m.W;
+  m.p=id;m.vol=q.vol;m.eq=q.eq;m.c=q.c?q.c.slice():null;m.b=q.b?q.b.slice():null;
+  m.W=mxC(q.W,2,Math.max(2,Math.min(24,dA)));m.m0=mxC(end-m.W,0,Math.max(0,dA-m.W));
+}
+const mxRec=m=>({p:m.p,vol:m.vol,eq:m.eq,c:m.c||null,b:m.b||null,W:Math.round(m.W*100)/100,m0:Math.round(m.m0*1000)/1000,tin:Math.round(m.tin*1000)/1000,rate:m.rate||1,gr:m.gr||null});
+let mxMap={};try{mxMap=JSON.parse(LS('tracks-mx')||'{}')||{}}catch(e){}
+/* keys: "al:<album id>/<song a>><song b>" or "pl:<playlist id>/...". Pair-only keys from the older editor are not used any more */
+const mxKey=(k,a,b)=>k+'/'+a.id+'>'+b.id;
+const mxColl=k=>k.slice(0,3)==='al:'?albumSongs(k.slice(3)):plSongs(k.slice(3));
+function mxSave(){try{if(songs.length){const ids=new Set(songs.map(x=>x.id));for(const k of Object.keys(mxMap)){const p=k.slice(k.indexOf('/')+1).split('>');if(k.indexOf('/')>0&&(p.length!==2||!ids.has(p[0])||!ids.has(p[1])))delete mxMap[k]}}}catch(e){}LS('tracks-mx',JSON.stringify(mxMap))}
+/* the mix for a -> b that belongs to the album / playlist being played: everything in the queue has to come from it */
+function mxFind(a,b){
+  const tail='/'+a.id+'>'+b.id;let best=null,size=Infinity;
+  for(const k of Object.keys(mxMap)){
+    if(!k.endsWith(tail))continue;
+    const ids=new Set(mxColl(k.slice(0,-tail.length)).map(x=>x.id));
+    if(queue.length&&ids.size<size&&queue.every(i=>ids.has(i))){best=mxMap[k];size=ids.size}
+  }
+  return best;
+}
+/* how long before the end a saved mix needs the player to start watching (0 = none) */
+function mxFar(){
+  if(!Object.keys(mxMap).length)return 0;
+  const a=songById(cur),b=a&&xfPeek(),p=b&&mxSaved(a,b);return p?p.lead+3:0;
+}
+const mxEnd=s=>s.id===cur&&isFinite(au.duration)&&au.duration>0?amEnd():(effDur(s)||s.dur||0);
+/* the plan the player uses for a pair the person saved (null = none) */
+function mxSaved(a,b){
+  const m=mxFind(a,b),end=mxEnd(a);if(!m||!end||!(m.W>0))return null;
+  const W=Math.min(m.W,end-m.m0-.1);if(W<.5||m.m0<0)return null;
+  return{kind:'cross',out:W,inn:W,W,cv:'pow',lead:end-m.m0,tin:m.tin||0,rate:m.rate||1,gr:m.gr||null,auto:'user',mx:{vol:m.vol,eq:m.eq,c:m.c,b:m.b}};
+}
+/* what Auto would do for this pair, as an editable record */
+function mxAuto(a,b){
+  const A=amUse(a),B=amUse(b),end=mxEnd(a),Wd=[4,6,9][xfS.aml]||6;let p=null;
+  try{if(A&&B&&end)p=amMixPlan(A,B,{len:xfS.aml,bm:xfS.bm,end})}catch(e){}
+  if(p)return{p:'auto',vol:'smooth',eq:(xfS.eq&&p.mode==='beat')?'center':'none',W:p.W,m0:Math.max(0,end-p.lead),tin:p.tin||0,rate:p.rate||1,gr:p.gr||null};
+  return{p:'auto',vol:'smooth',eq:'none',W:Wd,m0:Math.max(0,end-Wd),tin:(B&&B.s0>.15)?B.s0:0,rate:1,gr:null};
+}
+/* bass swap in the live mix */
+function mxRoute(g,pl){
+  g._bass=null;
+  if(!pl||!pl.mx||!MXE[pl.mx.eq]||pl.mx.eq==='none'||!fxGain||!fxAC||fxAC.state!=='running')return;
+  try{const s=fxAC.createMediaElementSource(g),f=fxAC.createBiquadFilter();f.type='lowshelf';f.frequency.value=200;f.gain.value=0;s.connect(f);f.connect(fxAC.destination);g._bass=f}catch(e){g._bass=null}
+}
+function mxBass(f,b){if(!f)return;try{f.gain.setTargetAtTime(-30*(1-b),f.context.currentTime,.02)}catch(e){}}
+function mxEqStart(pl,g){if(g._bass&&fxBass)mxBass(fxBass,MXE[pl.mx.eq].f(0,pl.mx)[1])}
+function mxEqTick(pl,k,g){if(!g._bass||!fxBass)return;const q=MXE[pl.mx.eq].f(k,pl.mx);mxBass(fxBass,q[1]);mxBass(g._bass,q[0])}
+function mxBassReset(){try{if(fxBass&&fxAC){const t=fxAC.currentTime;fxBass.gain.cancelScheduledValues(t);fxBass.gain.setTargetAtTime(0,t,.05)}}catch(e){}}
+/* the audio graph has to be made inside a tap, so the first tap or key press builds it when Automix wants a bass swap */
+function mxPrime(){if(!fxGain&&((xfS.st==='auto'&&xfS.eq)||Object.values(mxMap).some(m=>m.eq&&m.eq!=='none')))fxGraph()}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,mxPrime,true));
+/* Camelot keys */
+const mxCam=k=>{if(k==null)return null;const mn=k>=12,t=k%12,r=mn?(t+3)%12:t,n=((7+(r*7)%12)%12)+1;return{n,l:mn?'A':'B',s:n+(mn?'A':'B')}};
+const mxKeyOK=(p,q)=>{if(!p||!q)return true;if(p.l===q.l){const d=Math.abs(p.n-q.n);return d===0||d===1||d===11}return p.n===q.n};
+/* waveform peaks, 20 per second, kept in memory only */
+const mxPkC=new Map();
+async function mxPk(s){
+  const k=s.id+':'+s.blob.size;if(mxPkC.has(k))return mxPkC.get(k);
+  let r={pk:new Float32Array(0),sc:1};
+  try{
+    const d=await amDecode(s);
+    if(d){const st=Math.max(1,Math.round(d.sr*.05)),n=Math.ceil(d.x.length/st),pk=new Float32Array(n);
+      for(let i=0;i<n;i++){let m=0;const e=Math.min(d.x.length,(i+1)*st);for(let j=i*st;j<e;j++){const v=d.x[j]<0?-d.x[j]:d.x[j];if(v>m)m=v}pk[i]=m}
+      const so=Array.from(pk).sort((u,v)=>u-v);r={pk,sc:Math.max(.02,so[Math.floor(so.length*.97)]||1)}}
+  }catch(e){}
+  if(mxPkC.size>6)mxPkC.delete(mxPkC.keys().next().value);
+  mxPkC.set(k,r);return r;
+}
+function mxEdit(a,b,ck,done){
+  const old=document.getElementById('mxed');if(old)old.remove();
+  const was=!au.paused;if(was)au.pause();
+  const key=mxKey(ck,a,b),saved=mxMap[key];let m=Object.assign({},saved||mxAuto(a,b)),dirty=0,PA=null,PB=null,pv=null,ac=null,head=null;
+  const dA=()=>mxEnd(a),dB=()=>mxEnd(b);
+  const el=document.createElement('div');el.id='mxed';el.className='mxed';
+  const card=(s,id)=>`<div class="mxt"><div class="mxcv">${cover(songCover(s),s.name)}</div><div class="mxtx"><b>${esc(s.name)}</b><span>${esc(s.artist||'')}</span></div><div class="mxmt" id="${id}"></div></div>`;
+  el.innerHTML=`<div class="mxw"><div class="mxh"><button type="button" class="mxi mxclose" id="mx-x" aria-label="Close">${ic('close',24)}</button><span></span><button type="button" class="mxi" id="mx-k" aria-label="More">\u22EE</button><button type="button" class="mxsv" id="mx-s">Save</button></div>
+  <div class="mxmn" id="mx-mn" hidden><button type="button" data-a="auto">Reset to Auto</button><button type="button" data-a="del">Remove this mix</button></div>
+  ${card(a,'mx-ia')}
+  <div class="mxpl"><canvas id="mx-c" aria-label="Transition editor. Drag the top or bottom waveform sideways to move the mix."></canvas><button type="button" class="mxpb" id="mx-p" aria-label="Preview"></button></div>
+  ${card(b,'mx-ib')}
+  <div class="mxsc"><span>Presets</span></div>
+  <div class="mxpr" id="mx-pr"></div>
+  <div class="mxsc"><span>Customize</span></div>
+  <label class="mxdd"><i style="background:#3aa7e3"></i><span>Volume</span><select id="mx-v">${Object.keys(MXV).map(k=>`<option value="${k}">${MXV[k].n}</option>`).join('')}</select></label>
+  <label class="mxdd"><i style="background:#f7c531"></i><span>EQ</span><select id="mx-e">${Object.keys(MXE).map(k=>`<option value="${k}">${MXE[k].n}</option>`).join('')}</select></label>
+  <label class="mxdd"><i style="background:#888"></i><span>Length</span><input type="range" id="mx-l" min="2" max="24" step=".5"><b id="mx-lv"></b></label>
+  <div id="mx-cv">${['Old: fade starts','Old: fade ends','New: fade starts','New: fade ends'].map((n,i)=>`<label class="mxdd mxsub"><span>${n}</span><input type="range" data-c="${i}" min="0" max="100" step="1"><b></b></label>`).join('')}</div>
+  <div id="mx-ce">${['Bass swap point','Swap smoothness'].map((n,i)=>`<label class="mxdd mxsub"><span>${n}</span><input type="range" data-b="${i}" min="${i?2:5}" max="${i?100:95}" step="1"><b></b></label>`).join('')}</div>
+  <label class="mxdd"><i style="background:#8a63d2"></i><span>Match tempo</span><input type="checkbox" id="mx-tm"></label>
+  <div class="mxown"><input type="text" id="mx-nm" maxlength="24" placeholder="Name this preset" aria-label="Preset name"><button type="button" class="mxbtn" id="mx-sp">Save preset</button><button type="button" class="mxbtn dg" id="mx-dp">Delete preset</button></div></div>`;
+  const chips=()=>{$e('#mx-pr').innerHTML=Object.keys(MXP).concat(mxUP.map(q=>q.id)).map(k=>`<button type="button" data-p="${esc(k)}" class="${k===m.p?'on':''}">${k==='auto'?'\u2726 ':''}${esc(mxPre(k).n)}</button>`).join('')};
+  document.body.appendChild(el);
+  const $e=s=>el.querySelector(s),c=$e('#mx-c'),btn=$e('#mx-p');
+  const pad=n=>String(n).padStart(2,'0'),dt=t=>pad(Math.floor(t/60))+':'+pad(Math.round(t%60));
+  const head2=(s,id,ca,other)=>{
+    const A=amUse(s),k=A&&A.ky!=null?mxCam(A.ky):null,ok=mxKeyOK(k,other),beat=!!m.gr&&Math.abs((m.rate||1)-1)<.1;
+    $e('#'+id).innerHTML=`<div class="mxbp ${beat||!A?'':'bad'}">${beat||!A?'':'<i>!</i>'}${A&&A.bpm?Math.round(A.bpm)+' bpm':'\u2014'}</div><div class="mxkd">${k?`<em class="${ok?'':'bad'}">${k.s}</em>`:''}<span>${dt(mxEnd(s))}</span></div>`;
+  };
+  const keyOf=s=>{const A=amUse(s);return A&&A.ky!=null?mxCam(A.ky):null};
+  const paintHead=()=>{head2(a,'mx-ia',0,keyOf(b));head2(b,'mx-ib',0,keyOf(a))};
+  const geo=()=>{const w=c.clientWidth,h=c.clientHeight,x0=w*.152,x1=w*.848;return{w,h,x0,x1,pps:(x1-x0)/m.W,A0:h*.055,A1:h*.445,B0:h*.555,B1:h*.945}};
+  function draw(){
+    const r=devicePixelRatio||1,g=geo();
+    if(c.width!==Math.round(g.w*r)||c.height!==Math.round(g.h*r)){c.width=Math.round(g.w*r);c.height=Math.round(g.h*r)}
+    const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,g.w,g.h);
+    x.fillStyle='rgba(128,128,128,.16)';x.beginPath();x.roundRect?x.roundRect(g.x0,0,g.x1-g.x0,g.h,26):x.rect(g.x0,0,g.x1-g.x0,g.h);x.fill();
+    const wave=(P,tOf,c1,c2,y0,y1,dim)=>{
+      if(!P){x.fillStyle='rgba(128,128,128,.5)';x.font='13px sans-serif';x.fillText('Loading waveform\u2026',12,(y0+y1)/2);return}
+      const cy=(y0+y1)/2,hh=(y1-y0)/2*.92;
+      for(let px=0;px<g.w;px+=3){
+        const t=tOf(px),i=Math.floor(t/.05);if(t<0||i<0||i>=P.pk.length)continue;
+        const v=Math.min(1,Math.max(P.pk[i],.012*P.sc)/P.sc),d=dim(px);x.globalAlpha=d?.32:1;
+        x.fillStyle=c1;x.fillRect(px,cy-hh*v,2,hh*v*2);x.fillStyle=c2;x.fillRect(px,cy-hh*v*.5,2,hh*v);
+      }x.globalAlpha=1;
+    };
+    wave(PA,px=>m.m0+(px-g.x0)/g.pps,'#2f55e6','#1d36a8',g.A0,g.A1,px=>px>g.x1);
+    wave(PB,px=>m.tin+(px-g.x0)/g.pps*(m.rate||1),'#d98f33','#8a4f1f',g.B0,g.B1,px=>px<g.x0);
+    const V=(MXV[m.vol]||MXV.smooth).f,E=(MXE[m.eq]||MXE.none).f,vf=k=>V(k,m),ef=k=>E(k,m);
+    const line=(fn,idx,y0,y1,col)=>{x.strokeStyle=col;x.lineWidth=4;x.lineJoin='round';x.lineCap='round';x.beginPath();
+      for(let i=0;i<=100;i++){const k=i/100,v=fn(k)[idx],px=g.x0+k*(g.x1-g.x0),py=y1-v*(y1-y0);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke()};
+    line(vf,0,g.A0,g.A1,'#3aa7e3');line(vf,1,g.B0,g.B1,'#3aa7e3');
+    if(m.eq!=='none'){line(ef,0,g.A0,g.A1,'#f7c531');line(ef,1,g.B0,g.B1,'#f7c531')}
+    if(head!=null){const px=g.x0+(head-m.m0)*g.pps;x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;x.beginPath();x.moveTo(px,0);x.lineTo(px,g.h);x.stroke()}
+  }
+  const sync=()=>{
+    chips();
+    $e('#mx-v').value=m.vol;$e('#mx-e').value=m.eq;const l=$e('#mx-l');l.value=m.W;l.style.setProperty('--p',((m.W-2)/22*100)+'%');$e('#mx-lv').textContent=(Math.round(m.W*10)/10)+' s';
+    $e('#mx-cv').hidden=m.vol!=='custom';$e('#mx-ce').hidden=m.eq!=='custom';
+    el.querySelectorAll('[data-c],[data-b]').forEach(i=>{const v=Math.round((i.dataset.c!=null?(m.c||MXC)[+i.dataset.c]:(m.b||MXB)[+i.dataset.b])*100);i.value=v;i.nextElementSibling.textContent=v+'%'});
+    $e('#mx-tm').checked=!!m.gr||(m.rate||1)!==1;
+    $e('#mx-dp').hidden=!mxUP.some(q=>q.id===m.p);
+    paintHead();draw();
+  };
+  const clampM=()=>{m.W=mxC(m.W,2,Math.max(2,Math.min(24,dA())));m.m0=mxC(m.m0,0,Math.max(0,dA()-m.W));m.tin=mxC(m.tin,0,Math.max(0,dB()-2))};
+  const stop=()=>{
+    if(!pv)return;const p=pv;pv=null;clearInterval(p.iv);head=null;
+    try{p.ga.pause();p.gb.pause();URL.revokeObjectURL(p.ga.src);URL.revokeObjectURL(p.gb.src)}catch(e){}
+    p.nodes.forEach(n=>{try{n.disconnect()}catch(e){}});btn.classList.remove('on');draw();
+  };
+  async function play(){
+    if(pv)return stop();
+    try{
+      if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:'playback'});try{if(OUT.id&&ac.setSinkId)ac.setSinkId(OUT.id).catch(()=>{})}catch(_){}}
+      await ac.resume();
+    }catch(e){return toast('Preview is not supported in this browser')}
+    const ga=xfGhost(a),gb=xfGhost(b);ga.volume=1;gb.volume=1;
+    const mk=g=>{const s=ac.createMediaElementSource(g),f=ac.createBiquadFilter(),gn=ac.createGain();f.type='lowshelf';f.frequency.value=200;f.gain.value=0;s.connect(f);f.connect(gn);gn.connect(ac.destination);return{s,f,gn}};
+    const A=mk(ga),B=mk(gb);B.gn.gain.value=0;
+    const mm=Object.assign({},m),V=(MXV[mm.vol]||MXV.smooth).f,E=(MXE[mm.eq]||MXE.none).f,vf=k=>V(k,mm),ef=k=>E(k,mm);
+    try{gb.playbackRate=mm.rate||1}catch(_){}
+    try{ga.currentTime=Math.max(0,mm.m0-5)}catch(_){}
+    const me={ga,gb,nodes:[A.s,A.f,A.gn,B.s,B.f,B.gn],started:0,sy:0,hold:0};pv=me;btn.classList.add('on');
+    await new Promise(r=>{ga.addEventListener('canplay',r,{once:true});setTimeout(r,1500)});
+    if(pv!==me)return;
+    ga.play().catch(()=>{});
+    me.iv=setInterval(()=>{
+      if(pv!==me)return;
+      const t=ga.currentTime,now=ac.currentTime;head=t;
+      if(!me.started&&t>=mm.m0-.02){me.started=1;try{gb.currentTime=mm.tin}catch(_){}gb.play().catch(()=>{})}
+      const k=me.started?(t-mm.m0)/mm.W:-1;
+      if(me.started&&mm.gr){
+        if(!me.sy&&gb.currentTime>mm.tin+.02){me.sy=1;me.hold=performance.now()+250;const tg=amSyncPos(mm.gr,ga.currentTime+.05,mm.tin);if(Math.abs(tg-gb.currentTime)>.02)try{gb.currentTime=tg}catch(_){}}
+        else if(me.sy&&performance.now()>me.hold){const q=amLock(mm.gr,ga.currentTime,gb.currentTime);try{gb.playbackRate=Math.max(.9,Math.min(1.1,(mm.rate||1)*q.f))}catch(_){}}
+      }
+      const kk=mxC(k,0,1),v=k<0?[1,0]:(k>1?[0,1]:vf(kk)),q=k<0?[1,0]:ef(kk);
+      A.gn.gain.setTargetAtTime(v[0],now,.012);B.gn.gain.setTargetAtTime(v[1],now,.012);
+      A.f.gain.setTargetAtTime(-30*(1-q[0]),now,.02);B.f.gain.setTargetAtTime(-30*(1-q[1]),now,.02);
+      draw();
+      if(t>mm.m0+mm.W+4||ga.ended)stop();
+    },25);
+  }
+  const close=()=>{stop();try{ac&&ac.close()}catch(e){}el.remove();removeEventListener('keydown',esc2);removeEventListener('resize',draw);if(was)au.play().catch(()=>{});if(done)done()};
+  const esc2=e=>{if(e.key==='Escape')close()};addEventListener('keydown',esc2);
+  btn.onclick=play;$e('#mx-x').onclick=close;
+  $e('#mx-s').onclick=()=>{mxMap[key]=mxRec(m);mxSave();mxPrime();toast('Transition saved');close()};
+  $e('#mx-k').onclick=()=>{const mn=$e('#mx-mn');mn.hidden=!mn.hidden};
+  $e('#mx-mn').onclick=e=>{
+    const b2=e.target.closest('button');if(!b2)return;$e('#mx-mn').hidden=true;stop();
+    if(b2.dataset.a==='del'){delete mxMap[key];mxSave();toast('Mix removed');return close()}
+    dirty=0;Object.assign(m,{c:null,b:null},mxAuto(a,b));sync();
+  };
+  $e('#mx-pr').onclick=e=>{
+    const b2=e.target.closest('button');if(!b2)return;const id=b2.dataset.p;stop();dirty=1;
+    if(id==='auto')Object.assign(m,{c:null,b:null},mxAuto(a,b));else mxApply(m,id,dA());
+    sync();
+  };
+  const edit=()=>{stop();dirty=1;m.p='custom'};
+  /* switching to Custom starts from sensible points */
+  $e('#mx-v').onchange=e=>{edit();m.vol=e.target.value;if(m.vol==='custom'&&!m.c)m.c=MXC.slice();sync()};
+  $e('#mx-e').onchange=e=>{edit();m.eq=e.target.value;if(m.eq==='custom'&&!m.b)m.b=MXB.slice();sync()};
+  $e('#mx-l').oninput=e=>{edit();const end=m.m0+m.W;m.W=+e.target.value;m.m0=end-m.W;clampM();sync()};
+  el.querySelectorAll('[data-c]').forEach(i=>i.oninput=()=>{
+    edit();const n=+i.dataset.c,c=(m.c||MXC).slice();c[n]=+i.value/100;
+    const o=n^1;if(n%2===0&&c[o]<c[n])c[o]=c[n];if(n%2===1&&c[o]>c[n])c[o]=c[n];   /* a fade cannot end before it starts */
+    m.c=c;sync();
+  });
+  el.querySelectorAll('[data-b]').forEach(i=>i.oninput=()=>{edit();const v=(m.b||MXB).slice();v[+i.dataset.b]=+i.value/100;m.b=v;sync()});
+  $e('#mx-tm').onchange=e=>{
+    stop();dirty=1;
+    if(e.target.checked){const q=mxAuto(a,b);m.rate=q.rate;m.gr=q.gr;m.tin=q.tin;if(!q.gr)toast('These two songs cannot be beat-matched')}
+    else{m.rate=1;m.gr=null}
+    sync();
+  };
+  $e('#mx-sp').onclick=()=>{
+    const n=$e('#mx-nm').value.trim();if(!n)return $e('#mx-nm').focus();
+    const old=mxUP.find(q=>q.n.toLowerCase()===n.toLowerCase()),q={id:old?old.id:'u'+Date.now().toString(36),n,vol:m.vol,eq:m.eq,W:m.W,c:m.c?m.c.slice():null,b:m.b?m.b.slice():null};
+    if(old)mxUP[mxUP.indexOf(old)]=q;else mxUP.push(q);
+    mxUPSave();m.p=q.id;dirty=1;$e('#mx-nm').value='';sync();toast('Preset saved');
+  };
+  $e('#mx-dp').onclick=()=>{mxUP=mxUP.filter(q=>q.id!==m.p);mxUPSave();m.p='custom';sync();toast('Preset deleted')};
+  let dr=null;
+  c.onpointerdown=e=>{stop();const rc=c.getBoundingClientRect();dr={lane:e.clientY-rc.top<rc.height/2?'a':'b',x:e.clientX,m0:m.m0,tin:m.tin};c.setPointerCapture(e.pointerId);e.preventDefault()};
+  c.onpointermove=e=>{
+    if(!dr)return;const g=geo(),d=(e.clientX-dr.x)/g.pps;dirty=1;
+    if(dr.lane==='a')m.m0=mxC(dr.m0-d,0,Math.max(0,dA()-m.W));else m.tin=mxC(dr.tin-d*(m.rate||1),0,Math.max(0,dB()-2));
+    draw();
+  };
+  const up=()=>{
+    if(!dr)return;const ln=dr.lane;dr=null;
+    if(m.gr){   /* snap to the nearest bar line */
+      if(ln==='a'){const u=m.gr.uO,v=m.gr.to+Math.round((m.m0-m.gr.to)/u)*u;if(v>=0&&v<=dA()-m.W)m.m0=v}
+      else{const u=m.gr.uI,v=m.gr.ti+Math.round((m.tin-m.gr.ti)/u)*u;if(v>=0&&v<=dB()-2)m.tin=v}
+    }
+    m.p='custom';sync();
+  };
+  c.onpointerup=up;c.onpointercancel=up;
+  sync();
+  Promise.all([amGet(a,1),amGet(b,1)]).then(()=>{if(!el.isConnected)return;if(!saved&&!dirty)Object.assign(m,mxAuto(a,b));sync()});
+  mxPk(a).then(r=>{PA=r;draw()});mxPk(b).then(r=>{PB=r;draw()});
+  addEventListener('resize',draw);
+}
+
+/* the Mix screen of an album / playlist: its songs in order, with the transition between each two */
+function mxList(ck,title){
+  const list=mxColl(ck);if(list.length<2)return toast('Add at least two songs to mix');
+  const old=document.getElementById('mxls');if(old)old.remove();
+  const el=document.createElement('div');el.id='mxls';el.className='mxed mxls';let busy=0,arm=0;
+  const pairs=list.slice(1).map((b,i)=>[list[i],b]);
+  const label=m=>{const q=mxPre(m.p);return(q?q.n:'Custom')+' \u00b7 '+(Math.round(m.W*10)/10)+' s'};
+  const song=(s,i)=>`<div class="mxrow"><em>${i+1}</em><div class="mxcv">${cover(songCover(s),s.name)}</div><div class="mxtx"><b>${esc(s.name)}</b><span>${esc(s.artist||'')}${s.blob?'':' \u00b7 not downloaded'}</span></div></div>`;
+  const paint=()=>{
+    const y=el.scrollTop,n=pairs.filter(p=>mxMap[mxKey(ck,p[0],p[1])]).length;
+    el.innerHTML=`<div class="mxw"><div class="mxh"><button type="button" class="mxi mxclose" data-x="close" aria-label="Close">${ic('close',24)}</button><div class="mxtt"><b>Mix</b><small>${esc(title)}</small></div><button type="button" class="mxsv" data-x="play">Play</button></div>
+    <div class="mxsc"><span>Apply to all transitions</span></div>
+    <div class="mxpr">${Object.keys(MXP).filter(k=>k!=='auto').concat(mxUP.map(q=>q.id)).map(k=>`<button type="button" data-p="${esc(k)}">${esc(mxPre(k).n)}</button>`).join('')}</div>
+    <p class="mxnote" id="mx-st">${n} of ${pairs.length} transitions set. The others follow Settings \u203a Sound \u203a Transitions.</p>
+    ${list.map((s,i)=>{if(i===list.length-1)return song(s,i);const m=mxMap[mxKey(ck,s,list[i+1])];return song(s,i)+`<button type="button" class="mxjn ${m?'on':''}" data-j="${i}">${m?esc(label(m)):'Default'}<span>Edit</span></button>`}).join('')}
+    ${n?'<button type="button" class="mxbtn dg mxra" data-x="reset">Remove all mixes</button>':''}</div>`;
+    el.scrollTop=y;
+  };
+  const close=()=>{busy=0;el.remove();removeEventListener('keydown',key)};
+  const key=e=>{if(e.key==='Escape'&&!document.getElementById('mxed'))close()};
+  async function all(id){
+    if(busy)return;busy=1;let n=0,skip=0;
+    for(const [a,b] of pairs){
+      if(!busy||!el.isConnected)return;
+      const st=el.querySelector('#mx-st');if(st)st.textContent='Preparing transition '+(n+skip+1)+' of '+pairs.length+'\u2026';
+      if(!a.blob||!b.blob){skip++;continue}
+      try{await Promise.all([amGet(a,1),amGet(b,1)])}catch(e){}
+      if(!busy||!el.isConnected)return;
+      const m=Object.assign({},mxMap[mxKey(ck,a,b)]||mxAuto(a,b)),d=mxEnd(a);
+      if(!(d>2)){skip++;continue}
+      mxApply(m,id,d);mxMap[mxKey(ck,a,b)]=mxRec(m);n++;
+    }
+    busy=0;mxSave();mxPrime();paint();
+    toast(mxPre(id).n+' set on '+n+(n===1?' transition':' transitions')+(skip?', '+skip+' skipped (not downloaded)':''));
+  }
+  el.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.x==='close')return close();
+    if(busy)return;
+    if(t.dataset.x==='play'){close();playSong(list[0].id,list.map(s=>s.id));return}
+    if(t.dataset.x==='reset'){
+      if(!arm){arm=1;t.textContent='Tap again to remove all';return}
+      arm=0;pairs.forEach(p=>delete mxMap[mxKey(ck,p[0],p[1])]);mxSave();return paint();
+    }
+    if(t.dataset.p)return all(t.dataset.p);
+    if(t.dataset.j!=null){
+      const [a,b]=pairs[+t.dataset.j];
+      if(!a.blob||!b.blob)return toast('Download both songs first');
+      mxEdit(a,b,ck,()=>{if(el.isConnected)paint()});
+    }
+  };
+  document.body.appendChild(el);addEventListener('keydown',key);paint();
+}
+
 /* ===== Music folder (Settings > Library): pick a folder on this device and the songs in it are added by themselves.
    Chrome / Edge on a computer remember the folder (File System Access API), so "Scan now" and "Scan when traXz opens" only add new files.
    Phones, Safari and Firefox cannot keep a folder: the folder is picked again and files that were added before are skipped.
@@ -8599,6 +9364,7 @@ function mfTick(){
   const ZONE=24,ZONE2=44,MIN=64,MAXW=()=>innerWidth;/* phones' own back gesture owns roughly the outer 24px, so the page also accepts swipes that start a little further in (not on a song row: that swipe adds to the queue) */
   const vis=el=>!!(el&&el.getClientRects().length);
   function backStep(){
+    const mx=document.querySelectorAll('.mxed');if(mx.length){mx[mx.length-1].querySelector('.mxclose').click();return true}
     if(document.querySelector('#crop,#cmk,#fpbar'))return true;/* editors: swallow, they have their own buttons */
     const ov=$('#ov');
     if(ov&&ov.classList.contains('open')){ov.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true}
