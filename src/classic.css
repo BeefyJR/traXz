@@ -3057,3 +3057,20 @@ body:has(.mxed) .toast{z-index:9100}
   #sx .sxal .sxk,#sx .sxal .sxv,#sx .sxal u{display:none}
 }
 html.sxon #dkhandle,html.sxon #vsb{display:none!important}
+
+/* Find cover (Song details) */
+.fcf{margin:6px 0 10px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.fcf[hidden]{display:none}
+.fcf .fcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.fcf .fcs{padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:rgba(128,128,128,.2);aspect-ratio:1;cursor:pointer}
+.fcf .fcs img{width:100%;height:100%;object-fit:cover;display:block}
+.fcf .fcs:hover,.fcf .fcs:focus-visible{border-color:rgb(var(--ac));outline:none}
+.fcf .fcs.ld{opacity:.45;pointer-events:none}
+.fcf small{display:block;margin-top:6px;color:var(--mute)}
+.fcf .fcr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fcf .fcr .pill{display:inline-flex;align-items:center;gap:6px}
+
+/* Find cover: image address bar */
+.fcf .fcu{display:flex;gap:8px;align-items:center;margin-top:10px}
+.fcf .fcu input{flex:1;min-width:0;margin:0}
+.fcf .fcu .pill{flex:none}

@@ -1,5 +1,26 @@
 # Changelog
 
+NEW - Paste a copied picture as the cover, and right-click in the player bar and Now playing panel
+
+- **Paste image** (both interfaces): in Song details > Find cover there is a **Paste image** button. On Genius (or any site) right-click the picture, choose **Copy image**, then press Paste image, or just press **Ctrl+V** anywhere in Song details. The picture becomes the cover; tap Save to keep it. Text still pastes normally. The browser may ask once for permission to read the clipboard when you use the button; Ctrl+V never asks.
+- **Right-click the song popup** (computer interface) now also works on the cover and the song name in the player bar at the bottom and in the Now playing side panel, not only in the big player.
+- Code: `pasteImg`, `pasteBtn`, `onPaste` in editSong (both src files); the right-click handler above `HDAC` in `src/modern.js` has the new targets.
+
+FIX / NEW - Grey frame in the big player, image address in Find cover, right-click on the big player (computer interface; the first two also in the phone interface)
+
+- **Grey frame removed**: the big player showed a thin rounded border around the whole cover area. The Find cover panel (added in the last update) used the class `.fcv`, which the big player already uses for its cover holder, so the panel's border and padding leaked onto it. The panel is now `.fcf` (CSS in both stylesheets, `#dfp` in both src files).
+- **Image address bar in Find cover**: under **Search covers in Genius** there is now a field to paste an image address (right-click the picture on Genius, Copy image address) and a **Use** button (Enter works too). The picture is downloaded and used as the cover; tap Save to keep it. If the site does not allow the download, or the address is a web page and not a picture, a short message says so (use Import cover with the saved picture instead). What you typed stays while the suggestions load.
+- **Right-click in the big player**: right-click the cover or the song name (and artist) to open the same song popup as the 3 dots (Add to Liked Songs, playlist, album, Play next, Share, Export, Edit, Delete...). It follows Settings > the right-click item switch. Right-click anywhere else behaves as before.
+- Also fixed: the controls column of the big player (`.ppn`) reached over the cover and swallowed clicks meant for it; it is now click-through and only its own buttons react.
+- Code: `useUrl` inside the `#dfc` click handler (both src files); right-click handler just above `HDAC` in `src/modern.js`; CSS at the end of both stylesheets.
+
+NEW - Keyboard shortcuts switch, Search in Genius, Find cover (both interfaces)
+
+- **Keyboard shortcuts on / off**: Settings > Keybinds (computer interface) starts with a switch for all shortcuts at once: playback keys, Browse keys and the Trim & loop editor keys. When it is off the key list is dimmed and nothing reacts to the keyboard. Your key choices are kept. Esc still closes dialogs and panels. The classic interface has the same switch in Settings > Playback > Keyboard (it controls its Space, arrows, M, Q, L and / keys). Saved as `tracks-kbon` ('0' = off).
+- **Search in Genius**: when a song has no lyrics, the "No lyrics for this song" area (full player and the Now playing side panel) has a new **Search in Genius** button. It opens genius.com's search in a new tab with "Artist Song" (featuring tags and track numbers removed). Nothing is sent from the app itself.
+- **Find cover**: Song details shows **Find cover** next to Import cover / Make cover while the song has no cover. It looks up covers from the artist and song name typed in the form (iTunes Search: matching songs first, then albums by the same artist) and shows them as pictures; tap one to use it, then Save. There is also **Search covers in Genius**, which opens genius.com's search for that artist and song. The button disappears once a cover is set and comes back after Remove cover.
+- Code: `geniusUrl`, `geniusOpen`, `fcSearch` before "big player" in both src files; `KB.on` (modern, in the Keybinds block) and `KB` (classic, above the shortcuts handler). Song details: ids `dfc` (button) and `dfp` (panel). New CSS at the end of both stylesheets (`.fcv`, `.kboff`).
+
 NEW - Mix for albums and playlists (both interfaces)
 
 - The 3 dots menu of an album or playlist has **Mix**. It lists the songs with the transition between each two; tap one to open the mix editor. **Play** plays the collection from the top.

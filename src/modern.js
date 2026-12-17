@@ -2111,6 +2111,42 @@ async function lyFindAll(){
     toast(n?'Lyrics found for '+n+(n===1?' song':' songs'):'No new lyrics found');
   }finally{lrBulk=false}
 }
+
+/* ===== Genius + cover finder helpers: Genius has no free API, so "Search in Genius" simply opens genius.com's own search page in a new tab with "Artist Song". ===== */
+function geniusUrl(name,artist){
+  const pm=songMeta(name||'',{}),ar=(artist||pm.artist||'').trim(),ti=(pm.title||name||'').replace(FEAT_RE,'').trim();
+  return 'https://genius.com/search?q='+encodeURIComponent((ar+' '+ti).trim())
+}
+function geniusOpen(name,artist){try{window.open(geniusUrl(name,artist),'_blank','noopener,noreferrer')}catch(_){toast('Could not open genius.com')}}
+/* cover suggestions from the free iTunes Search service (title + artist are sent): songs that match first, then albums by the same artist */
+const FCC=new Map();
+async function fcSearch(name,artist){
+  const pm=songMeta(name||'',{}),ar=(artist||pm.artist||'').trim(),ti=(pm.title||name||'').replace(FEAT_RE,'').trim();
+  if(!ti&&!ar)return {c:[]};
+  const key=ar+'|'+ti,hit=FCC.get(key);if(hit)return hit;
+  const big=u=>u.replace(/\d+x\d+(bb|cc)?(?=\.\w+$)/,'600x600bb'),sm=u=>u.replace(/\d+x\d+(bb|cc)?(?=\.\w+$)/,'200x200bb');
+  const out=[],seen=new Set();
+  const add=(u,label)=>{if(!u)return;const k=big(u);if(seen.has(k))return;seen.add(k);out.push({u:k,t:sm(u),l:label})};
+  let err=0;
+  try{const r=await omSearch({name:ti,artist:ar});if(r.err)err=1;else r.c.forEach(x=>add(x.cover,x.name+' \u00b7 '+x.artist+(x.album?' \u00b7 '+x.album:'')))}catch(_){err=1}
+  if(out.length<4){
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+    try{
+      const r=await fetch('https://itunes.apple.com/search?media=music&entity=album&limit=10&term='+encodeURIComponent((ar+' '+ti).trim()),{signal:ctl.signal});
+      if(r.ok){
+        const js=await r.json(),ak=nkey(ar),tk=tkey(ti);
+        for(const x of (js.results||[])){
+          if(!x.artworkUrl100)continue;
+          const xa=nkey(x.artistName||''),okA=ak&&(xa===ak||xa.includes(ak)||ak.includes(xa)),okT=tk.length>=3&&tkey(x.collectionName||'').includes(tk);
+          if(okA||(!ak&&okT))add(x.artworkUrl100,(x.collectionName||'Album')+' \u00b7 '+(x.artistName||''));
+          if(out.length>=8)break;
+        }
+        err=0;
+      }else if(!out.length)err=1;
+    }catch(_){if(!out.length)err=1}finally{clearTimeout(tm)}
+  }
+  const res={c:out.slice(0,8),err};if(!err||out.length)FCC.set(key,res);return res;
+}
 /* ---- big player ---- */
 let lyT=[],lyI=-1,lyRaf=0,lyUser=0,lyFor=null,lyFree=false;
 /* lyFree: the person scrolled the lyrics away, so they stay where they are until the sync button (or a tap on a line, or a new song) brings them back */
@@ -2140,7 +2176,7 @@ function lyPaint(rec,loading,late){
   lyAuto=false;
   if(!has){
     sc.className='lys none';
-    sc.innerHTML='<div class="lyx"><b>No lyrics for this song</b><span>Import an MP3 with synced lyrics (SYLT), keep an .lrc file next to it, or add one now.</span><button type="button" data-act="lyedit">Create synced lyrics</button><button type="button" data-act="lyfind">Find on LRCLIB</button><button type="button" data-act="lyload">Add .lrc file</button></div>';
+    sc.innerHTML='<div class="lyx"><b>No lyrics for this song</b><span>Import an MP3 with synced lyrics (SYLT), keep an .lrc file next to it, or add one now.</span><button type="button" data-act="lyedit">Create synced lyrics</button><button type="button" data-act="lyfind">Find on LRCLIB</button><button type="button" data-act="lygenius">Search in Genius</button><button type="button" data-act="lyload">Add .lrc file</button></div>';
     return;
   }
   if(rec.s){
@@ -2891,7 +2927,7 @@ function npQPaint(){
   const sc=$('#npl');if(!sc||!sc.classList.contains('npq'))return;
   const keep=sc.scrollTop,s=songById(cur);
   const ci=queue.indexOf(ctxCur),ctx=ci<0?[]:queue.slice(ci+1).map((id,j)=>({id,i:ci+1+j}));
-  let h=NP.q?'<div class="npqh"><span>Queue</span><span style="display:flex;gap:6px"><button type="button" class="pill" data-act="qundo" aria-label="Undo last queue change" title="Undo" disabled>'+ic('undo',16)+'Undo</button><button type="button" class="pill" data-act="qclear">Clear all</button></span></div>':'<div class="npqh"><span>No lyrics for this song</span><span style="display:flex;gap:6px"><button type="button" class="pill" data-npa="lyfind">Find on LRCLIB</button><button type="button" class="pill" data-npa="lyload">Add .lrc file</button></span></div>';
+  let h=NP.q?'<div class="npqh"><span>Queue</span><span style="display:flex;gap:6px"><button type="button" class="pill" data-act="qundo" aria-label="Undo last queue change" title="Undo" disabled>'+ic('undo',16)+'Undo</button><button type="button" class="pill" data-act="qclear">Clear all</button></span></div>':'<div class="npqh"><span>No lyrics for this song</span><span style="display:flex;gap:6px"><button type="button" class="pill" data-npa="lyfind">Find on LRCLIB</button><button type="button" class="pill" data-npa="lygenius">Search in Genius</button><button type="button" class="pill" data-npa="lyload">Add .lrc file</button></span></div>';
   h+='<div class="qs">Now playing</div>'+(s?qrow(s,'now',0):'<div class="empty">Nothing is playing.</div>');
   if(upNext.length)h+=`<div class="qs">Next in queue<span class="qcl"><i>${upNext.length}</i><button type="button" class="pill" data-act="qclearnext" aria-label="Clear the songs I added">Clear</button></span></div>`+upNext.map((id,i)=>{const x=songById(id);return x?qrow(x,'up',i):''}).join('');
   if(ctx.length)h+=`<div class="qs">Next up<span>${ctx.length}</span></div>`+ctx.map(o=>{const x=songById(o.id);return x?qrow(x,'ctx',o.i):''}).join('');
@@ -2977,6 +3013,7 @@ function npClick(e){
   else if(a==='ly'){const wq=NP.q;if(wq){NP.q=0;NP.ly=true}else NP.ly=!NP.ly;LS('tracks-npl',NP.ly?'1':'0');npApply();if(wq)npQApply()}
   else if(a==='lyload')$('#li').click();
   else if(a==='lyfind'){if(cur)lyFind(cur)}
+  else if(a==='lygenius'){const x=cur&&songById(cur);if(x)geniusOpen(x.name,artOf(x))}
   else if(a==='seek'){const t=NP.T[Number(b.dataset.i)];if(t>=0){vSeek(t/1000);NP.user=0;npFree(false);npSync(true)}}
   else if(a==='resync'){NP.user=0;npFree(false);npSync(true)}
 }
@@ -3748,8 +3785,9 @@ async function moveSong(s){
 }
 function editSong(s){return new Promise(res=>{
   const d={keep:!!s.keepcov,cover:s.cover||null,ccol:s.ccol||null,color:s.color||null,feat:featOf(s).slice(),cmedia:s.cmedia||null,cm:null},cur0=albumOf(s);
-  const thumb=()=>{const w=$('#dkw');if(w){w.style.display=d.cover?'':'none';$('#dkp').classList.toggle('on',!!d.keep)}return cover({cover:d.cover,name:s.name||'?',cmedia:d.cm||d.cmedia},undefined,true)};
-  openOv(`<h3>Song details</h3><div class="cvrow"><div class="thumb" id="dt">${thumb()}</div><div class="cvb"><button class="pill" id="dp">Import cover</button><button class="pill" id="dmk">Make cover</button><button class="pill" id="dr">Remove cover</button></div></div>
+  const thumb=()=>{const w=$('#dkw');if(w){w.style.display=d.cover?'':'none';$('#dkp').classList.toggle('on',!!d.keep)}{const fb=$('#dfc');if(fb){const has=!!(d.cover||d.cmedia||d.cm);fb.style.display=has?'none':'';if(has){const p=$('#dfp');if(p)p.hidden=true}}}return cover({cover:d.cover,name:s.name||'?',cmedia:d.cm||d.cmedia},undefined,true)};
+  openOv(`<h3>Song details</h3><div class="cvrow"><div class="thumb" id="dt">${thumb()}</div><div class="cvb"><button class="pill" id="dp">Import cover</button><button class="pill" id="dmk">Make cover</button><button class="pill" id="dfc"${(d.cover||d.cmedia)?' style="display:none"':''}>Find cover</button><button class="pill" id="dr">Remove cover</button></div></div>
+  <div class="fcf" id="dfp" hidden></div>
   <div id="dkw" style="display:none;margin:2px 0 6px"><button type="button" class="chip" id="dkp">Keep this cover when the song is in an album</button></div>
   <label for="dn">Name</label><input type="text" id="dn" maxlength="120"><label for="da">Artist</label><input type="text" id="da" maxlength="120">
   <label for="dfi">Featuring (optional)</label><div class="chips wrap" id="fts"></div><div class="ftrow"><input type="text" id="dfi" maxlength="120" placeholder="Add a featuring artist" autocomplete="off"><button type="button" class="pill" id="dfa">Add</button></div><div class="chips sgl" id="fsg"></div>
@@ -3783,10 +3821,80 @@ function editSong(s){return new Promise(res=>{
   $('#scw').onclick=e=>{const b=e.target.closest('.swb');if(!b)return;d.color=b.dataset.c||null;smark()};
   $('#scc').oninput=e=>{d.color=e.target.value;smark()};
   $('#chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;$('#dl').value=c.dataset.n;$('#dl').dispatchEvent(new Event('input'))};
-  const close=v=>{closeOv();res(v)};
+  const close=v=>{document.removeEventListener('paste',onPaste,true);closeOv();res(v)};
   $('#dp').onclick=()=>$('#si').click();
   $('#dmk').onclick=async()=>{const f=await covMaker({title:$('#dn').value,sub:$('#da').value,color:d.color});if(!f)return;const r=await makeCover(f);if(!r)return cvFail('Could not make the cover');d.cover=r.data;d.ccol=r.color;d.keep=true;d.cm=null;d.cmedia=null;$('#dt').innerHTML=thumb()};
   $('#dr').onclick=()=>{d.cover=null;d.ccol=null;d.cm=null;d.cmedia=null;$('#dt').innerHTML=thumb()};
+  /* a copied picture (Copy image on Genius or anywhere): Ctrl+V while Song details is open, or the Paste image button */
+  const pasteImg=async blob=>{
+    if(!blob)return toast('There is no picture on the clipboard');
+    const im=await makeCover(new File([blob],'cover.png',{type:blob.type||'image/png'}));
+    if(!$('#dfp'))return;
+    if(!im)return toast('Could not read that picture');
+    d.cover=im.data;d.ccol=im.color;d.keep=true;d.cm=null;d.cmedia=null;$('#dt').innerHTML=thumb();$('#dfp').hidden=true;toast('Cover added. Tap Save to keep it');
+  };
+  const pasteBtn=async()=>{
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.read)return toast('Press Ctrl+V to paste the picture');
+      for(const it of await navigator.clipboard.read()){const ty=it.types.find(x=>/^image\//i.test(x));if(ty)return pasteImg(await it.getType(ty))}
+      toast('There is no picture on the clipboard');
+    }catch(_){toast('Could not read the clipboard. Press Ctrl+V instead')}
+  };
+  const onPaste=e=>{
+    if(!$('#dfp')){document.removeEventListener('paste',onPaste,true);return}
+    const fs=[...((e.clipboardData&&e.clipboardData.items)||[])].filter(x=>x.kind==='file'&&/^image\//i.test(x.type));
+    if(!fs.length)return;/* plain text (an address, a name) pastes as usual */
+    e.preventDefault();pasteImg(fs[0].getAsFile());
+  };
+  document.addEventListener('paste',onPaste,true);
+  $('#dfc').onclick=async()=>{
+    const p=$('#dfp');if(!p)return;
+    if(!p.hidden){p.hidden=true;return}
+    const nm=$('#dn').value.trim()||s.name,ar=$('#da').value.trim(),gen=()=>`<div class="fcr"><button type="button" class="pill" data-g="1">${ic('search',16)}Search covers in Genius</button><button type="button" class="pill" data-pi="1">${ic('image',16)}Paste image</button></div><div class="fcu"><input type="text" id="dfu" inputmode="url" placeholder="Paste the image address (https://\u2026)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Image address"><button type="button" class="pill" data-u="1">Use</button></div><small>Found a cover on Genius? Right-click it and choose Copy image, then tap Paste image (or press Ctrl+V). Or choose Copy image address, paste it above and tap Use.</small>`;
+    const kept=(p.querySelector('#dfu')||{}).value||'';/* keep what was typed when the panel is redrawn */
+    const draw=h=>{const v=(p.querySelector('#dfu')||{}).value;p.innerHTML=h;const i=p.querySelector('#dfu');if(i)i.value=v!=null?v:kept};
+    p.hidden=false;draw('<small>Looking for covers for \u201c'+esc((ar?ar+' \u2013 ':'')+nm)+'\u201d\u2026</small>'+gen());
+    const tok=p._t=(p._t||0)+1;
+    let r={c:[]};
+    const take=im=>{d.cover=im.data;d.ccol=im.color;d.keep=true;d.cm=null;d.cmedia=null;$('#dt').innerHTML=thumb();p.hidden=true;toast('Cover added. Tap Save to keep it')};
+    /* the image address: download that picture and use it as the cover */
+    const useUrl=async()=>{
+      const inp=p.querySelector('#dfu');if(!inp)return;
+      let u=(inp.value||'').trim();
+      if(!u)return toast('Paste an image address first');
+      if(!/^https?:\/\//i.test(u)){if(/^[\w-]+(\.[\w-]+)+\//.test(u))u='https://'+u;else return toast('That is not a web address')}
+      try{new URL(u)}catch(_){return toast('That is not a web address')}
+      if(navigator.onLine===false)return toast('You are offline');
+      const bt=p.querySelector('[data-u]');if(bt){bt.disabled=true;bt.textContent='\u2026'}
+      let im=null,why='';
+      try{
+        const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+        try{const rs=await fetch(u,{signal:ctl.signal});if(!rs.ok)why='http';else{const bl=await rs.blob();if(bl.type&&!/^image\//i.test(bl.type))why='type';else im=await makeCover(new File([bl],'cover.jpg',{type:bl.type||'image/jpeg'}))}}finally{clearTimeout(tm)}
+      }catch(_){why='cors'}
+      if(!$('#dfp'))return;
+      if(bt){bt.disabled=false;bt.textContent='Use'}
+      if(!im)return toast(why==='type'?'That address is a web page, not a picture. Use Copy image address':why==='cors'?'That site does not let the app download it. Save the picture and use Import cover':'Could not download that picture');
+      take(im);
+    };
+    p.onclick=async e=>{
+      if(e.target.closest('[data-g]')){geniusOpen(nm,ar);return}
+      if(e.target.closest('[data-u]')){useUrl();return}
+      if(e.target.closest('[data-pi]')){pasteBtn();return}
+      const b=e.target.closest('.fcs');if(!b||b.classList.contains('ld'))return;
+      const c=r.c[+b.dataset.i];if(!c)return;
+      b.classList.add('ld');
+      const im=await omImg(c.u);
+      if(!$('#dfp')){return}
+      b.classList.remove('ld');
+      if(!im)return toast('Could not download that cover');
+      take(im);
+    };
+    p.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='dfu'){e.preventDefault();e.stopPropagation();useUrl()}};
+    if(navigator.onLine===false)r={c:[],off:1};else r=await fcSearch(nm,ar);
+    if(!$('#dfp')||p._t!==tok)return;
+    const msg=r.off?'You are offline. You can still search on Genius when you are back online.':r.err&&!r.c.length?'Could not reach iTunes Search.':!r.c.length?'No cover found automatically for this song.':'Tap a cover to use it.';
+    draw((r.c.length?`<div class="fcg">${r.c.map((x,i)=>`<button type="button" class="fcs" data-i="${i}" title="${esc(x.l)}" aria-label="Use this cover: ${esc(x.l)}"><img src="${esc(x.t)}" alt="" loading="lazy"></button>`).join('')}</div>`:'')+'<small>'+msg+(r.c.length?' Suggestions come from iTunes Search, which is sent the title and artist.':'')+'</small>'+gen());
+  };
   $('#si').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=await makeCoverX(f);if(!r)return cvFail('Could not read that image');d.cover=r.data;d.ccol=r.color;d.keep=true;d.cm=mdPrev(r);d.cmedia=null;$('#dt').innerHTML=thumb()};
   $('#dkp').onclick=()=>{d.keep=!d.keep;$('#dt').innerHTML=thumb()};
   $('#dc').onclick=()=>close();
@@ -4688,6 +4796,7 @@ document.addEventListener('click',async e=>{
   if(act==='lysync'){e.stopPropagation();return lyResume()}
   if(act==='lyload')return $('#li').click();
   if(act==='lyfind'){e.stopPropagation();return cur?lyFind(cur):0}
+  if(act==='lygenius'){e.stopPropagation();const x=cur&&songById(cur);if(x)geniusOpen(x.name,artOf(x));return}
   if(act==='closefull')return closeFull();
   if(act==='outdev')return outSheet();   /* the Now playing side panel keeps its output button; the big player no longer has one */
 });
@@ -5091,6 +5200,17 @@ document.addEventListener('contextmenu',e=>{
   const p=$('#plus');if(!p||p.classList.contains('off'))return;
   e.preventDefault();p.click();
 },true);
+/* PC: right-click the cover or the song name in the big player, the player bar at the bottom and the Now playing panel opens the same song popup as the 3 dots (follows the "right-click a song" switch) */
+document.addEventListener('contextmenu',e=>{
+  if(!RCI.on||document.documentElement.dataset.layout!=='pc'||e.defaultPrevented)return;
+  const t=e.target;if(!t||!t.closest)return;
+  const inFull=!!t.closest('#fc .fcv>.cov,#fc .mptx'),inBar=!!t.closest('#npb .nc,#npb .nt,#np .npc,#np .npn');
+  if(!inFull&&!inBar)return;
+  if(inFull&&!$('#full').classList.contains('open'))return;
+  if($('#ov').classList.contains('open'))return;
+  const s=cur&&songById(cur);if(!s)return;
+  e.preventDefault();songMenu(s.id,null);
+},true);
 const HDAC={on:LS('tracks-hdac')!=='0'};
 const hdacApply=()=>document.documentElement.setAttribute('data-hdac',HDAC.on?'on':'off');
 hdacApply();
@@ -5189,7 +5309,9 @@ function openSettings(){
   sh.onclick=e=>{
     if(e.target.closest('#st-done')){closeOv();return}
     {const u_=e.target.closest('[data-uundo]');if(u_){if(!u_.disabled)uUndo();return}}
-    {const ke=e.target.closest('[data-kbe]');if(ke){const id=ke.dataset.kbe;if(KB.rec&&KB.rec.id===id)kbRecStop();else kbRecStart(id,paint);return}
+    {const ko=e.target.closest('[data-kbon]');if(ko){kbRecStop();KB.on=!KB.on;LS('tracks-kbon',KB.on?'1':'0');paint();toast(KB.on?'Keyboard shortcuts are on':'Keyboard shortcuts are off');return}
+     if(!KB.on&&e.target.closest('[data-kbe],[data-kbr],[data-kbreset]'))return;
+     const ke=e.target.closest('[data-kbe]');if(ke){const id=ke.dataset.kbe;if(KB.rec&&KB.rec.id===id)kbRecStop();else kbRecStart(id,paint);return}
      const kr=e.target.closest('[data-kbr]');if(kr){kbRecStop();kbSet(kr.dataset.kbr,kbDef(kr.dataset.kbr));paint();return}
      if(e.target.closest('[data-kbreset]')){kbRecStop();KB.m={};kbSave();paint();toast('Keys are back to the defaults');return}}
     const tb=e.target.closest('[data-tab]');if(tb){kbRecStop();setTab=tb.dataset.tab;paint();{const pg_=sh.querySelector('.tx-pgs');if(pg_)pg_.scrollTop=0}return}
@@ -5290,7 +5412,7 @@ const KBD=[
 ];
 const KBG=[['app','Playback',['play','fwd','back','next','prev','volup','voldn','mute','like']],['app','Browse',['queue','search','lyrics']],
   ['ed','Trim &amp; loop editor',['ed_play','ed_start','ed_end','ed_back','ed_fwd','ed_zin','ed_zout','ed_mt','ed_mj','ed_ml','ed_add','ed_snap','ed_hear','ed_prev','ed_save']]];
-const KB={m:(()=>{try{const o=JSON.parse(LS('tracks-kb')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}})(),rec:null};
+const KB={m:(()=>{try{const o=JSON.parse(LS('tracks-kb')||'{}');return o&&typeof o==='object'?o:{}}catch(_){return {}}})(),rec:null,on:LS('tracks-kbon')!=='0'};/* on: all keyboard shortcuts, saved as tracks-kbon ('0' = off) */
 const kbDef=id=>(KBD.find(x=>x[0]===id)||[])[3]||'';
 const kbGet=id=>Object.prototype.hasOwnProperty.call(KB.m,id)?KB.m[id]:kbDef(id);
 const kbName=id=>(KBD.find(x=>x[0]===id)||[])[2]||id;
@@ -5314,10 +5436,11 @@ const kbText=id=>kbKeys(kbGet(id)).join('+');
 function kbPage(){
   const row=id=>{const c=kbGet(id),rec=KB.rec&&KB.rec.id===id,ch=c!==kbDef(id);
     return `<div class="kbr"><span class="l">${kbName(id)}</span><button type="button" class="kbk${rec?' rec':''}${c?'':' none'}" data-kbe="${id}" aria-label="${kbName(id)}: ${c?kbText(id):'no key'}. Press to change">${rec?'Press a key\u2026':kbHtml(c)}</button><button type="button" class="kbx" data-kbr="${id}" aria-label="Reset ${kbName(id)} to ${kbDef(id)||'no key'}" title="Back to ${kbKeys(kbDef(id)).join('+')||'no key'}"${ch?'':' hidden'}>${ic('rst',14)}</button></div>`};
-  const pc=document.documentElement.dataset.layout==='pc';
-  return `<div class="tx-cd wide kbn"><div class="tx-bd"><p class="tx-note">${pc?'Click a key, then press the new one. Esc cancels, Backspace clears it.':'Shortcuts work in the computer layout (a wide window with a mouse). Click a key, then press the new one.'}</p></div></div>`
-    +KBG.map(g=>`<div class="tx-cd${g[0]==='ed'?' wide':''}"><h4>${g[1]}</h4><div class="kbl${g[0]==='ed'?' two':''}">${g[2].map(row).join('')}</div></div>`).join('')
-    +`<div class="tx-cd wide kbf"><div class="kbl"><button type="button" class="tx-rw" data-kbreset="1">${ic('rst',15)}<span class="l">Reset all keys<small>Back to the keys traXz came with</small></span></button></div></div>`;
+  const pc=document.documentElement.dataset.layout==='pc',of=KB.on?'':' kboff';
+  return `<div class="tx-cd wide kbt"><button type="button" class="tx-rw two" data-kbon="1" role="switch" aria-checked="${KB.on?'true':'false'}">${ic('s_kbd',15)}<span class="l">Keyboard shortcuts<small>${KB.on?'On. Every key below works.':'Off. No key does anything. Esc still closes dialogs.'}</small></span><i class="tx-tg" aria-hidden="true"></i></button></div>`
+    +`<div class="tx-cd wide kbn${of}"><div class="tx-bd"><p class="tx-note">${pc?'Click a key, then press the new one. Esc cancels, Backspace clears it.':'Shortcuts work in the computer layout (a wide window with a mouse). Click a key, then press the new one.'}</p></div></div>`
+    +KBG.map(g=>`<div class="tx-cd${g[0]==='ed'?' wide':''}${of}"><h4>${g[1]}</h4><div class="kbl${g[0]==='ed'?' two':''}">${g[2].map(row).join('')}</div></div>`).join('')
+    +`<div class="tx-cd wide kbf${of}"><div class="kbl"><button type="button" class="tx-rw" data-kbreset="1">${ic('rst',15)}<span class="l">Reset all keys<small>Back to the keys traXz came with</small></span></button></div></div>`;
 }
 function kbRecStop(){const r=KB.rec;if(!r)return;KB.rec=null;window.removeEventListener('keydown',r.h,true);document.removeEventListener('pointerdown',r.pd,true);r.paint()}
 function kbRecStart(id,paint){
@@ -5339,7 +5462,7 @@ function kbRecStart(id,paint){
 }
 /* keyboard shortcuts (PC mode) */
 addEventListener('keydown',e=>{
-  if(document.documentElement.dataset.layout!=='pc'||e.isComposing||KB.rec)return;
+  if(document.documentElement.dataset.layout!=='pc'||e.isComposing||KB.rec||(!KB.on&&e.key!=='Escape'))return;
   const t=e.target,tag=t&&t.tagName;if((tag==='INPUT'&&t.type!=='range')||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;
   if(e.key==='Escape'){if(e.ctrlKey||e.metaKey||e.altKey)return;if($('#ov').classList.contains('open'))closeOv();else if(typeof qOpen!=='undefined'&&qOpen)closeQ();else if($('#full').classList.contains('open'))closeFull();return}
   if($('#ov').classList.contains('open'))return;
@@ -7114,7 +7237,7 @@ function trimSheet(s){
   /* editor keys (Settings > Keybinds). Skipped while typing in a box; a pointer click lets go of its button so Space plays instead of re-pressing it */
   const edKey=ev=>{
     if(!$('#tm-pp')){document.removeEventListener('keydown',edKey);return}
-    if(KB.rec||ev.isComposing)return;
+    if(KB.rec||!KB.on||ev.isComposing)return;
     const t=ev.target,tag=t&&t.tagName;
     if((tag==='INPUT'&&t.type!=='range')||tag==='TEXTAREA'||tag==='SELECT')return;
     const c=kbCombo(ev),id=kbFind('ed',c);if(!id)return;
