@@ -3074,3 +3074,22 @@ html.sxon #dkhandle,html.sxon #vsb{display:none!important}
 .fcf .fcu{display:flex;gap:8px;align-items:center;margin-top:10px}
 .fcf .fcu input{flex:1;min-width:0;margin:0}
 .fcf .fcu .pill{flex:none}
+
+/* lyrics empty state: two main actions, the rest as quiet links */
+.lyx .lyxm{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.lyx .lyxm button{margin-top:0}
+.lyx .lyxs{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
+.lyx .lyxs i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.4)}
+.lyx .lyxs button{margin-top:0;padding:4px 2px;background:none;border-radius:6px;font-size:13px;font-weight:500;color:rgba(255,255,255,.72);text-decoration:underline;text-underline-offset:3px}
+.lyx .lyxs button:hover{color:#fff}
+/* search bar: no focus rectangle */
+html[data-layout=pc] .sb input:focus,html[data-layout=pc] .sb input:focus-visible,.sb input:focus-visible{outline:0;box-shadow:none}
+/* Song details: wider on PC so everything is readable */
+html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet.sdet{width:min(720px,94vw);max-width:720px}
+html[data-layout=pc] :is(#ov:not(.ctx),.ovg) .sheet.sdet .ovb{padding:0 18px}
+
+/* typing bars: visible at rest, clear highlight when focused (search bar excluded) */
+html :is(input[type=text],input[type=number],input[type=url],input[type=email],input[type=password],input[type=search],input:not([type]),textarea):not(.sb input){box-shadow:inset 0 0 0 1px rgba(128,128,128,.4);background-color:rgba(128,128,128,.2)}
+html :is(#ov,.ovg) .sheet :is(input[type=text],input[type=number],input[type=url],input[type=email],input[type=password],input[type=search],input:not([type]),textarea):not(.sb input){box-shadow:inset 0 0 0 1px rgba(128,128,128,.4);background:rgba(128,128,128,.2)}
+html :is(input[type=text],input[type=number],input[type=url],input[type=email],input[type=password],input[type=search],input:not([type]),textarea):not(.sb input):is(:focus,:focus-visible){outline:0;box-shadow:inset 0 0 0 1.5px rgb(var(--ac,128,128,128)),0 0 0 3px rgba(var(--ac,128,128,128),.22)}
+html :is(#ov,.ovg) .sheet :is(input[type=text],input[type=number],input[type=url],input[type=email],input[type=password],input[type=search],input:not([type]),textarea):not(.sb input):is(:focus,:focus-visible){outline:0;box-shadow:inset 0 0 0 1.5px rgb(var(--ac,128,128,128)),0 0 0 3px rgba(var(--ac,128,128,128),.22)}

@@ -1538,7 +1538,7 @@ function openOv(html,kind){
   const ov=$('#ov'),was=ov.classList.contains('open');
   ov.classList.remove('ctx');ov.oncontextmenu=null;
   ov.innerHTML=`<div class="sheet">${html}</div>`;ov.classList.add('open');
-  const sh=ov.firstElementChild;
+  const sh=ov.firstElementChild;if(html.indexOf('<h3>Song details</h3>')>-1)sh.classList.add('sdet');
   if(!kind)kind=dlgLike(html)?'dlg':'big';/* 'big' = Spring pop, 'dlg' = Dialog pop, 'ctx' = Menu from anchor (the caller animates it) */
   ov.dataset.k=kind;
   ovLook(sh);ovA11y(sh,was);
@@ -2174,7 +2174,7 @@ function lyPaint(rec,loading,late){
   lyAuto=false;
   if(!has){
     sc.className='lys none';
-    sc.innerHTML='<div class="lyx"><b>No lyrics for this song</b><span>Import an MP3 with synced lyrics (SYLT), keep an .lrc file next to it, or add one now.</span><button type="button" data-act="lyedit">Create synced lyrics</button><button type="button" data-act="lyfind">Find on LRCLIB</button><button type="button" data-act="lygenius">Search in Genius</button><button type="button" data-act="lyload">Add .lrc file</button></div>';
+    sc.innerHTML='<div class="lyx"><b>No lyrics for this song</b><span>Import an MP3 with synced lyrics (SYLT), keep an .lrc file next to it, or add one now.</span><div class="lyxm"><button type="button" data-act="lyfind">Find on LRCLIB</button><button type="button" data-act="lyedit">Create synced lyrics</button></div><div class="lyxs"><button type="button" data-act="lygenius">Search in Genius</button><i></i><button type="button" data-act="lyload">Add .lrc file</button></div></div>';
     return;
   }
   if(rec.s){
