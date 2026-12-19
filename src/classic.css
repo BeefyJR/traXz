@@ -302,6 +302,7 @@ html[data-layout=pc] #tb.so #flt,html[data-layout=pc] #tb.so #selbtn{display:inl
 #selc{flex:1;font-size:14px;font-weight:600;white-space:nowrap}
 .sg{display:flex;gap:2px}
 #selbar .ib{width:40px;height:40px}
+#selbar .sg .ib{flex:0 1 40px;min-width:32px}
 .ck{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);display:flex;align-items:center;justify-content:center;margin:0 auto}
 .ck .ic{width:14px;height:14px}
 .ck.on{background:var(--acc);border-color:var(--acc);color:#fff}

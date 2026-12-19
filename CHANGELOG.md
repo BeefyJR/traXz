@@ -1,5 +1,19 @@
 # Changelog
 
+NEW - Export selected songs
+
+- When you select songs (Select in the Songs list, an album or a playlist) there is a new **Export** button in the selection bar, next to the tag button.
+- One selected song is downloaded as a file; several are saved together as one ZIP ("traXz songs"). Tags and covers are written in the same way as for album exports (see below), and songs that are in Drive only are downloaded first when you are synced.
+- Code: `selexp` in the click handler; `exportColl` takes an optional list of songs.
+
+NEW - Tags are written into exported songs (MP3, M4A, FLAC)
+
+- **Export song** and **Export album / playlist** now bake the info you see in traXz into the audio files: name, artist (with featuring), album artist, album (or record) and the cover picture. Album exports also number the tracks. Other apps and players now show the same title, artist and cover.
+- Only what traXz has is written; genre, year, lyrics and anything else already in the file is kept, and the audio itself is never touched. If a file looks unusual, or is not MP3, M4A or FLAC, it is exported exactly as it was.
+- **Settings > Library > Song files > Tags in exports** switches this on or off (on by default).
+- The artist tag holds only the main artist. Featuring artists are written into the title as `Song (feat. Guest, Guest 2)`, the usual convention; traXz moves them back into Featuring when you import the file again.
+- Code: `tagBake`, `twMp3`, `twM4a`, `twFlac` in both src files (just above `exportSong`); used by `exportSong` and `xzRun`. Not covered: songs exported from someone else's share link.
+
 NEW - Paste a copied picture as the cover, and right-click in the player bar and Now playing panel
 
 - **Paste image** (both interfaces): in Song details > Find cover there is a **Paste image** button. On Genius (or any site) right-click the picture, choose **Copy image**, then press Paste image, or just press **Ctrl+V** anywhere in Song details. The picture becomes the cover; tap Save to keep it. Text still pastes normally. The browser may ask once for permission to read the clipboard when you use the button; Ctrl+V never asks.

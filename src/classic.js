@@ -108,6 +108,7 @@ ICON.eyeoff='M2 4.27L3.27 3 21 20.73 19.73 22l-2.9-2.9A11.4 11.4 0 0112 19.5C7 1
 ICON.reset='M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z';
 ICON.out='M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z';
 ICON.move='M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2zm4 7l4 4-4 4v-3H8v-2h6v-3z';
+ICON.dlsel='M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z';
 const _icC=new Map();
 const ic=(n,s)=>{const k=n+'|'+(s||'');let v=_icC.get(k);if(v===void 0){v=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" ${s?`style="width:${s}px;height:${s}px"`:''}><path d="${ICON[n]}"/></svg>`;_icC.set(k,v)}return v};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4858,6 +4859,7 @@ document.addEventListener('click',async e=>{
   if(act==='seldel'){if(!selSet.size)return toast('Select songs first');if(await bulkDelete([...selSet])){selMode=false;selSet.clear()}return render()}
   if(act==='selalbum'){if(!selSet.size)return toast('Select songs first');if(await bulkAlbum([...selSet])){selMode=false;selSet.clear()}return render()}
   if(act==='selcolor'){if(!selSet.size)return toast('Select songs first');if(await bulkColor([...selSet])){selMode=false;selSet.clear()}return render()}
+  if(act==='selexp'){if(!selSet.size)return toast('Select songs first');const l=selIds().map(songById).filter(Boolean);if(l.length===1)return exportSong(l[0]);exportColl('sel',{id:'__sel',name:'traXz songs'},l);return}
   if(act==='seltag'){if(!selSet.size)return toast('Select songs first');if(await bulkTag([...selSet])){selMode=false;selSet.clear()}return render()}
   if(act==='playshuf'){const l=albumSongs(id).map(s=>s.id);if(!l.length)return toast('Album is empty');shuffle=true;syncCtl();return playSong(l[Math.floor(Math.random()*l.length)],l)}
   if(act==='norm')return nmToggle();
@@ -5342,7 +5344,7 @@ function openSettings(){
   </section>
   <section class="tx-pg" data-p="lib">
     <div class="tx-cd"><h4>Manage</h4>${row('uhist','s_hist','History',uHist.length?String(uHist.length):'','See what changed and go back to any step')}${row('stats','s_stats','Stats',null,'Most played and time listened')}${row('dups','ccopy','Duplicates',null,'Review and remove extra copies')}${row('miss','search','Missing info',null,'Songs missing artist, album, cover or lyrics')}</div>
-    <div class="tx-cd"><h4>Song files</h4>${row('albtag','s_disc','Album tag',ALBTAG_LBL[albTagMode()],'Where the album tag goes when you import songs')}${row('nssplit','s_user','Comma artists',null,'Names that must not be split into artist and featuring')}${row('tagscan','tag','Rescan tags',null,'Read the tags inside your files again')}${row('rfbulk','s_swap','Bulk replace',null,'Swap many files at once')}</div>
+    <div class="tx-cd"><h4>Song files</h4>${row('albtag','s_disc','Album tag',ALBTAG_LBL[albTagMode()],'Where the album tag goes when you import songs')}${row('nssplit','s_user','Comma artists',null,'Names that must not be split into artist and featuring')}${tg('data-tagbake="1"','tag','Tags in exports','Write name, artist, album and cover into exported songs (MP3, M4A, FLAC)')}${row('tagscan','tag','Rescan tags',null,'Read the tags inside your files again')}${row('rfbulk','s_swap','Bulk replace',null,'Swap many files at once')}</div>
     <div class="tx-cd wide"><h4>Lyrics</h4><div class="tx-tri">${tg('data-lrl="1"','s_globe','Online','Looks up lyrics on lrclib.net when a song has none. Sends title, artist, album and length.')}${row('lyfind','s_globe','Find now',null,'For every song without synced lyrics')}${row('lyscan','search','Scan',null,'Look inside your song files')}${row('lymass','plus','Add .lrc',null,'Pick several .lrc files')}</div></div>
     <div class="tx-cd wide"><h4>Music folder</h4><div class="tx-tri">${row('mfold','folder','Folder',mfRowVal(),'Choose the folder on this device')}${MF.fs?tg('data-mfauto="1"','lysync','Auto-check','Look for new songs when traXz opens and while you use it'):''}</div></div>
   </section>
@@ -5381,7 +5383,7 @@ function openSettings(){
     const sp=sh.querySelector('[data-sp]');if(sp)sp.setAttribute('aria-checked',!!rotOn);const lk_=sh.querySelector('[data-lk]');if(lk_)lk_.setAttribute('aria-checked',!!LIKE.on);const one_=sh.querySelector('[data-onebtn]');if(one_)one_.setAttribute('aria-checked',!!ONE.on);
     const hn=sh.querySelector('[data-hint]');if(hn)hn.setAttribute('aria-checked',!!HINT.on);uPaint();{const rc_=sh.querySelector('[data-rca]');if(rc_)rc_.setAttribute('aria-checked',!!RCA.on);const ri_=sh.querySelector('[data-rci]');if(ri_)ri_.setAttribute('aria-checked',!!RCI.on)}
     const lr_=sh.querySelector('[data-lrl]');if(lr_)lr_.setAttribute('aria-checked',!!LRL.on);{const kb_=sh.querySelector('[data-kbon]');if(kb_)kb_.setAttribute('aria-checked',!!KB.on)}
-    tbPaint();dkPaint();tpPaint();npPaint();pfPaint();{const ma_=sh.querySelector('[data-mfauto]'),m_=mfMeta();if(ma_)ma_.setAttribute('aria-checked',String(!!(m_&&m_.auto!==false)))}
+    tbPaint();dkPaint();tpPaint();npPaint();pfPaint();{const tb_=sh.querySelector('[data-tagbake]');if(tb_)tb_.setAttribute('aria-checked',String(TB_ON()))}{const ma_=sh.querySelector('[data-mfauto]'),m_=mfMeta();if(ma_)ma_.setAttribute('aria-checked',String(!!(m_&&m_.auto!==false)))}
   };
   paint();stoPaint();
   sh.onclick=e=>{
@@ -5406,6 +5408,7 @@ function openSettings(){
     const lkb_=e.target.closest('[data-lk]');if(lkb_){likeSet(!LIKE.on);paint();return}
     const onb_=e.target.closest('[data-onebtn]');if(onb_){oneSet(!ONE.on);paint();return}
     const sp=e.target.closest('[data-sp]');if(sp){rotSet(!rotOn);paint();return}
+    {const tb_=e.target.closest('[data-tagbake]');if(tb_){LS('tracks-tagbake',TB_ON()?'0':'1');paint();return}}
     {const ma_=e.target.closest('[data-mfauto]');if(ma_){const m=mfMeta();if(!m)return toast('Choose a folder first');m.auto=m.auto===false;mfSave(m);paint();return}}
     const x=e.target.closest('[data-x]');
     if(x){const k=x.dataset.x;
@@ -7358,11 +7361,140 @@ async function rfBulk(files){
   show();
 }
 function dlBlob(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
-function exportSong(s){
+/* ===== write tags into exported songs: MP3 (ID3v2), M4A (iTunes atoms), FLAC (Vorbis comment + picture) =====
+   Only the fields traXz has a value for are written (name, artist, album artist, album, cover, track number in an
+   album export). Everything else already in the file (genre, year, lyrics, ...) is kept. The audio itself is never touched.
+   If anything looks unusual the original file is exported unchanged. Settings > Library > Tags in exports turns it off. */
+const TB_ON=()=>LS('tracks-tagbake')!=='0';
+const twCat=a=>{let n=0;for(const x of a)n+=x.length;const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const twU32=n=>new Uint8Array([n>>>24&255,n>>>16&255,n>>>8&255,n&255]),twL32=n=>new Uint8Array([n&255,n>>>8&255,n>>>16&255,n>>>24&255]);
+const twSS=n=>new Uint8Array([n>>>21&127,n>>>14&127,n>>>7&127,n&127]);
+const twRd=async(b,s,e)=>new Uint8Array(await b.slice(s,e).arrayBuffer());
+const twR32=(d,o)=>d[o]*16777216+((d[o+1]<<16)|(d[o+2]<<8)|d[o+3]),twRL32=(d,o)=>d[o]+(d[o+1]<<8)+(d[o+2]<<16)+d[o+3]*16777216;
+const twT4=(d,o)=>String.fromCharCode(d[o],d[o+1],d[o+2],d[o+3]);
+const twAsc=s=>{const o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i)&255;return o};
+const twUtf=s=>new TextEncoder().encode(s),twDec=d=>{try{return new TextDecoder('utf-8').decode(d)}catch(_){return ''}};
+/* ID3 text: plain Latin-1 when it fits, else UTF-16 with a byte order mark (valid in ID3v2.3 and 2.4) */
+function twId3Text(s){
+  if(/^[\x00-\xff]*$/.test(s)){const o=new Uint8Array(s.length+1);o[0]=0;for(let i=0;i<s.length;i++)o[i+1]=s.charCodeAt(i);return o}
+  const o=new Uint8Array(3+s.length*2);o[0]=1;o[1]=255;o[2]=254;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);o[3+i*2]=c&255;o[4+i*2]=c>>8}return o;
+}
+const twFrame=(id,body,v)=>twCat([twAsc(id),v===4?twSS(body.length):twU32(body.length),new Uint8Array(2),body]);
+async function twMp3(blob,f){
+  const h=await twRd(blob,0,10);let v=3,end=0;const keep=[];
+  const drop=new Set();if(f.title)drop.add('TIT2');if(f.artist)drop.add('TPE1');if(f.aartist)drop.add('TPE2');if(f.album)drop.add('TALB');if(f.track)drop.add('TRCK');if(f.img)drop.add('APIC');
+  if(h[0]===73&&h[1]===68&&h[2]===51&&h[3]>=2&&h[3]<=4&&h[4]!==255&&!((h[6]|h[7]|h[8]|h[9])&128)){
+    const sz=(h[6]<<21)|(h[7]<<14)|(h[8]<<7)|h[9],fl=h[5];
+    end=10+sz+(h[3]===4&&(fl&16)?10:0);
+    if(end>blob.size)throw new Error('tag');
+    if(h[3]>=3&&!(fl&128)){/* keep the frames we do not replace (lyrics, genre, year, ...) */
+      v=h[3];const body=await twRd(blob,10,10+sz);let p=0;
+      if(fl&64)p=v===4?((body[0]<<21)|(body[1]<<14)|(body[2]<<7)|body[3]):twR32(body,0)+4;
+      while(p+10<=body.length){
+        const id=twT4(body,p);if(!/^[A-Z0-9]{4}$/.test(id))break;
+        const z=v===4?((body[p+4]<<21)|(body[p+5]<<14)|(body[p+6]<<7)|body[p+7]):twR32(body,p+4);
+        if(p+10+z>body.length)break;
+        if(!drop.has(id))keep.push(body.slice(p,p+10+z));
+        p+=10+z;
+      }
+    }
+  }
+  const T=(id,s)=>twFrame(id,twId3Text(s),v),fr=[];
+  if(f.title)fr.push(T('TIT2',f.title));if(f.artist)fr.push(T('TPE1',f.artist));if(f.aartist)fr.push(T('TPE2',f.aartist));if(f.album)fr.push(T('TALB',f.album));
+  if(f.track)fr.push(T('TRCK',f.track+(f.total?'/'+f.total:'')));
+  if(f.img)fr.push(twFrame('APIC',twCat([[0],twAsc(f.img.mime),[0,3,0],f.img.bytes].map(x=>x instanceof Uint8Array?x:new Uint8Array(x))),v));
+  const all=[...fr,...keep],n=all.reduce((a,x)=>a+x.length,0);if(n>=268435456)throw new Error('big');
+  return new Blob([twCat([twAsc('ID3'),new Uint8Array([v,0,0]),twSS(n)]),...all,blob.slice(end)],{type:blob.type});
+}
+/* M4A: rebuild moov > udta > meta > ilst. When moov sits in front of the audio (mdat) its size changes, so the chunk offsets in stco/co64 move with it. */
+const twKids=(d,s,e)=>{const r=[];for(let p=s;p+8<=e;){const z=twR32(d,p);if(z<8||p+z>e)throw new Error('box');r.push({t:twT4(d,p+4),s:p,e:p+z});p+=z}return r};
+const twBox=(t,...parts)=>{const b=twCat(parts.map(x=>x instanceof Uint8Array?x:new Uint8Array(x)));return twCat([twU32(8+b.length),twAsc(t),b])};
+async function twM4a(blob,f){
+  let pos=0,mp=-1,mz=0;
+  while(pos+8<=blob.size){
+    const h=await twRd(blob,pos,pos+16);let z=twR32(h,0),hl=8;const t=twT4(h,4);
+    if(z===1){z=twR32(h,8)*4294967296+twR32(h,12);hl=16}else if(z===0)z=blob.size-pos;
+    if(z<hl||pos+z>blob.size)throw new Error('box');
+    if(t==='moof')return blob;/* fragmented file: leave it */
+    if(t==='moov'){if(hl!==8)return blob;mp=pos;mz=z}
+    pos+=z;
+  }
+  if(mp<0||mz>48*1048576)return blob;
+  const d=await twRd(blob,mp+8,mp+mz),top=twKids(d,0,d.length),raw=k=>d.subarray(k.s,k.e);
+  const item=(k,fl,pl)=>twBox(k,twBox('data',twU32(fl),twU32(0),pl));
+  const rep=new Set();if(f.title)rep.add('\u00a9nam');if(f.artist)rep.add('\u00a9ART');if(f.aartist)rep.add('aART');if(f.album)rep.add('\u00a9alb');if(f.track)rep.add('trkn');if(f.img)rep.add('covr');
+  const ud=top.find(k=>k.t==='udta');let udOther=[],hdlr=null,mOther=[],old=[];
+  if(ud){
+    const uk=twKids(d,ud.s+8,ud.e),mt=uk.find(k=>k.t==='meta');udOther=uk.filter(k=>k!==mt).map(raw);
+    if(mt){for(const k of twKids(d,mt.s+12,mt.e)){if(k.t==='ilst')old=twKids(d,k.s+8,k.e).filter(x=>!rep.has(x.t)).map(raw);else if(k.t==='hdlr')hdlr=raw(k);else mOther.push(raw(k))}}
+  }
+  if(!hdlr)hdlr=twBox('hdlr',new Uint8Array(8),twAsc('mdir'),new Uint8Array(13));
+  const add=[];
+  if(f.title)add.push(item('\u00a9nam',1,twUtf(f.title)));if(f.artist)add.push(item('\u00a9ART',1,twUtf(f.artist)));if(f.aartist)add.push(item('aART',1,twUtf(f.aartist)));if(f.album)add.push(item('\u00a9alb',1,twUtf(f.album)));
+  if(f.track)add.push(item('trkn',0,new Uint8Array([0,0,f.track>>8&255,f.track&255,(f.total||0)>>8&255,(f.total||0)&255,0,0])));
+  if(f.img)add.push(item('covr',f.img.mime==='image/png'?14:13,f.img.bytes));
+  const meta=twBox('meta',new Uint8Array(4),hdlr,twBox('ilst',...add,...old),...mOther),udta=twBox('udta',...udOther,meta);
+  const parts=[];let placed=false;for(const k of top){if(k.t==='udta'){parts.push(udta);placed=true}else parts.push(raw(k))}if(!placed)parts.push(udta);
+  const nm=twBox('moov',...parts),delta=nm.length-mz;
+  if(delta){/* shift the chunk offsets that point behind the old moov */
+    const dv=new DataView(nm.buffer,nm.byteOffset,nm.byteLength),lim=mp+mz;
+    const walk=(s,e)=>{for(const k of twKids(nm,s,e)){
+      if(k.t==='trak'||k.t==='mdia'||k.t==='minf'||k.t==='stbl')walk(k.s+8,k.e);
+      else if(k.t==='stco'){const c=dv.getUint32(k.s+12);for(let i=0;i<c;i++){const o=k.s+16+i*4,x=dv.getUint32(o);if(x>=lim){if(x+delta>4294967295||x+delta<0)throw new Error('off');dv.setUint32(o,x+delta)}}}
+      else if(k.t==='co64'){const c=dv.getUint32(k.s+12);for(let i=0;i<c;i++){const o=k.s+16+i*8,x=dv.getUint32(o)*4294967296+dv.getUint32(o+4);if(x>=lim){const y=x+delta;dv.setUint32(o,Math.floor(y/4294967296));dv.setUint32(o+4,y%4294967296)}}}
+    }};
+    walk(8,nm.length);
+  }
+  return new Blob([blob.slice(0,mp),nm,blob.slice(mp+mz)],{type:blob.type});
+}
+/* FLAC: replace the Vorbis comment block and the front cover picture, keep the other blocks, drop padding */
+async function twFlac(blob,f){
+  let p=4,last=false,vendor='traXz',com=[];const blocks=[];
+  const rep=new Set();if(f.title)rep.add('TITLE');if(f.artist)rep.add('ARTIST');if(f.aartist)rep.add('ALBUMARTIST');if(f.album)rep.add('ALBUM');if(f.track){rep.add('TRACKNUMBER');rep.add('TRACKTOTAL');rep.add('TOTALTRACKS')}
+  while(!last){
+    if(p+4>blob.size)throw new Error('flac');
+    const bh=await twRd(blob,p,p+4);last=!!(bh[0]&128);const t=bh[0]&127,z=(bh[1]<<16)|(bh[2]<<8)|bh[3];
+    if(p+4+z>blob.size)throw new Error('flac');
+    if(t===4){
+      const x=await twRd(blob,p+4,p+4+z),vl=twRL32(x,0);vendor=twDec(x.subarray(4,4+vl));const n=twRL32(x,4+vl);let q=8+vl;
+      for(let i=0;i<n&&q+4<=x.length;i++){const l=twRL32(x,q);com.push(twDec(x.subarray(q+4,q+4+l)));q+=4+l}
+    }else if(t===6&&f.img&&twR32(await twRd(blob,p+4,p+8),0)===3){/* old front cover: replaced */}
+    else if(t!==1)blocks.push({t,data:blob.slice(p+4,p+4+z)});
+    p+=4+z;
+  }
+  com=com.filter(c=>{const k=c.split('=')[0].toUpperCase();return !rep.has(k)});
+  if(f.title)com.push('TITLE='+f.title);if(f.artist)com.push('ARTIST='+f.artist);if(f.aartist)com.push('ALBUMARTIST='+f.aartist);if(f.album)com.push('ALBUM='+f.album);
+  if(f.track){com.push('TRACKNUMBER='+f.track);if(f.total)com.push('TRACKTOTAL='+f.total)}
+  const cs=com.map(twUtf),vb=twUtf(vendor);
+  const vc=twCat([twL32(vb.length),vb,twL32(cs.length),...cs.flatMap(c=>[twL32(c.length),c])]);
+  const out=[{t:4,data:vc}];
+  if(f.img&&f.img.bytes.length<16000000){const m=twAsc(f.img.mime);out.push({t:6,data:twCat([twU32(3),twU32(m.length),m,twU32(0),twU32(0),twU32(0),twU32(0),twU32(0),twU32(f.img.bytes.length),f.img.bytes])})}
+  const si=blocks.find(b=>b.t===0);if(!si)throw new Error('flac');
+  const seq=[si,out[0],...blocks.filter(b=>b!==si),...out.slice(1)],hd=[];
+  seq.forEach((b,i)=>{const z=b.data.size!=null?b.data.size:b.data.length;if(z>=16777216)throw new Error('big');hd.push(new Uint8Array([(i===seq.length-1?128:0)|b.t,z>>16&255,z>>8&255,z&255]),b.data)});
+  return new Blob([twAsc('fLaC'),...hd,blob.slice(p)],{type:blob.type});
+}
+/* the song's file with traXz's tags written in: returns the original blob when switched off, unsupported or on any problem */
+async function tagBake(s,o){
+  const b=s&&s.blob;if(!b||!TB_ON())return b;
+  try{
+    const a=albumOf(s),f={title:((s.name||'').trim()+(featOf(s).length&&!FEAT_RE.test(s.name||'')?' (feat. '+featOf(s).join(', ')+')':'')).trim(),artist:(artOf(s)||'').trim(),aartist:((a&&a.artist)||'').trim(),album:((a&&a.name)||recOf(s)||'').trim(),track:o&&o.track,total:o&&o.total};
+    const c=songCover(s).cover;
+    if(typeof c==='string'&&/^data:image\/(jpeg|png);/.test(c)){try{const cb=await (await fetch(c)).blob();f.img={bytes:new Uint8Array(await cb.arrayBuffer()),mime:cb.type==='image/png'?'image/png':'image/jpeg'}}catch(_){}}
+    if(!f.title&&!f.artist&&!f.aartist&&!f.album&&!f.img)return b;
+    const h=await twRd(b,0,12);
+    let r=b;
+    if(twT4(h,4)==='ftyp')r=await twM4a(b,f);
+    else if(twT4(h,0)==='fLaC')r=await twFlac(b,f);
+    else if((h[0]===73&&h[1]===68&&h[2]===51)||(h[0]===255&&(h[1]&224)===224))r=await twMp3(b,f);
+    return r;
+  }catch(e){console.warn('tags not written',e);return b}
+}
+async function exportSong(s){
   if(!s.blob)return toast('Download this song from Drive first');
-  const t=s.blob.type||'audio/mpeg',ext=(t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3';
-  dlBlob(s.blob,((s.name||'song').replace(/[\\/:*?"<>|]+/g,'_'))+'.'+ext);
-  toast('Song exported')}
+  const b=await tagBake(s),t=s.blob.type||'audio/mpeg',ext=(t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3';
+  dlBlob(b,((s.name||'song').replace(/[\\/:*?"<>|]+/g,'_'))+'.'+ext);
+  toast(b!==s.blob?'Song exported with tags':'Song exported')}
 
 /* ===== export a whole album / playlist as one ZIP (stored, not re-compressed: audio does not shrink) =====
    Inside: a folder with the songs numbered in their order, an .m3u8 playlist file and the cover. */
@@ -7394,9 +7526,9 @@ const xzName=(n,d)=>String(n||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,'_').trim().
 const XZ_EXT={mpeg:'mp3',mp3:'mp3',mp4:'m4a','x-m4a':'m4a',m4a:'m4a',aac:'aac',flac:'flac','x-flac':'flac',ogg:'ogg',opus:'opus',wav:'wav','x-wav':'wav',wave:'wav',aiff:'aiff','x-aiff':'aiff','x-ms-wma':'wma',webm:'webm'};
 const xzExt=b=>XZ_EXT[((b.type||'').split('/')[1]||'').split(';')[0].toLowerCase()]||'mp3';
 let xzBusy=false;
-function exportColl(kind,a){
+function exportColl(kind,a,pick){
   if(xzBusy)return toast('An export is already running');
-  const w=kind==='playlist'?'playlist':'album',list=(w==='playlist'?plSongs(a.id):albumSongs(a.id)).slice();
+  const w=kind==='sel'?'selection':kind==='playlist'?'playlist':'album',list=(pick||(w==='playlist'?plSongs(a.id):albumSongs(a.id))).slice();
   if(!list.length)return toast('This '+w+' is empty');
   const have=list.filter(s=>s.blob).length,miss=list.length-have,signed=!!(CL.tok&&Date.now()<CL.exp-60000);
   if(!have&&!signed)return toast('Press Sync now first, so the songs can be downloaded from Drive');
@@ -7422,7 +7554,7 @@ async function xzRun(a,list,signed){
       if(!s.blob){left++;continue}
       box.textContent='Adding song '+(i+1)+' of '+list.length+'\u2026';
       const who=artOf(s),fn=String(i+1).padStart(pad,'0')+' - '+xzName((who?who+' - ':'')+s.name,'song')+'.'+xzExt(s.blob);
-      await zip.add(title+'/'+fn,s.blob);n++;
+      await zip.add(title+'/'+fn,await tagBake(s,s.album&&s.album===a.id?{track:i+1,total:list.length}:undefined));n++;
       m3u.push('#EXTINF:'+(Math.round(s.dur||0)||-1)+','+((who?who+' - ':'')+s.name).replace(/[\r\n]+/g,' '),fn);
     }
     if(!n)throw new Error('none');
@@ -8894,7 +9026,7 @@ function ui(){
   if(LS('tracks-mh'))$('#app').classList.add('mh');
   $('#app').insertAdjacentHTML('beforeend',`<button id="mshow" data-act="minishow" aria-label="Show player">${ic('chev',18)}</button>`);
   $('#plus').innerHTML=ic('plus',26);$('#qk').innerHTML=ic('qm',22);
-  $('#app').insertAdjacentHTML('beforeend',`<div id="selbar"><div class="sr"><button class="ib" data-act="selexit" aria-label="Done">${ic('close',22)}</button><span id="selc">0 selected</span><button class="pill" data-act="selall">All</button></div><div class="sg"><button class="ib" data-act="selalbum" aria-label="Add to album">${ic('album',22)}</button><button class="ib" data-act="selpl" aria-label="Add to playlist">${ic('plist',22)}</button><button class="ib" data-act="selqueue" aria-label="Add to queue">${ic('qm',23)}</button><button class="ib" data-act="selcolor" aria-label="Change color">${ic('palette',22)}</button><button class="ib" data-act="seltag" aria-label="Tag artist and album">${ic('tag',22)}</button><button class="ib" id="selrm" data-act="selrm" aria-label="Remove from this list">${ic('minus',22)}</button><button class="ib" data-act="seldel" aria-label="Delete songs">${ic('trash',22)}</button><button class="ib gb" data-act="gmove" aria-label="Move to folder">${ic('move',22)}</button><button class="ib gb" data-act="gpos" aria-label="Change position">${ic('reorder',22)}</button><button class="ib gb" data-act="gdel" aria-label="Delete">${ic('trash',22)}</button></div></div>`);
+  $('#app').insertAdjacentHTML('beforeend',`<div id="selbar"><div class="sr"><button class="ib" data-act="selexit" aria-label="Done">${ic('close',22)}</button><span id="selc">0 selected</span><button class="pill" data-act="selall">All</button></div><div class="sg"><button class="ib" data-act="selalbum" aria-label="Add to album">${ic('album',22)}</button><button class="ib" data-act="selpl" aria-label="Add to playlist">${ic('plist',22)}</button><button class="ib" data-act="selqueue" aria-label="Add to queue">${ic('qm',23)}</button><button class="ib" data-act="selcolor" aria-label="Change color">${ic('palette',22)}</button><button class="ib" data-act="seltag" aria-label="Tag artist and album">${ic('tag',22)}</button><button class="ib" data-act="selexp" aria-label="Export selected songs">${ic('dlsel',22)}</button><button class="ib" id="selrm" data-act="selrm" aria-label="Remove from this list">${ic('minus',22)}</button><button class="ib" data-act="seldel" aria-label="Delete songs">${ic('trash',22)}</button><button class="ib gb" data-act="gmove" aria-label="Move to folder">${ic('move',22)}</button><button class="ib gb" data-act="gpos" aria-label="Change position">${ic('reorder',22)}</button><button class="ib gb" data-act="gdel" aria-label="Delete">${ic('trash',22)}</button></div></div>`);
   $('#gear').innerHTML=ic('gear',24);paintTheme();applyLayout();
   new ResizeObserver(()=>document.documentElement.style.setProperty('--tp',$('#top').offsetHeight+'px')).observe($('#top'));
   $('#tb').innerHTML=`<div class="sb" id="sb"><button class="sbi" data-act="search" aria-label="Search">${ic('search',22)}</button><input id="sq" type="search" placeholder="Search songs, artists, albums" autocomplete="off" enterkeyhint="search" aria-label="Search songs"><button class="sbx" data-act="clearsearch" aria-label="Clear search">${ic('close',20)}</button></div><button class="pill" id="selbtn" data-act="select" aria-label="Select songs">${ic('sel',20)}</button><button class="pill" id="flt" data-act="filter">${ic('filter',18)}<span id="fl"></span></button>`;
