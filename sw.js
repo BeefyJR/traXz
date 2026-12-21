@@ -7,7 +7,7 @@ const VERSION=new URL(self.location).searchParams.get('v')||'0';
 const PFX='trax-',C=PFX+VERSION,SHARE=PFX+'share';
 const SHELL='./index.html';
 const CORE=['./ui.js','./modern.css','./classic.css','./modern.js','./classic.js'];/* the page's own code: required, cached together with the page */
-const ASSETS=['./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const ASSETS=['./manifest.webmanifest','./icon-192.png','./icon-512.png','./lame.min.js'];
 const RT_MAX=40;                  /* other same-origin files kept at most */
 const SHARE_TTL=24*3600*1000;     /* shared songs nobody imported are dropped after a day */
 const PRE=new Set([SHELL,...CORE,...ASSETS].map(u=>new URL(u,self.location).pathname));

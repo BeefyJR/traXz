@@ -1,5 +1,10 @@
 # Changelog
 
+FIX - Joined and looped songs are saved as MP3
+
+- Join parts and Loop saved an uncompressed WAV (about 10 MB per minute), which could make playback lag on phones. They now save a 192 kbps MP3. Songs built earlier stay WAV until you save them again in Trim & loop.
+- New file to deploy: `lame.min.js` (lamejs 1.2.1, LGPL).
+
 NEW - Export selected songs
 
 - When you select songs (Select in the Songs list, an album or a playlist) there is a new **Export** button in the selection bar, next to the tag button.

@@ -6490,8 +6490,22 @@ async function trWave(s){
   WFC.set(k,r);if(WFC.size>5)WFC.delete(WFC.keys().next().value);return r;
 }
 /* ===== Bake: renders the trim and the section loop (same crossfade maths as the live player) into a new audio file.
-   Output is 16-bit WAV, so the result is exact and every browser can play it. ===== */
-async function bakeLoop(blob,tr,lp,parts){
+   Saved files are 192 kbps MP3 (small = true); previews are 16-bit WAV, which is quicker to build. ===== */
+/* MP3 encoder (lame.min.js), loaded the first time it is needed */
+let lameP=null;
+const lameLoad=()=>window.lamejs?Promise.resolve():(lameP||(lameP=new Promise((res,rej)=>{const e=document.createElement('script');e.src='lame.min.js';e.onload=res;e.onerror=()=>{lameP=null;e.remove();rej(new Error('no encoder'))};document.head.appendChild(e)})));
+async function mp3Blob(ch,sr){
+  await lameLoad();
+  const n=ch[0].length,enc=new lamejs.Mp3Encoder(ch.length,sr,192),out=[],B=1152;
+  const pcm=(c,a)=>{const x=c.subarray(a,a+B),y=new Int16Array(x.length);for(let i=0;i<x.length;i++){const v=Math.max(-1,Math.min(1,x[i]));y[i]=v<0?v*32768:v*32767}return y};
+  for(let a=0,k=0;a<n;a+=B,k++){
+    const d=enc.encodeBuffer(pcm(ch[0],a),ch[1]?pcm(ch[1],a):undefined);if(d.length)out.push(d);
+    if(k%100===99)await new Promise(r=>setTimeout(r));
+  }
+  out.push(enc.flush());
+  return new Blob(out,{type:'audio/mpeg'});
+}
+async function bakeLoop(blob,tr,lp,parts,small){
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,buf=await blob.arrayBuffer();
   const ab=await new Promise((res,rej)=>{const p=new OC(1,1,44100).decodeAudioData(buf,res,rej);if(p&&p.catch)p.catch(rej)});
   const sr=ab.sampleRate,nc=Math.min(2,ab.numberOfChannels),len=ab.length,src=[];
@@ -6519,6 +6533,7 @@ async function bakeLoop(blob,tr,lp,parts){
   /* a crossfade of two similar passages can add up past full scale, and 16-bit clips hard there (crackle). If anything goes over, bring the whole file down just enough. */
   {let pk=0;for(let c=0;c<nc;c++){const o=out[c];for(let i=0;i<total;i++){const v=o[i]<0?-o[i]:o[i];if(v>pk)pk=v}}
    if(pk>.999){const g=.999/pk;for(let c=0;c<nc;c++){const o=out[c];for(let i=0;i<total;i++)o[i]*=g}}}
+  if(small)try{return {blob:await mp3Blob(out,sr),dur:total/sr,seams}}catch(e){console.warn('MP3 encoding failed, saving WAV',e)}
   /* 16-bit PCM WAV */
   const bytes=total*nc*2,hd=new DataView(new ArrayBuffer(44)),ws=(o,t)=>{for(let i=0;i<t.length;i++)hd.setUint8(o+i,t.charCodeAt(i))};
   ws(0,'RIFF');hd.setUint32(4,36+bytes,true);ws(8,'WAVE');ws(12,'fmt ');hd.setUint32(16,16,true);hd.setUint16(20,1,true);hd.setUint16(22,nc,true);
@@ -7216,8 +7231,8 @@ function trimSheet(s){
       const btn=$('#tm-ok');if(btn.disabled)return;btn.disabled=true;btn.textContent='Building audio\u2026';
       if(!pv.paused)stopPv();
       try{
-        const r=await bakeLoop(src.blob,{a:o.a,b:o.b},{a:lp.a,b:lp.b,n:lp.n,x:lp.x,m:lp.m},join?pl:null);
-        const f=new File([r.blob],(s.name||'song').replace(/[\\/:*?"<>|]+/g,' ').trim()+'.wav',{type:'audio/wav'});
+        const r=await bakeLoop(src.blob,{a:o.a,b:o.b},{a:lp.a,b:lp.b,n:lp.n,x:lp.x,m:lp.m},join?pl:null,true);
+        const f=new File([r.blob],(s.name||'song').replace(/[\\/:*?"<>|]+/g,' ').trim()+(r.blob.type==='audio/mpeg'?'.mp3':'.wav'),{type:r.blob.type});
         const keep=s.orig||{blob:s.blob,dur:s.dur};
         const rec={trim:cut?{a:o.a,b:o.b}:null,loop:loop?{a:lp.a,b:lp.b,n:lp.n,x:lp.x,m:lp.m}:null,parts:join?pl.map(q=>({a:q.a,b:q.b})):null};
         await rfApply(s,f,r.dur,{quiet:true,bake:true});
