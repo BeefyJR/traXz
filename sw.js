@@ -36,7 +36,7 @@ async function sweepShare(){
   }catch(_){}
 }
 /* Web Share Target: songs shared from another app arrive as a POST; park them in a cache and open the app to import them */
-const AUDIO_EXT=/\.(mp3|m4a|aac|flac|ogg|opus|wav|wma|aiff?|mp4)$/i;
+const AUDIO_EXT=/\.(mp3|mp2|m4a|m4b|m4r|aac|flac|ogg|oga|opus|weba|mka|wav|wave|aif|aiff|aifc|caf|amr|ac3|ec3|wma|mp4)$/i;
 const SHARE_MAX_FILES=100,SHARE_MAX_BYTES=600*1024*1024;
 async function shareIn(r){
   let n=0;
@@ -50,7 +50,7 @@ async function shareIn(r){
       if(n>=SHARE_MAX_FILES)break;
       if(!f||!f.size||f.size>SHARE_MAX_BYTES)continue;
       if(!/^audio\//i.test(f.type||'')&&!AUDIO_EXT.test(f.name||''))continue;/* songs only */
-      try{await c.put('./shared/'+t+'-'+n,new Response(f,{headers:{'Content-Type':/^audio\//i.test(f.type||'')?f.type:'audio/mpeg','X-Name':encodeURIComponent(String(f.name||'shared').slice(0,200))}}));n++}catch(_){}
+      try{await c.put('./shared/'+t+'-'+n,new Response(f,{headers:{'Content-Type':/^audio\//i.test(f.type||'')?f.type:'application/octet-stream','X-Name':encodeURIComponent(String(f.name||'shared').slice(0,200))}}));n++}catch(_){}
     }
   }catch(_){}
   return Response.redirect(new URL('./?shared='+n,self.registration.scope).href,303);

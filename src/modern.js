@@ -3030,6 +3030,16 @@ addEventListener('resize',()=>{if(npOn()){NP.I=-1;npSync(true)}});
 
 /* ===== BEGIN 09-import.js ===== */
 /* importing */
+/* ---- audio formats: the one list every import path uses. Whether a file really plays depends on the browser (getDur checks). ---- */
+const AUD_RE=/\.(mp3|mp2|m4a|m4b|m4r|aac|flac|ogg|oga|opus|weba|mka|wav|wave|aif|aiff|aifc|caf|amr|ac3|ec3|wma)$/i;
+const AUD_MIME={mp3:'audio/mpeg',mp2:'audio/mpeg',m4a:'audio/mp4',m4b:'audio/mp4',m4r:'audio/mp4',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg',weba:'audio/webm',mka:'audio/x-matroska',wav:'audio/wav',wave:'audio/wav',aif:'audio/aiff',aiff:'audio/aiff',aifc:'audio/aiff',caf:'audio/x-caf',amr:'audio/amr',ac3:'audio/ac3',ec3:'audio/eac3',wma:'audio/x-ms-wma'};
+const extOf=n=>String(n||'').split('.').pop().toLowerCase();
+/* playlist files report an audio/ type but are not songs */
+const isAudio=f=>AUD_RE.test(f.name)||(f.type.startsWith('audio/')&&!/\.(m3u8?|pls|cue|xspf|wpl)$/i.test(f.name));
+/* some phones give .opus and other files no type (or a video/ one): set it from the file name, so export and sharing keep the right format */
+const audFix=f=>{const t=AUD_MIME[extOf(f.name)];return !t||f.type.startsWith('audio/')?f:new File([f],f.name,{type:t,lastModified:f.lastModified})};
+/* file extension for saving a song: the original file name's when known, otherwise from the type */
+const audExt=b=>b.name&&AUD_RE.test(b.name)?extOf(b.name):xzExt(b);
 const getDur=b=>new Promise(r=>{const a=new Audio(),u=URL.createObjectURL(b);a.preload='metadata';a.onloadedmetadata=()=>{r(a.duration);URL.revokeObjectURL(u)};a.onerror=()=>{r(0);URL.revokeObjectURL(u)};a.src=u});
 /* duplicate detection: same title (ignoring case, accents, punctuation) or an identical file */
 const nkey=t=>String(t||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[øłđðßæœþı]/g,c=>({'ø':'o','ł':'l','đ':'d','ð':'d','ß':'ss','æ':'ae','œ':'oe','þ':'th','ı':'i'})[c]).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -3093,9 +3103,10 @@ async function rfApply(s,f,dur,o){
   if(!o.quiet){toast('Audio file replaced');render()}
 }
 $('#rfi').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';const s=songById(rfTarget);rfTarget=null;
+  let f=e.target.files[0];e.target.value='';const s=songById(rfTarget);rfTarget=null;
   if(!f||!s)return;
-  if(!(f.type.startsWith('audio/')||/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i.test(f.name)))return toast('Pick an audio file');
+  f=audFix(f);
+  if(!isAudio(f))return toast('Pick an audio file');
   let dur=await getDur(f);if(!isFinite(dur)||dur<=0)return toast('Could not read that audio file');
   {const r=await rfConfirm(s,f,dur);if(r){await rfApply(s,f,dur);if(r==='trim')trimSheet(s)}}
 };
@@ -3134,13 +3145,14 @@ function dupDialog(dup,ns,file,left){return new Promise(res=>{
   $('#ov').onclick=ev=>{if(ev.target.id==='ov')fin({act:'skip'})};
 })}
 async function addFiles(files,opt){
-  const aud=[...files].filter(f=>!/^\._/.test(f.name)&&(f.type.startsWith('audio/')||/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i.test(f.name)));
-  let n=0,rep=0,skip=0,all=(opt&&opt.dup)||null,paused=false;const got=[],dupIds=[];
+  const aud=[...files].filter(f=>!/^\._/.test(f.name)&&isAudio(f)).map(audFix);
+  let n=0,rep=0,skip=0,bad=0,all=(opt&&opt.dup)||null,paused=false;const got=[],dupIds=[];
   const lrcMap=new Map();[...files].forEach(x=>{if(/\.lrc$/i.test(x.name))lrcMap.set(lyFk(lyStem(x.name)),x)});
   for(let i=0;i<aud.length;i++){
     const f=aud[i];
     if(aud.length>5&&i&&i%5===0)toast('Importing '+i+' of '+aud.length+'\u2026');
     const s={id:uid(),name:f.name.replace(/\.[^.]+$/,''),artist:'',blob:f,album:null,dur:await getDur(f),added:Date.now()+n};
+    if(!s.dur){bad++;continue}   /* this browser cannot play it */
     if(READ_TAGS_ON_IMPORT)await applyTags(s,f);
     let lyR=lyTmp.has(s.id)?lyTmp.get(s.id):undefined;lyTmp.delete(s.id);
     {const lf=lrcMap.get(lyFk(f.name.replace(/\.[^.]+$/,'')));if(lf&&!(lyR&&lyR.s)){try{const r=lyMake(null,await lf.text());if(r)lyR=r}catch(_){}}}
@@ -3160,7 +3172,7 @@ async function addFiles(files,opt){
     tagAlbumApply(s);songs.push(s);await put('songs',s);if(lyR!==undefined)lySet(s.id,lyR);n++;got.push(s.id);
   }
   if(paused&&cur)au.play().catch(()=>{});
-  const bits=[];if(n)bits.push(`Added ${n} ${n===1?'song':'songs'}`);if(rep)bits.push(`replaced ${rep}`);if(skip)bits.push(`skipped ${skip}`);
+  const bits=[];if(n)bits.push(`Added ${n} ${n===1?'song':'songs'}`);if(rep)bits.push(`replaced ${rep}`);if(skip)bits.push(`skipped ${skip}`);if(bad)bits.push(`${bad} ${bad===1?'file':'files'} can't play in this browser`);
   toast(bits.length?bits.join(' \u00b7 ').replace(/^./,c=>c.toUpperCase()):'No audio files found');render();return {ids:got,dups:dupIds};
 }
 /* ===== Spotify zip import: reads the zip in place (no library), tags songs from ID3, builds an ordered playlist ===== */
@@ -3452,7 +3464,6 @@ function songMeta(base,t){
   const artist=arts[0]||'';
   return {title,artist,feat:feat.filter((x,i)=>!sameArt(x,artist)&&feat.findIndex(y=>sameArt(x,y))===i)};
 }
-const Z_MIME={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg',wav:'audio/wav'};
 const zBase=n=>n.split('/').pop();
 /* ---- Spotify connection (PKCE, no secret; token stays in this browser) ---- */
 const SP_ID='';/* optional: paste your Client ID here, otherwise the app asks once */
@@ -3577,7 +3588,7 @@ function zipDialog(dflt,n,numbered,sp){return new Promise(res=>{
 async function importZip(file){
   let ents;try{ents=await zipEntries(file)}catch(e){return toast('Could not read that zip')}
   const ok=x=>!x.dir&&!/(^|\/)(__MACOSX\/|\._)/.test(x.name);
-  let aud=ents.filter(x=>ok(x)&&/\.(mp3|m4a|aac|flac|ogg|opus|wav)$/i.test(x.name));
+  let aud=ents.filter(x=>ok(x)&&AUD_RE.test(x.name));
   if(!aud.length)return toast('No audio files in that zip');
   /* fallback order (no Spotify): a leading number in the file name wins ("01 - ...", "002. ..."), otherwise the order inside the zip */
   const numRe=/^\s*(\d{1,4})\s*[-._)]\s*\S/,nums=aud.map(x=>{const m=numRe.exec(zBase(x.name));return m?+m[1]:null});
@@ -3603,12 +3614,13 @@ async function importZip(file){
     const en=aud[i],bn=zBase(en.name),ext=bn.split('.').pop().toLowerCase();
     const zp=$('#zp');if(zp)zp.textContent=`${i+1} / ${aud.length} \u00b7 ${bn}`;
     try{
-      const blob=await zipRead(file,en,Z_MIME[ext]||'audio/mpeg');
+      const blob=await zipRead(file,en,AUD_MIME[ext]||'audio/mpeg');
       const t=await readTags(blob).catch(()=>({}));
       const b0=bn.replace(/\.[^.]+$/,''),b1=numbered?b0.replace(/^\s*\d{1,4}\s*[-._)]\s*/,''):b0,m0=songMeta(b1,t);
       let ti=-1;if(T){ti=spMatch(T,used,b1,m0);if(ti>=0){used.add(ti);matched++}}
       const tr=ti>=0?T[ti]:null,m=tr?songMeta(b1,{title:tr.name,artists:tr.artists}):m0;
       const s={id:uid(),name:m.title,artist:m.artist,feat:m.feat,blob,album:null,dur:await getDur(blob),added:Date.now()+i};
+      if(!s.dur){failed++;continue}
       const k=ti>=0?ti:1e9+i;
       const ex=songs.find(e=>e.blob&&e.blob.size===blob.size&&Math.abs((e.dur||0)-s.dur)<1)||songs.find(e=>nkey(e.name)===nkey(s.name)&&nkey(e.artist)===nkey(s.artist));
       if(ex){if(!items.some(x=>x.id===ex.id))items.push({id:ex.id,k});reused++;continue}
@@ -3636,8 +3648,7 @@ $('#zi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)awa
 setTimeout(spCallback,400);
 $('#fi').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';
-  const isAud=f=>f.type.startsWith('audio/')||/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i.test(f.name);
-  if(fs.length&&!fs.some(isAud)&&fs.some(f=>LY_EXT.test(f.name)))return lyMassApply(fs);   /* only lyric files chosen */
+  if(fs.length&&!fs.some(isAudio)&&fs.some(f=>LY_EXT.test(f.name)))return lyMassApply(fs);   /* only lyric files chosen */
   await addFiles(fs);
 };
 $('#lmi').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)lyMassApply(fs)};
@@ -3648,7 +3659,7 @@ $('#lmi').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.leng
 /* ===== BEGIN 10-actions.js ===== */
 /* ===== drag & drop (desktop): audio files, whole folders, and .lrc files ===== */
 (()=>{
-  const AUD=/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i,LRC=/\.(lrc|txt)$/i;
+  const LRC=/\.(lrc|txt)$/i;
   const dz=document.createElement('div');dz.id='dz';dz.setAttribute('aria-hidden','true');
   dz.innerHTML='<div data-z="add">Add to library<span>Songs, folders or .lrc lyric files</span></div><div data-z="rep">Replace audio<span>Each file is matched to a song by name and artist</span></div>';document.body.appendChild(dz);
   let depth=0;
@@ -3683,7 +3694,7 @@ $('#lmi').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.leng
     let fs=[];
     if(ents.length&&ents.every(Boolean)){toast('Reading files\u2026');for(const en of ents)await walk(en,fs,'')}else fs=flat;
     fs=fs.filter(f=>!/^\._/.test(f.name));
-    const aud=fs.filter(f=>f.type.startsWith('audio/')||AUD.test(f.name)),lrc=fs.filter(f=>LRC.test(f.name));
+    const aud=fs.filter(isAudio),lrc=fs.filter(f=>LRC.test(f.name));
     if(!aud.length){
       if(lrc.length)return dropLyrics(lrc);
       return toast(fs.length?'Drop audio files, a folder of songs or an .lrc file':'Nothing to add');
@@ -7350,11 +7361,10 @@ function trimSheet(s){
 
 /* ===== BEGIN 16-library.js ===== */
 /* ===== Replace many audio files at once: each file is matched to a song by its tags and file name ===== */
-const AUDRE=/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i;
 async function rfBulkPick(){
   const v=await choose('Replace audio in bulk',[{label:'Pick audio files',value:'f',ic:'filep'},{label:'Pick a folder',value:'d',ic:'impfld'}]);if(!v)return;
   const i=document.createElement('input');i.type='file';i.multiple=true;
-  if(v==='d')i.webkitdirectory=true;else i.accept='audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.opus,.wma,.aiff';
+  if(v==='d')i.webkitdirectory=true;else i.accept='audio/*,.mp3,.mp2,.m4a,.m4b,.m4r,.aac,.flac,.ogg,.oga,.opus,.weba,.mka,.wav,.wave,.aif,.aiff,.aifc,.caf,.amr,.ac3,.ec3,.wma';
   i.onchange=()=>{const fs=[...i.files];if(fs.length)rfBulk(fs)};i.click();
 }
 const rfIndex=()=>songs.map(s=>({s,kt:tkey(s.name),sa:nkey(artOf(s)),full:nkey(artOf(s)+' '+s.name),nn:nkey(s.name)}));
@@ -7383,7 +7393,7 @@ function rfMatch(rows){
   return idx;
 }
 async function rfBulk(files){
-  const aud=[...files].filter(f=>!/^\._/.test(f.name)&&(f.type.startsWith('audio/')||AUDRE.test(f.name)));
+  const aud=[...files].filter(f=>!/^\._/.test(f.name)&&isAudio(f)).map(audFix);
   if(!aud.length)return toast('Pick audio files');
   if(!songs.length)return toast('Add songs first, then replace their audio');
   if($('#ov').classList.contains('open'))closeOv();
@@ -7580,7 +7590,7 @@ async function tagBake(s,o){
 }
 async function exportSong(s){
   if(!s.blob)return toast('Download this song from Drive first');
-  const b=await tagBake(s),t=s.blob.type||'audio/mpeg',ext=(t.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3';
+  const b=await tagBake(s),ext=audExt(s.blob);
   dlBlob(b,((s.name||'song').replace(/[\\/:*?"<>|]+/g,'_'))+'.'+ext);
   toast(b!==s.blob?'Song exported with tags':'Song exported')}
 
@@ -7611,7 +7621,7 @@ function xzWriter(write){
   };
 }
 const xzName=(n,d)=>String(n||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,'_').trim().slice(0,100).replace(/[. ]+$/,'')||d;
-const XZ_EXT={mpeg:'mp3',mp3:'mp3',mp4:'m4a','x-m4a':'m4a',m4a:'m4a',aac:'aac',flac:'flac','x-flac':'flac',ogg:'ogg',opus:'opus',wav:'wav','x-wav':'wav',wave:'wav',aiff:'aiff','x-aiff':'aiff','x-ms-wma':'wma',webm:'webm'};
+const XZ_EXT={mpeg:'mp3',mp3:'mp3',mp4:'m4a','x-m4a':'m4a',m4a:'m4a',aac:'aac',flac:'flac','x-flac':'flac',ogg:'ogg',opus:'opus',wav:'wav','x-wav':'wav',wave:'wav',aiff:'aiff','x-aiff':'aiff','x-ms-wma':'wma',webm:'webm','x-matroska':'mka',matroska:'mka','x-caf':'caf',amr:'amr',ac3:'ac3',eac3:'ec3'};
 const xzExt=b=>XZ_EXT[((b.type||'').split('/')[1]||'').split(';')[0].toLowerCase()]||'mp3';
 let xzBusy=false;
 function exportColl(kind,a,pick){
@@ -7641,7 +7651,7 @@ async function xzRun(a,list,signed){
       if(!s.blob&&signed){box.textContent='Downloading \u201c'+s.name+'\u201d from Drive\u2026';try{await cloudFetch(s,false)}catch(e){}check()}
       if(!s.blob){left++;continue}
       box.textContent='Adding song '+(i+1)+' of '+list.length+'\u2026';
-      const who=artOf(s),fn=String(i+1).padStart(pad,'0')+' - '+xzName((who?who+' - ':'')+s.name,'song')+'.'+xzExt(s.blob);
+      const who=artOf(s),fn=String(i+1).padStart(pad,'0')+' - '+xzName((who?who+' - ':'')+s.name,'song')+'.'+audExt(s.blob);
       await zip.add(title+'/'+fn,await tagBake(s,s.album&&s.album===a.id?{track:i+1,total:list.length}:undefined));n++;
       m3u.push('#EXTINF:'+(Math.round(s.dur||0)||-1)+','+((who?who+' - ':'')+s.name).replace(/[\r\n]+/g,' '),fn);
     }
@@ -8127,7 +8137,7 @@ async function shMake(s){
   const say=t=>{const e=$('#shp');if(e)e.textContent=t},ids=[];
   try{
     await token(false);
-    const fo=await shFolder(),ty=s.blob.type||'audio/mpeg',ex=(ty.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3',nm=shSafe(s.name);
+    const fo=await shFolder(),ty=s.blob.type||'audio/mpeg',ex=audExt(s.blob),nm=shSafe(s.name);
     const aid=await shUp(nm+'.'+ex,s.blob,ty,fo,p=>say('Uploading '+Math.round(p*100)+'%'));ids.push(aid);
     let cid2='';
     const cb=await shCoverBlob(s.cover||(albumOf(s)||{}).cover);
@@ -8215,7 +8225,7 @@ function shareOpen(){
   coverBlob().then(b=>{if(b&&!dead)g('.shcv').innerHTML=cover({cover:URL.createObjectURL(b),name:I.t})}).catch(()=>{});
   fetch(url(m[1],'fields=name,mimeType&')).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(j=>{
     const e=/\.([a-z0-9]{2,5})$/i.exec(j.name||'');if(e)ext=e[1].toLowerCase();
-    mime=/^audio\//.test(j.mimeType||'')?j.mimeType:(Z_MIME[ext]||mime);
+    mime=/^audio\//.test(j.mimeType||'')?j.mimeType:(AUD_MIME[ext]||mime);
   }).catch(c=>{if((c===404||c===403)&&!dead)bad('Song unavailable','This song is no longer shared.')});
   const blob=()=>blobP||(blobP=fetch(url(m[1],'alt=media&')).then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.blob()}).catch(e=>{blobP=null;throw e}));
   const busy=(b,on,txt)=>{b.disabled=on;b.style.opacity=on?.6:'';b.querySelector('span').textContent=txt};
@@ -8281,7 +8291,7 @@ async function saMake(kind,a,old){
     await token(false);
     const fo=await shFolder(),prev=(old&&old.s)||{},keep={},tr=[];
     for(let i=0;i<list.length;i++){
-      const s=list[i],p=prev[s.id],ty=s.blob.type||'audio/mpeg',ex=(ty.split('/')[1]||'mp3').replace('mpeg','mp3').replace(/[^a-z0-9].*$/i,'')||'mp3';
+      const s=list[i],p=prev[s.id],ty=s.blob.type||'audio/mpeg',ex=audExt(s.blob);
       let aid;
       if(p&&p.sz===s.blob.size)aid=p.a;/* unchanged since the last time: keep the uploaded file */
       else{
@@ -8456,7 +8466,7 @@ function albumOpen(){
           b.querySelector('span').textContent='Downloading '+(i+1)+' of '+T.length+'\u2026';
           const r=await fetch(url(T[i].i,'alt=media&'));if(!r.ok)throw new Error('http '+r.status);
           const bl=await r.blob();
-          fs.push(new File([bl],shSafe(T[i].t)+'.'+T[i].x,{type:Z_MIME[T[i].x]||(/^audio\//.test(bl.type)?bl.type:'audio/mpeg')}));
+          fs.push(new File([bl],shSafe(T[i].t)+'.'+T[i].x,{type:AUD_MIME[T[i].x]||(/^audio\//.test(bl.type)?bl.type:'audio/mpeg')}));
         }
       }catch(e){if(!dead)busy(b,false,'Add '+W);return toast('Could not download the '+W)}
       let cv=null;try{const cb=await coverP;if(cb)cv=await makeCover(cb)}catch(e){}
@@ -8510,7 +8520,7 @@ function swuAct(){
 
 /* ===== audio quality helpers, missing info finder ===== */
 const kbps=(b,d)=>b&&d>0?Math.round(b.size*8/d/1000):0;
-const qInfo=(b,d)=>{if(!b)return '';const t=((b.type||'').split('/')[1]||'').replace(/^x-/,'').replace('mpeg','mp3').replace('mp4','m4a'),k=kbps(b,d);return (t?t.toUpperCase():'?')+(k?' '+k+' kbps':'')};
+const qInfo=(b,d)=>{if(!b)return '';const t=b.type||b.name?audExt(b):'',k=kbps(b,d);return (t?t.toUpperCase():'?')+(k?' '+k+' kbps':'')};
 const missOf=s=>{const al=albumOf(s),m=[],L=LYM.get(s.id);if(!artOf(s))m.push('artist');if(!s.album)m.push('album');if(!s.cover&&!s.cmedia&&!(al&&(al.cover||al.cmedia)))m.push('cover');if(!(L&&L.l&&L.l.length))m.push('lyrics');return m};
 let missF='all';
 function missSheet(f){
@@ -9474,7 +9484,7 @@ function mxList(ck,title){
    Phones, Safari and Firefox cannot keep a folder: the folder is picked again and files that were added before are skipped.
    When songs were added, a popup offers "Upload to cloud" (Google Drive) and "Download all for offline play". ===== */
 const MF={busy:false,t:0,p:null,fs:typeof window.showDirectoryPicker==='function'};
-const MF_AUD=/\.(mp3|wav|flac|m4a|aac|ogg|opus|wma|aiff?)$/i,MF_LRC=/\.lrc$/i;
+const MF_LRC=/\.lrc$/i;
 /* what the folder is called, when it was last checked, how many songs it brought (this device only: tracks-mf is left out of backups) */
 function mfMeta(){try{const m=JSON.parse(LS('tracks-mf')||'null');return m&&typeof m.name==='string'?m:null}catch(e){return null}}
 function mfSave(m){LS('tracks-mf',m?JSON.stringify(m):null)}
@@ -9495,7 +9505,7 @@ async function mfWalk(dir){
       const nm=h.name;
       if(/^\._/.test(nm))continue;
       if(h.kind==='directory'){if(nm[0]!=='.'&&depth<12)await go(h,p+nm+'/',depth+1);continue}
-      if(MF_AUD.test(nm)||MF_LRC.test(nm))out.push({h,path:p+nm,lrc:MF_LRC.test(nm)});
+      if(AUD_RE.test(nm)||MF_LRC.test(nm))out.push({h,path:p+nm,lrc:MF_LRC.test(nm)});
     }
   };
   await go(dir,dir.name+'/',0);

@@ -50,11 +50,27 @@
           "accept": [
             "audio/*",
             ".mp3",
+            ".mp2",
             ".m4a",
+            ".m4b",
+            ".m4r",
+            ".aac",
             ".flac",
             ".ogg",
+            ".oga",
+            ".opus",
+            ".weba",
+            ".mka",
             ".wav",
-            ".opus"
+            ".wave",
+            ".aif",
+            ".aiff",
+            ".aifc",
+            ".caf",
+            ".amr",
+            ".ac3",
+            ".ec3",
+            ".wma"
           ]
         }
       ]

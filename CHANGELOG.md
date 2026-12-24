@@ -1,5 +1,14 @@
 # Changelog
 
+NEW - More audio formats
+
+- Added: OGA, WEBA, MKA, M4B, M4R, MP2, WAV(E), AIF, AIFC, CAF, AMR, AC3 and EC3, next to MP3, M4A, AAC, FLAC, OGG, Opus, WAV, AIFF and WMA. Whether a file plays still depends on the browser.
+- A file the browser cannot play is now skipped and counted in the message, instead of being added as a silent 0:00 song.
+- Fixed: Opus and other files that a phone hands over without a type are no longer exported or shared as `.mp3`; exports keep the original extension.
+- ZIP import now accepts the same list as the other import paths.
+- Code: `AUD_RE`, `AUD_MIME`, `isAudio`, `audFix`, `audExt` in both src files (just above `getDur`).
+
+
 FIX - Joined and looped songs are saved as MP3
 
 - Join parts and Loop saved an uncompressed WAV (about 10 MB per minute), which could make playback lag on phones. They now save a 192 kbps MP3. Songs built earlier stay WAV until you save them again in Trim & loop.
